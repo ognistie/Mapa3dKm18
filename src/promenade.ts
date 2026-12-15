@@ -1,3 +1,4 @@
+import { atmosphere } from "./atmosphere";
 import type { Kit } from "./street-kit";
 import { grade, surface } from "./elevation";
 import * as T from "three";
@@ -40,7 +41,7 @@ export function start(
   const w = world(data.buildings, land);
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: innerWidth <= 1280,
     powerPreference: "high-performance",
   });
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -148,6 +149,7 @@ export function start(
   character.root.rotation.y = -yaw;
   const keys = new Set<string>();
   let scale = 1;
+  let economical = false;
   const resize = () => {
     const width = canvas.clientWidth,
       height = canvas.clientHeight || 1;
@@ -321,7 +323,7 @@ export function start(
     const motion = dist(old, p) / (dt || 1);
     if (target && dt > 0 && motion < 0.01) target = null;
     if (!sector || dist(sector, p) > 6) {
-      update(p, high);
+      update(p, high && !economical);
       sector = p;
       sun.target.position.set(p.x, floor, p.z);
       sun.position.set(p.x + 26, floor + 42, p.z - 23);
@@ -337,7 +339,7 @@ export function start(
     if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
     orbit += (yaw - orbit) * blend;
     const limit = boom(w, p, orbit);
-    arm = Math.min(limit, arm + (limit - arm) * blend);
+    arm = Math.min(limit, arm + (limit - arm) * (1 - Math.exp(-6 * dt)));
     const d = arm * Math.cos(pitch);
     camera.position.set(
       p.x - Math.sin(orbit) * d,
@@ -356,6 +358,7 @@ export function start(
       p,
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : now / 1000,
     );
+    climate.tick(now, dt, character.root.position);
     renderer.render(scene, camera);
     frames++;
     if (now - sample >= 1000) {
@@ -364,12 +367,16 @@ export function start(
       canvas.dataset.triangles = String(renderer.info.render.triangles);
       const target =
         fps < 24 && fps > 0
-          ? Math.max(0.6, scale - 0.2)
+          ? Math.max(0.55, scale - 0.2)
           : fps > 52
             ? Math.min(1, scale + 0.05)
             : scale;
       if (scale !== target) {
         scale = target;
+        if (economical !== scale <= 0.65) {
+          economical = scale <= 0.65;
+          sector = undefined;
+        }
         resize();
       }
       frames = 0;
@@ -398,10 +405,12 @@ export function start(
       });
     }
   }
+  const climate = atmosphere(scene, sun, background, events.signal);
   let trail: T.Line | undefined;
   frame = requestAnimationFrame(loop);
   return {
     keys,
+    environment: climate.set,
     shops,
     pose: (): Pose => ({ position: geo(p), yaw }),
     pause(v: boolean) {

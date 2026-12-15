@@ -1,3 +1,4 @@
+import {useOverlay,type Territory} from './Territory'
 import type { Save } from './Explore';
 import type { SceneData } from './urban-scene';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -28,7 +29,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 const Explore = lazy(() => import('./Explore'));
-type Props = {
+type Props = { territory:Territory;
   items: RecordItem[];
   onSelect: (id: string) => void;
   reset: number;
@@ -38,7 +39,7 @@ const emptyRoads: FeatureCollection<LineString> = {
   type: 'FeatureCollection',
   features: [],
 };
-export default function OpenMap({ items, onSelect, reset, tilted }: Props) {
+export default function OpenMap({ territory,items, onSelect, reset, tilted }: Props) {
   const sceneData = useRef<SceneData | null>(null);
   const [tour, setTour] = useState(false),
     [save, setSave] = useState<Save>();
@@ -475,11 +476,12 @@ export default function OpenMap({ items, onSelect, reset, tilted }: Props) {
   useEffect(() => {
     map.current?.jumpTo({ pitch: tilted ? 55 : 0 });
   }, [tilted]);
+  useOverlay(map.current,ready,territory)
   return (
     <>
       {tour && sceneData.current && (
         <Suspense fallback={<div className="map-status">Abrindo passeio…</div>}>
-          <Explore
+          <Explore territory={territory}
             data={sceneData.current}
             graph={graph.current}
             places={places}

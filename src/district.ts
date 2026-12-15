@@ -1,3 +1,4 @@
+import { traffic } from "./traffic";
 import { fitLot } from "./lot";
 import parks from "./parks.json";
 import { geo } from "./walk-world";
@@ -74,7 +75,7 @@ function outline(poly: XZ[][]) {
   shape.holes = points.slice(1).map((r) => new T.Path(r));
   return shape;
 }
-function grain(tile: boolean) {
+function grain(tile: boolean, finish?: string) {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
   const ctx = c.getContext("2d")!,
@@ -90,6 +91,15 @@ function grain(tile: boolean) {
     ctx.strokeRect(0, 0, 256, 256);
   }
   const tex = new T.CanvasTexture(c);
+  if (finish) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.globalAlpha = 0.4;
+      ctx.drawImage(img, 0, 0, 256, 256);
+      tex.needsUpdate = true;
+    };
+    img.src = finish;
+  }
   tex.wrapS = tex.wrapT = T.RepeatWrapping;
   tex.anisotropy = 4;
   tex.repeat.setScalar(tile ? 0.72 : 0.48);
@@ -148,7 +158,10 @@ export function district(
   const plaster = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.92,
-    map: grain(false),
+    map: grain(
+      false,
+      new URL("../art/km18/textures/plaster.png", import.meta.url).href,
+    ),
   });
   const floors: Array<(p: XZ) => void> = [];
   scene.add(humps());
@@ -174,7 +187,14 @@ export function district(
         drape(geometry.rotateX(-Math.PI / 2), 5),
         new T.MeshStandardMaterial({
           color: elevated ? 0xe1d5bf : 0x595e64,
-          map: grain(elevated),
+          map: grain(
+            elevated,
+            elevated
+              ? new URL("../art/km18/textures/concrete.png", import.meta.url)
+                  .href
+              : new URL("../art/km18/textures/asphalt.png", import.meta.url)
+                  .href,
+          ),
         }),
         scene,
       ),
@@ -591,7 +611,7 @@ export function district(
           l = dist(a, b);
         if (
           l < 2.3 ||
-          dist(origin, projection(origin, a, b)) > (high ? 74 : 47)
+          dist(origin, projection(origin, a, b)) > (high ? 65 : 39)
         )
           continue;
         const dx = (b.x - a.x) / l,
@@ -630,7 +650,25 @@ export function district(
             put(rail, 3.52, 0.034, 0.82, 0.034, "#34424a", 0.72);
         }
 
-        const n = Math.max(1, Math.floor(l / 2.7)),
+        if (
+          high &&
+          l > 4 &&
+          id % 5 === 2 &&
+          !furnitureKit?.fronts.has(id + "-" + i)
+        ) {
+          put(l / 2, 5.87, l, 0.2, 0.36, accent, 0.12);
+          for (const side of [-1, 1])
+            put(
+              l / 2 + side * (l / 2 - 0.14),
+              3,
+              0.19,
+              6,
+              0.16,
+              "#e9dbbe",
+              0.05,
+            );
+        }
+        const n = Math.max(1, Math.floor(l / (2.55 + (id % 4) * 0.24))),
           span = l / n;
         for (let j = 0; j < n; j++) {
           const u = span * (j + 0.5);
@@ -710,7 +748,7 @@ export function district(
       const [x, y, z, s] = item,
         d = dist(p, { x, z });
       if (d > 104) continue;
-      if (d < (high ? 32 : 25)) {
+      if (d < (high ? 30 : 21)) {
         (ipe && y === 0 ? bloom : near).push(item);
       } else {
         far.push([x, y + 4 * s, z, 4 * s, 3.5 * s, 4 * s, "#497b46"]);
@@ -757,13 +795,13 @@ export function district(
     }
     for (const s of sectors.values()) {
       const d = dist(s, p);
-      if (d < 178 && !s.shell) {
+      if (d < (high ? 166 : 130) && !s.shell) {
         s.models = models(s.walls);
         if (s.models.length) scene.add(...s.models);
         s.shell = shell(s.walls);
         scene.add(s.shell);
       }
-      if (d > 191 && s.shell) {
+      if (d > (high ? 184 : 149) && s.shell) {
         for (const m of s.models ?? []) {
           scene.remove(m);
           m.dispose();
@@ -773,7 +811,7 @@ export function district(
         s.shell.geometry.dispose();
         s.shell = undefined;
       }
-      const range = high ? 106 : 83;
+      const range = high ? 98 : 72;
       if (
         s.detail &&
         s.origin &&
@@ -796,9 +834,14 @@ export function district(
       }
     }
   }
+  const cars = traffic(scene, segments, w),
+    people = strollers(scene, segments, w);
   return {
     update,
     shops: furnitureKit?.shops,
-    animate: strollers(scene, segments, w),
+    animate: (p: XZ, t: number) => {
+      people(p, t);
+      cars(p, t);
+    },
   };
 }

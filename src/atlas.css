@@ -436,3 +436,7 @@ body {
     bottom: 44px;
   }
 }
+.km-layers {margin:16px 0;padding:14px;border:1px solid #cfdfdc;border-radius:16px;background:#edf6f3;color:#123849}
+.km-layers h3{margin:0 0 8px}.km-layers p{font-size:12px;line-height:1.5}.km-layers .layer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;font-size:13px}
+.tour .tour-card details{margin:12px 0;background:#e7f1f0;padding:12px;border-radius:10px}.tour .tour-card select{width:100%;padding:10px;border:1px solid #a9c5c5;border-radius:10px}.tour .tour-card summary{cursor:pointer}
+.app-shell .history-toggle:hover,.app-shell .history-toggle:focus-visible {background:#21525e;color:#fff}

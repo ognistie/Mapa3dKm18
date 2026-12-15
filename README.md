@@ -44,13 +44,13 @@ A sinalização pintada é decorativa. Não representa faixas ou condições vi�
 
 Os dados fora do contorno são removidos por interseção geométrica. A câmera aérea tem limites retangulares de deslocamento, mas as geometrias visíveis e os pontos da rede de caminhada ficam no polígono irregular. O entorno vazio é intencional. Para evitar paredes bloqueando vias de largura aproximada, os volumes de exibição são ajustados ao corredor ilustrativo; as pegadas originais permanecem separadas em `buildings.geojson`.
 
-O catálogo histórico contém a descrição de um trecho da Av. Comandante Sampaio em documento municipal de 2011, sem geometria publicada. Data dos eventos desconhecida. Esse registro não é uma ocorrência atual nem é georreferenciado a partir da maquete. A camada de suscetibilidade continua pendente.
+O catálogo histórico contém a descrição de um trecho da Av. Comandante Sampaio em documento municipal de 2011, sem geometria publicada. Data dos eventos desconhecida. Esse registro não é uma ocorrência atual nem é georreferenciado a partir da maquete. Consulte a camada SGB/IPT em Alagamentos e o [guia da versão 1.0](docs/versao-1.md).
 
 Metadados: `public/data/neighborhood-metadata.json`. Contrato do catálogo: `src/data.ts`. GeoJSON em WGS84, longitude/latitude. Dados de edificações e vias não entram no catálogo de alagamentos.
 
 ## Locais cadastrados e mobiliário urbano
 
-O botão **Locais reais** abre busca e filtros para 180 registros dentro do contorno. São 67 referências do OpenStreetMap e 113 comércios e serviços adicionais da Overture. A cobertura é parcial e o funcionamento atual pode variar. Consulte o [guia de atualização](docs/bairro.md).
+O botão **Locais reais** abre busca e filtros para 205 registros dentro do contorno. São 67 referências do OpenStreetMap e 138 comércios e serviços adicionais da Overture. A cobertura é parcial e o funcionamento atual pode variar. Consulte o [guia de atualização](docs/bairro.md).
 
 Os pontos de nós usam exatamente a longitude/latitude cadastrada. Estabelecimentos mapeados como áreas usam um ponto representativo dentro da área: não é a entrada do imóvel. Nenhum endereço foi geocodificado por aproximação para completar o catálogo. O painel mostra coordenadas, fonte, via próxima e limites de precisão. **Ver no mapa** centraliza o ponto; **Explorar ao redor** posiciona a câmera na rede de ruas próxima e volta o olhar para o local, sem mover o marcador.
 

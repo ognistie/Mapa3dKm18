@@ -49,6 +49,7 @@ export function strollers(scene: T.Scene, streets: Street[], world: World) {
       const x = l.x + l.dx * u,
         z = l.z + l.dz * u,
         y = grade(x, z) + 0.15;
+      const nearby=dist(p,{x,z})<2.4
       const shirt = [0xc15529, 0xf2d395, 0x29827d, 0x9c4156][l.index % 4];
       function part(
         side: number,
@@ -74,7 +75,7 @@ export function strollers(scene: T.Scene, streets: Street[], world: World) {
       for (const side of [-1, 1]) {
         const stride = Math.sin(t * 6.6 + l.index) * 0.14 * side;
         part(side * 0.095, stride, 0.435, 0.168, 0.87, 0x253348);
-        part(side * 0.23, -stride, 1.108, 0.124, 0.59, shirt);
+        part(side * (nearby&&side>0?.34:.23), -stride, nearby&&side>0?1.52:1.108, 0.124, 0.59, shirt);
       }
     }
     people.count = count;

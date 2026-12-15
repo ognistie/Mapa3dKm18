@@ -30,7 +30,7 @@ describe('locais com procedência e posição', () => {
       type: 'FeatureCollection',
       features: [...raw.features, ...business.features],
     });
-    expect(all.features).toHaveLength(180);
+    expect(all.features).toHaveLength(205);
     for (const f of business.features) {
       expect(f.properties.streetDistance).toBeLessThanOrEqual(45);
       expect(f.properties.source.license).toBe('CDLA-Permissive-2.0');

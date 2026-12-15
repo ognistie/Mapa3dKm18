@@ -70,7 +70,7 @@ for (const n of rows.sort(
   )
     continue;
   if (
-    !/store|restaurant|eatery|bar$|gym|fitness|shopping|auto_dealer|automotive_service|animal_or_pet|laundry|brewery|food_truck|party_service|casual_eatery/.test(
+    !/store|restaurant|eatery|bar$|gym|fitness|shopping|auto_dealer|automotive_service|animal_or_pet|laundry|brewery|food_truck|party_service|casual_eatery|personal_or_beauty_service|dental_clinic/.test(
       category,
     )
   )
@@ -94,7 +94,7 @@ for (const n of rows.sort(
   if (street.length < 4) continue;
   for (const l of links) {
     const normalized = clean(l.name).replace(/^(avenida|rua|av|r)/, '');
-    if (!street.includes(normalized) && !normalized.includes(street)) continue;
+    if (!normalized||!street.includes(normalized) && !normalized.includes(street)) continue;
     const d = dist(p, projection(p, l.a, l.b));
     if (d < best) {
       best = d;
@@ -109,7 +109,7 @@ for (const n of rows.sort(
     geometry: { type: 'Point', coordinates: point },
     properties: {
       name: n.title,
-      category: /service|laundry/.test(category) ? 'servico' : 'comercio',
+      category: /service|laundry|clinic/.test(category) ? 'servico' : 'comercio',
       subtype: category,
       address: address.freeform,
       referenceStreet: name,

@@ -1,6 +1,6 @@
-import type { Polygon, MultiPolygon, FeatureCollection } from 'geojson';
-import { CENTER, inside, nearestNode, type StreetGraph } from './neighborhood';
-import type { Position2 } from './navigation';
+import type { Polygon, MultiPolygon, FeatureCollection } from "geojson";
+import { CENTER, inside, nearestNode, type StreetGraph } from "./neighborhood";
+import type { Position2 } from "./navigation";
 export type Surface = Polygon | MultiPolygon;
 export type Land = {
   sidewalk: Surface;
@@ -18,7 +18,7 @@ export const geo = (p: XZ): Position2 => [
 ];
 export const dist = (a: XZ, b: XZ) => Math.hypot(a.x - b.x, a.z - b.z);
 export const rings = (s: Surface) =>
-  (s.type === 'Polygon' ? [s.coordinates] : s.coordinates).map((poly) =>
+  (s.type === "Polygon" ? [s.coordinates] : s.coordinates).map((poly) =>
     poly.map((r) => r.map(local)),
   );
 export function projection(p: XZ, a: XZ, b: XZ) {
@@ -47,7 +47,7 @@ type Solid = { shape: XZ[][]; height: number; color: string; id: number };
 export function world(buildings: FeatureCollection, land: Land) {
   const cells = new Map<string, Solid[]>(),
     walls: Solid[] = [];
-  const key = (p: XZ) => Math.floor(p.x / 16) + ',' + Math.floor(p.z / 16);
+  const key = (p: XZ) => Math.floor(p.x / 16) + "," + Math.floor(p.z / 16);
   for (const f of buildings.features) {
     for (const shape of rings(f.geometry as Surface)) {
       const wall = {
@@ -69,16 +69,40 @@ export function world(buildings: FeatureCollection, land: Land) {
           z <= Math.floor((Math.max(...zs) + 1) / 16);
           z++
         ) {
-          const k = x + ',' + z;
+          const k = x + "," + z;
           if (!cells.has(k)) cells.set(k, []);
           cells.get(k)!.push(wall);
         }
     }
   }
   const props: { p: XZ; r: number }[] = [];
+  const obstacles = new Map<string, typeof props>();
+  let indexed = 0;
+  function nearbyProps(p: XZ, r: number) {
+    if (r > 2) return props;
+    while (indexed < props.length) {
+      const o = props[indexed++],
+        radius = o.r + 2;
+      for (
+        let i = Math.floor((o.p.x - radius) / 16);
+        i <= Math.floor((o.p.x + radius) / 16);
+        i++
+      )
+        for (
+          let j = Math.floor((o.p.z - radius) / 16);
+          j <= Math.floor((o.p.z + radius) / 16);
+          j++
+        ) {
+          const k = i + "," + j;
+          if (!obstacles.has(k)) obstacles.set(k, []);
+          obstacles.get(k)!.push(o);
+        }
+    }
+    return obstacles.get(key(p)) ?? [];
+  }
   function blocked(p: XZ, r = 0.34) {
     if (!Number.isFinite(p.x + p.z) || !inside(geo(p))) return true;
-    for (const o of props)
+    for (const o of nearbyProps(p, r))
       if (Math.abs(p.x - o.p.x) < r + o.r && dist(o.p, p) < r + o.r)
         return true;
     for (const { shape } of cells.get(key(p)) ?? []) {
@@ -133,7 +157,7 @@ export function route(graph: StreetGraph, start: Position2, end: Position2) {
     parent = new Map<string, string>();
   const target = local(b.position);
   while (open.size) {
-    let id = '',
+    let id = "",
       min = Infinity;
     for (const k of open)
       if (score.get(k)! < min) {

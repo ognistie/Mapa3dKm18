@@ -34,5 +34,5 @@ test('falha no catálogo de locais mantém o mapa base e recupera',async({page})
   await page.route('**/data/places.geojson',route=>route.fulfill({status:503,body:'indisponível'}));await page.goto('/');
   await page.getByRole('button',{name:/Locais reais/}).click();const panel=page.getByRole('complementary',{name:'Locais reais do KM 18'});
   await expect(panel).toContainText('HTTP 503');await expect(page.locator('.map-canvas')).toBeVisible();
-  await page.unroute('**/data/places.geojson');await panel.getByRole('button',{name:'Recarregar locais'}).click();await expect(panel.getByLabel('Tipo de local')).toContainText('Todos os locais · 180');
+  await page.unroute('**/data/places.geojson');await panel.getByRole('button',{name:'Recarregar locais'}).click();await expect(panel.getByLabel('Tipo de local')).toContainText('Todos os locais · 205');
 });

@@ -1,21 +1,25 @@
-import { loadKit } from './street-kit';
-import { useEffect, useRef, useState, useMemo } from 'react';
-import { along, length } from '@turf/turf';
-import { start, spawn, type Pose, type Report } from './promenade';
-import type { Place } from './places';
-import type { SceneData } from './urban-scene';
-import { nearestNode, type StreetGraph } from './neighborhood';
-import { bumps } from './elevation';
-import { route, local, dist, geo } from './walk-world';
-import { rail, board } from './transport';
-import MiniMap from './MiniMap';
-import type { Position2 } from './navigation';
-import './explore.css';
+import type { Territory } from "./Territory";
+import { grade } from "./elevation";
+import { loadKit } from "./street-kit";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { along, length } from "@turf/turf";
+import { start, spawn, type Pose, type Report } from "./promenade";
+import type { Place } from "./places";
+import type { SceneData } from "./urban-scene";
+import { inside, nearestNode, type StreetGraph } from "./neighborhood";
+import { bumps } from "./elevation";
+import { route, local, dist, geo } from "./walk-world";
+import { rail, board } from "./transport";
+import MiniMap from "./MiniMap";
+import type { Position2 } from "./navigation";
+import "./explore.css";
 
 type Destination = {
   name: string;
   point: Position2;
   place?: Place;
+  node?: string;
+  address?: boolean;
   train?: boolean;
   bump?: (typeof bumps)[number];
 };
@@ -23,13 +27,15 @@ type Trip = { name: string; path: Position2[]; meters: number };
 export type Save = Pose & { trip?: Trip };
 const normalize = (s: string) =>
   s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\bavenida\b/g, "av")
+    .replace(/\brua\b/g, "r");
 function Info({ item }: { item: Destination }) {
   const f = item.place,
     p = f?.properties,
-    bus = f && p?.category === 'onibus' ? board(f) : null;
+    bus = f && p?.category === "onibus" ? board(f) : null;
   if (item.train)
     return (
       <>
@@ -49,12 +55,12 @@ function Info({ item }: { item: Destination }) {
         </p>
         <a href={rail.source} target="_blank" rel="noreferrer">
           Estação ↗
-        </a>{' '}
-        ·{' '}
+        </a>{" "}
+        ·{" "}
         <a href={rail.status} target="_blank" rel="noreferrer">
           Operação ↗
-        </a>{' '}
-        ·{' '}
+        </a>{" "}
+        ·{" "}
         <a href={rail.next} target="_blank" rel="noreferrer">
           Próximo trem ↗
         </a>
@@ -63,15 +69,22 @@ function Info({ item }: { item: Destination }) {
   if (item.bump)
     return (
       <p>
-        Posição cadastrada no{' '}
+        Posição cadastrada no{" "}
         <a
-          href={'https://www.openstreetmap.org/node/' + item.bump.id}
+          href={"https://www.openstreetmap.org/node/" + item.bump.id}
           target="_blank"
           rel="noreferrer"
         >
           OpenStreetMap ↗
         </a>
         . Altura, largura e pintura ilustrativas.
+      </p>
+    );
+  if (item.address)
+    return (
+      <p>
+        IBGE · CNEFE 2022. Ponto de referência do endereço, com chegada na via
+        próxima.
       </p>
     );
   if (!p) return <p>Referência da via no OpenStreetMap.</p>;
@@ -85,7 +98,7 @@ function Info({ item }: { item: Destination }) {
       {p.phone && <p>{p.phone}</p>}
       <a href={p.source.url} target="_blank" rel="noreferrer">
         {p.source.name} ↗
-      </a>{' '}
+      </a>{" "}
       · {p.source.accessedAt}
       {p.evidence.map((e) => (
         <p key={e.url}>
@@ -109,12 +122,14 @@ function Info({ item }: { item: Destination }) {
   );
 }
 export default function Explore({
+  territory,
   data,
   graph,
   places,
   initial,
   exit,
 }: {
+  territory: Territory;
   data: SceneData;
   graph: StreetGraph;
   places: Place[];
@@ -124,28 +139,63 @@ export default function Explore({
   const canvas = useRef<HTMLCanvasElement>(null),
     engine = useRef<ReturnType<typeof start> | null>(null);
   const [hud, setHud] = useState<Report>(),
-    [menu, setMenu] = useState<'search' | 'options' | null>(null),
-    [query, setQuery] = useState(''),
+    [menu, setMenu] = useState<"search" | "options" | null>(null),
+    [query, setQuery] = useState(""),
     [selected, select] = useState<Destination>(),
     [trip, setTrip] = useState<Trip | undefined>(initial?.trip),
-    [error, setError] = useState(''),
-    [note, setNote] = useState(''),
+    [error, setError] = useState(""),
+    [note, setNote] = useState(""),
     [pins, setPins] = useState(true),
     [high, setHigh] = useState(innerWidth > 680);
   const [limited, setLimited] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("km18-stars") ?? "[]");
+      return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+  const [onlyStars, stars] = useState(false);
+  const [mode, setMode] = useState("dia");
+  const identity = (i: Destination) =>
+    i.place?.id ??
+    (i.node ? "node:" + i.node : undefined) ??
+    i.name + "@" + i.point.join(",");
+  const [addresses, setAddresses] = useState<Destination[]>([]);
+  const [addressError, setAddressError] = useState(false);
+  useEffect(() => {
+    const c = new AbortController();
+    fetch(import.meta.env.BASE_URL + "data/addresses.json", {
+      signal: c.signal,
+    })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then((rows: [string, number, number][]) =>
+        setAddresses(
+          rows.map(([name, x, y]) => ({ name, point: [x, y], address: true })),
+        ),
+      )
+      .catch(() => {
+        if (!c.signal.aborted) setAddressError(true);
+      });
+    return () => c.abort();
+  }, []);
   const begin = useRef(initial ?? spawn);
   useEffect(() => {
     const abort = new AbortController();
     const el = canvas.current!;
     el.addEventListener(
-      'webglcontextlost',
+      "webglcontextlost",
       () =>
-        setError('Conexão gráfica perdida. Volte ao mapa e tente novamente.'),
+        setError("Conexão gráfica perdida. Volte ao mapa e tente novamente."),
       { signal: abort.signal },
     );
-    fetch(import.meta.env.BASE_URL + 'data/walk.json', { signal: abort.signal })
+    fetch(import.meta.env.BASE_URL + "data/walk.json", { signal: abort.signal })
       .then((r) => {
-        if (!r.ok) throw Error('Piso indisponível');
+        if (!r.ok) throw Error("Piso indisponível");
         return r.json();
       })
       .then(async (land) => {
@@ -169,7 +219,7 @@ export default function Explore({
       })
       .catch((e) => {
         if (!abort.signal.aborted)
-          setError('Falha ao abrir o passeio. ' + e.message);
+          setError("Falha ao abrir o passeio. " + e.message);
       });
     return () => {
       abort.abort();
@@ -179,7 +229,7 @@ export default function Explore({
   }, [data, graph, places, initial]);
   useEffect(() => {
     engine.current?.pause(!!menu || !!error);
-    setNote('');
+    setNote("");
   }, [menu, error]);
   function leave() {
     exit({ ...(engine.current?.pose() ?? begin.current), trip });
@@ -187,7 +237,8 @@ export default function Explore({
   function close() {
     setMenu(null);
     select(undefined);
-    setQuery('');
+    stars(false);
+    setQuery("");
   }
   const list = useMemo(() => {
     const items: Destination[] = [
@@ -210,27 +261,50 @@ export default function Explore({
     }
     for (const b of bumps)
       items.push({
-        name: 'Lombada · ' + b.name,
+        name: "Lombada · " + b.name,
         point: [b.lon, b.lat],
         bump: b,
       });
     return items;
   }, [data, places]);
   const here = local(hud?.position ?? spawn.position);
+  const pinnedNodes = useMemo(
+    () =>
+      favorites.flatMap((key) => {
+        if (typeof key !== "string" || !key.startsWith("node:")) return [];
+        const n = graph.get(key.slice(5));
+        return n ? [{ name: n.name, point: n.position, node: n.id }] : [];
+      }),
+    [favorites, graph],
+  );
   const results = useMemo(
     () =>
-      list
+      (menu === "search" && (onlyStars || /\d/.test(query))
+        ? list.concat(addresses, pinnedNodes)
+        : list
+      )
         .filter(
           (i) =>
-            (!i.bump || normalize(query).includes('lomb')) &&
-            normalize(
-              i.name + ' ' + (i.place?.properties.address ?? ''),
-            ).includes(normalize(query)),
+            (!onlyStars || favorites.includes(identity(i))) &&
+            (!i.bump || onlyStars || normalize(query).includes("lomb")) &&
+            normalize(i.name + " " + (i.place?.properties.address ?? ""))
+              .replace(/[^a-z0-9]+/g, " ")
+              .includes(normalize(query).replace(/[^a-z0-9]+/g, " ")),
         )
         .sort(
           (a, b) => dist(local(a.point), here) - dist(local(b.point), here),
         ),
-    [list, query, here.x, here.z],
+    [
+      list,
+      pinnedNodes,
+      menu,
+      addresses,
+      favorites,
+      onlyStars,
+      query,
+      here.x,
+      here.z,
+    ],
   );
   const [visited, setVisited] = useState(
     initial?.placeId
@@ -246,14 +320,14 @@ export default function Explore({
     results.find(
       (i) =>
         i.place &&
-        ['referencia', 'comercio', 'servico', 'onibus'].includes(
+        ["referencia", "comercio", "servico", "onibus"].includes(
           i.place.properties.category,
         ) &&
         dist(local(i.point), here) < 40,
     ) ??
     results.find((i) => i.place && dist(local(i.point), here) < 20);
   function visit(item: Destination) {
-    const street = !item.place && !item.train && !item.bump;
+    const street = !item.address && !item.place && !item.train && !item.bump;
     const hump = item.bump;
     const front = item.place && engine.current?.shops?.get(item.place.id);
     const focus = front
@@ -289,19 +363,53 @@ export default function Explore({
     if (!e) return;
     const r = route(graph, e.pose().position, item.point);
     if (!r) {
-      setNote('Sem conexão na rede de vias mapeada.');
+      setNote("Sem conexão na rede de vias mapeada.");
       return;
     }
     e.path(r.path);
     setTrip({ ...r, name: item.name });
     close();
   }
+  function pick(point: Position2) {
+    if (!inside(point)) {
+      setMenu("search");
+      setTimeout(() => setNote("Escolha um ponto dentro do KM 18."), 60);
+      return;
+    }
+    const n = nearestNode(graph, point);
+    if (!n) return;
+    setMenu("search");
+    select({ point: n.position, name: n.name, node: n.id });
+  }
+  function gps() {
+    if (!navigator.geolocation) {
+      setNote("GPS indisponível.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const p: Position2 = [coords.longitude, coords.latitude];
+        if (!inside(p)) {
+          setNote("Posição fora do KM 18.");
+          return;
+        }
+        pick(p);
+        setNote(
+          "Via próxima ao GPS · precisão estimada de " +
+            Math.round(coords.accuracy) +
+            " m",
+        );
+      },
+      () => setNote("Não foi possível acessar sua localização."),
+      { timeout: 10000, enableHighAccuracy: true },
+    );
+  }
   return (
     <section
       className="tour"
       aria-label="Passeio livre"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') {
+        if (e.key === "Escape") {
           e.stopPropagation();
           if (menu) close();
           else leave();
@@ -321,18 +429,18 @@ export default function Explore({
             <button
               onClick={() => {
                 select(undefined);
-                setMenu('search');
+                setMenu("search");
               }}
             >
               Mudar local
             </button>
-            <button onClick={() => setMenu('options')}>Ajustes</button>
+            <button onClick={() => setMenu("options")}>Ajustes</button>
           </>
         )}
       </div>
       {error || !hud ? (
         <div className="tour-card" role="status">
-          {error || 'Preparando ruas e fachadas…'}
+          {error || "Preparando ruas e fachadas…"}
         </div>
       ) : (
         <>
@@ -352,6 +460,7 @@ export default function Explore({
             )}
           </div>
           <MiniMap
+            onPick={pick}
             roads={data.streets}
             position={hud.position}
             heading={(hud.yaw * 180) / Math.PI}
@@ -362,7 +471,7 @@ export default function Explore({
               className="tour-near"
               onClick={() => {
                 select(nearby);
-                setMenu('search');
+                setMenu("search");
               }}
             >
               {nearby.name} · {Math.round(dist(local(nearby.point), here))} m ↗
@@ -374,11 +483,11 @@ export default function Explore({
           </div>
           <div className="tour-pad" inert={!!menu}>
             {[
-              ['a', '←'],
-              ['w', '↑'],
-              ['s', '↓'],
-              ['d', '→'],
-              ['shift', 'Correr'],
+              ["a", "←"],
+              ["w", "↑"],
+              ["s", "↓"],
+              ["d", "→"],
+              ["shift", "Correr"],
             ].map(([k, label]) => (
               <button
                 key={k}
@@ -402,11 +511,46 @@ export default function Explore({
               >
                 ×
               </button>
-              {menu === 'search' ? (
+              {menu === "search" ? (
                 selected ? (
                   <>
                     <h2>{selected.name}</h2>
                     <Info item={selected} />
+                    <button
+                      onClick={() => {
+                        const key = identity(selected),
+                          next = favorites.includes(key)
+                            ? favorites.filter((x) => x !== key)
+                            : [...favorites, key];
+                        setFavorites(next);
+                        try {
+                          localStorage.setItem(
+                            "km18-stars",
+                            JSON.stringify(next),
+                          );
+                        } catch {
+                          setNote("Favoritos apenas nesta sessão.");
+                        }
+                      }}
+                    >
+                      {favorites.includes(identity(selected))
+                        ? "★ Remover favorito"
+                        : "☆ Favoritar"}
+                    </button>
+                    {selected.place && (
+                      <a
+                        href={
+                          "https://www.google.com/maps/search/?api=1&query=" +
+                          selected.point[1] +
+                          "," +
+                          selected.point[0]
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Conferir ponto ↗
+                      </a>
+                    )}
                     <p>
                       Rota virtual até a via próxima. Não verifica acesso de
                       pedestres.
@@ -416,14 +560,14 @@ export default function Explore({
                       onClick={() => guide(selected)}
                     >
                       Traçar rota a pé
-                    </button>{' '}
+                    </button>{" "}
                     <button onClick={() => visit(selected)}>
                       Ir para este local
                     </button>
                     <button
                       onClick={() => {
                         select(undefined);
-                        setNote('');
+                        setNote("");
                       }}
                     >
                       Voltar à busca
@@ -432,24 +576,31 @@ export default function Explore({
                 ) : (
                   <>
                     <h2>Explorar o bairro</h2>
+                    <button onClick={gps}>Usar GPS</button>{" "}
+                    <button
+                      aria-pressed={onlyStars}
+                      onClick={() => stars(!onlyStars)}
+                    >
+                      {onlyStars ? "Todos os destinos" : "★ Favoritos"}
+                    </button>
                     <input
                       autoFocus
                       aria-label="Buscar destino"
-                      placeholder="Rua, comércio ou transporte"
+                      placeholder="Rua, número cadastrado ou comércio"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
                     {!query && (
                       <>
-                        <button onClick={() => setQuery('ônibus')}>
+                        <button onClick={() => setQuery("ônibus")}>
                           Ônibus
-                        </button>{' '}
-                        <button onClick={() => setQuery('lombada')}>
+                        </button>{" "}
+                        <button onClick={() => setQuery("lombada")}>
                           Lombadas
-                        </button>{' '}
-                        <button onClick={() => setQuery('praça')}>
+                        </button>{" "}
+                        <button onClick={() => setQuery("praça")}>
                           Praças
-                        </button>{' '}
+                        </button>{" "}
                         <button onClick={() => select(list[0])}>Estação</button>
                       </>
                     )}
@@ -458,8 +609,9 @@ export default function Explore({
                         Catálogo de locais indisponível. Recarregue pelo mapa.
                       </p>
                     )}
+                    {addressError && <p>Endereços do IBGE indisponíveis.</p>}
                     {!results.length && <p>Nenhum destino encontrado.</p>}
-                    {results.map((item, i) => (
+                    {results.slice(0, 150).map((item, i) => (
                       <button
                         className="tour-result"
                         key={i}
@@ -476,6 +628,65 @@ export default function Explore({
               ) : (
                 <>
                   <h2>Passeio livre</h2>
+                  <p>
+                    Elevação aproximada ·{" "}
+                    {Math.round(740 + grade(here.x, here.z))} m
+                  </p>
+                  <details>
+                    <summary>Registrar alagamento neste ponto</summary>
+                    <p>
+                      Use a posição virtual apenas se corresponder ao local
+                      observado. Relato pessoal sem validação, salvo neste
+                      navegador.
+                    </p>
+                    <button
+                      onClick={() => {
+                        territory.change([
+                          ...territory.entries,
+                          {
+                            id: Date.now(),
+                            p: hud.position,
+                            date: new Date().toLocaleDateString("pt-BR"),
+                          },
+                        ]);
+                        territory.show([
+                          ...new Set([...territory.shown, "local"]),
+                        ]);
+                      }}
+                    >
+                      Salvar relato local
+                    </button>
+                    <p>
+                      {territory.message ||
+                        `Relatos locais (${territory.entries.length}) · consulte Alagamentos no mapa`}
+                    </p>
+                  </details>
+                  <label>
+                    Ambiente{" "}
+                    <select
+                      aria-label="Ambiente"
+                      value={mode}
+                      onChange={(e) => {
+                        setMode(e.target.value);
+                        setNote("");
+                        engine.current
+                          ?.environment(e.target.value)
+                          .then((msg) => {
+                            if (msg) setNote(msg);
+                          });
+                      }}
+                    >
+                      <option value="dia">Dia</option>
+                      <option value="noite">Noite</option>
+                      <option value="chuva">Chuva simulada</option>
+                      <option value="auto">Tempo regional</option>
+                      <option value="ciclo">Ciclo de 2 minutos</option>
+                    </select>
+                  </label>
+                  <p>
+                    Tráfego e ambiente ilustrativos. Toque no minimapa para
+                    escolher uma via.
+                  </p>
                   <label>
                     <input
                       type="checkbox"
@@ -484,7 +695,7 @@ export default function Explore({
                         setHigh(e.target.checked);
                         engine.current?.quality(e.target.checked);
                       }}
-                    />{' '}
+                    />{" "}
                     Sombras e mais detalhes
                   </label>
                   <label>
@@ -492,18 +703,18 @@ export default function Explore({
                       type="checkbox"
                       checked={pins}
                       onChange={() => setPins(!pins)}
-                    />{' '}
+                    />{" "}
                     Mostrar local próximo
                   </label>
                   <p>
-                    {hud.fps} FPS ·{' '}
-                    {hud.fps ? (1000 / hud.fps).toFixed(1) : '—'} ms/quadro
+                    {hud.fps} FPS ·{" "}
+                    {hud.fps ? (1000 / hud.fps).toFixed(1) : "—"} ms/quadro
                     <br />
-                    {hud.calls} chamadas ·{' '}
-                    {hud.triangles.toLocaleString('pt-BR')} triângulos ·{' '}
+                    {hud.calls} chamadas ·{" "}
+                    {hud.triangles.toLocaleString("pt-BR")} triângulos ·{" "}
                     {hud.memory} geometrias
                   </p>
-                  <output>{hud.position.join(', ')}</output>
+                  <output>{hud.position.join(", ")}</output>
                   <p>
                     Relevo aproximado · Mapzen Terrain Tiles. Lombadas OSM com
                     dimensões ilustrativas. Fachadas, vegetação e dimensões
@@ -528,7 +739,7 @@ export default function Explore({
                         else
                           await canvas.current!.parentElement!.requestFullscreen();
                       } catch {
-                        setNote('Tela cheia indisponível neste navegador.');
+                        setNote("Tela cheia indisponível neste navegador.");
                       }
                     }}
                   >
@@ -548,7 +759,7 @@ export default function Explore({
           rel="noreferrer"
         >
           © OSM
-        </a>{' '}
+        </a>{" "}
         · Overture Maps · Microsoft CDLA 2.0 · Mapzen / SRTM · Censo via
         Teraserv · Cena ilustrativa
       </small>

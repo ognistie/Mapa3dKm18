@@ -1,3 +1,4 @@
+import {Layers,useTerritory} from './Territory'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   filterRecords,
@@ -8,6 +9,7 @@ import {
 import Weather from "./WeatherCard";
 const OpenMap = lazy(() => import("./OpenMap"));
 export default function App() {
+  const territory=useTerritory()
   const [historyOpen, setHistoryOpen] = useState(false);
   const [records, setRecords] = useState<RecordItem[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
@@ -116,10 +118,7 @@ export default function App() {
                 }
               />
             </label>
-            <p className="hint">
-              Suscetibilidade: fonte identificada, camada ainda não importada. O
-              modelo 3D não calcula risco de alagamento.
-            </p>
+            <Layers t={territory}/>
             <div className="filter-grid">
               <label>
                 Fenômeno
@@ -214,7 +213,7 @@ export default function App() {
               <div className="map-status">Preparando visualização…</div>
             }
           >
-            <OpenMap
+            <OpenMap territory={territory}
               items={loadState === "ready" ? visible : []}
               onSelect={choose}
               reset={reset}
