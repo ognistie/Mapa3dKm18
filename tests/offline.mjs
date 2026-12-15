@@ -1,8 +1,8 @@
-import { chromium } from 'playwright'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
 import {resolve} from 'node:path'
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
+const {chromium}=await import('playwright')
 const server=await preview({base:'/Mapa3dKm18/',preview:{host:'127.0.0.1',port:4183,strictPort:true}})
 let browser
 try{
