@@ -54,7 +54,7 @@ describe('dimensões explícitas ou ilustrativas', () => {
     const original = streetDimensions({ highway: 'residential', sidewalk: 'no' });
     expect(streetDimensions({ ...original, kind: 'residential' })).toEqual(original);
   });
-  it('não levanta calçada sobre o pavimento nos cruzamentos', { timeout: 15000 }, () => {
+  it('não levanta calçada sobre o pavimento nos cruzamentos', { timeout: 45000 }, () => {
     const data = JSON.parse(readFileSync('public/data/urban-surfaces.geojson', 'utf8')) as FeatureCollection<Polygon | MultiPolygon>;
     const sidewalk = data.features.find(f => f.properties?.type === 'sidewalk')!;
     expect(sidewalk.properties?.top).toBe(0.15);

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 test("falha dos módulos opcionais preserva o passeio básico", async ({page})=>{
   test.setTimeout(90000)
-  await page.route('**/models/{visitor,km18-pro}.glb', route=>route.fulfill({status:503,body:'indisponível'}))
+  await page.route('**/models/{visitor,kit-small}.glb', route=>route.fulfill({status:503,body:'indisponível'}))
   const failed=page.waitForResponse(r=>r.url().endsWith('/visitor.glb')&&r.status()===503)
   await page.goto('/')
   await page.getByRole('button',{name:'Passeio em terceira pessoa'}).click()

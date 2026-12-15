@@ -8,6 +8,8 @@ export const layers = {
   agua: "Cursos de água",
   relevo: "Curvas de nível",
   local: "Meus relatos",
+  historico: "Trecho aproximado · 2011",
+  fluxo: "Simular escoamento",
 };
 type Entry = { id: number; p: Position2; date: string };
 export function useTerritory() {
@@ -50,6 +52,20 @@ export function useTerritory() {
       });
     return () => c.abort();
   }, [shown, data]);
+  const [rain, setRain] = useState(20);
+  const [flow, updateFlow] = useState<FeatureCollection["features"]>([]);
+  const simulate = shown.includes("fluxo");
+  useEffect(() => {
+    updateFlow([]);
+    if (!simulate) return;
+    const worker = new Worker(new URL("./flow.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    worker.onmessage = (e) => updateFlow(e.data);
+    worker.onerror = () => status("Falha na simulação de relevo.");
+    worker.postMessage(rain);
+    return () => worker.terminate();
+  }, [simulate, rain]);
   function change(next: Entry[]) {
     try {
       localStorage.setItem("km18-notes", JSON.stringify(next));
@@ -59,13 +75,39 @@ export function useTerritory() {
       status("O navegador impediu a gravação local.");
     }
   }
-  return { shown, show, entries, change, message, data };
+  return { shown, show, entries, change, message, data, flow, rain, setRain };
 }
 export type Territory = ReturnType<typeof useTerritory>;
 export function Layers({ t }: { t: Territory }) {
   return (
     <section className="km-layers">
       <h3>Território</h3>
+      {t.shown.includes("fluxo") && (
+        <label>
+          Chuva hipotética · {t.rain} mm
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={t.rain}
+            onChange={(e) => t.setRain(+e.target.value)}
+          />
+          <p>
+            Círculos azuis maiores representam maior concentração relativa em
+            depressões. Grade de 30 m, retenção arbitrária de 4 mm, sem galerias
+            e sem saída externa. Experimento educativo sem previsão de risco ou
+            profundidade.
+          </p>
+        </label>
+      )}
+      {t.shown.includes("historico") && (
+        <p>
+          Laranja · trecho provável da Av. Comandante Sampaio. Cruzamentos
+          atuais aproximados do documento de 2011. Nome da rua de origem
+          divergente. Sem coordenada de evento verificada.
+        </p>
+      )}
       {Object.entries(layers).map(([k, label]) => (
         <label className="layer" key={k}>
           {label}
@@ -117,6 +159,7 @@ export function useOverlay(m: Libre | null, ready: boolean, t: Territory) {
     const data: FeatureCollection = {
       type: "FeatureCollection",
       features: [
+        ...t.flow,
         ...(t.data?.features ?? []).filter((f) =>
           t.shown.includes(f.properties?.layer),
         ),
@@ -165,6 +208,28 @@ export function useOverlay(m: Libre | null, ready: boolean, t: Territory) {
         paint: { "line-color": color, "line-width": id === "agua" ? 4 : 2 },
       });
     m.addLayer({
+      id: "flow",
+      source: "territory",
+      type: "circle",
+      filter: ["==", ["get", "layer"], "fluxo"],
+      paint: {
+        "circle-color": "#0874f9",
+        "circle-opacity": 0.76,
+        "circle-radius": ["*", 2, ["get", "weight"]],
+      },
+    });
+    m.addLayer({
+      id: "history-line",
+      source: "territory",
+      type: "line",
+      filter: ["==", ["get", "layer"], "historico"],
+      paint: {
+        "line-color": "#f47616",
+        "line-width": 6,
+        "line-dasharray": [2, 1],
+      },
+    });
+    m.addLayer({
       id: "private-notes",
       source: "territory",
       type: "circle",
@@ -176,5 +241,5 @@ export function useOverlay(m: Libre | null, ready: boolean, t: Territory) {
         "circle-stroke-color": "white",
       },
     });
-  }, [m, ready, t.data, t.shown, t.entries]);
+  }, [m, ready, t.flow, t.data, t.shown, t.entries]);
 }

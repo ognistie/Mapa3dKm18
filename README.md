@@ -99,3 +99,5 @@ Não é necessário baixar nada para usar o aplicativo: os GeoJSON finais já es
 Antes de publicar ou modificar a base, confira o contorno original com a Prefeitura/IBGE e preserve fontes e licenças. A base Microsoft é CDLA Permissive 2.0; o texto acompanha os arquivos. Vias e complementos OSM são ODbL. Não houve publicação ou ativação de serviço pago.
 
 Histórico não é situação atual. Ausência de registros não significa ausência de risco. O modelo não substitui orientações da Defesa Civil.
+
+[Contexto, metas e critérios de entrega do KM 18](docs/contexto-e-metas.md)

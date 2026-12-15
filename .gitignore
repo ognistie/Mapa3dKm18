@@ -8,3 +8,5 @@ playwright-report/
 artifacts/
 .cache/
 *.tsbuildinfo
+
+public/monitor.json

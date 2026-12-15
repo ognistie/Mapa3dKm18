@@ -78,13 +78,14 @@ export function start(
   sun.shadow.normalBias = 0.025;
   sun.shadow.bias = -0.00022;
   scene.add(new T.HemisphereLight(0xe4f3ff, 0xc5ac98, 1.7), sun, sun.target);
-  const { update, animate, shops } = district(
+  const { update, animate, shops, release } = district(
       scene,
       data,
       land,
       w,
       places,
       kit,
+      renderer,
     ),
     character = avatar();
   scene.add(character.root);
@@ -453,6 +454,7 @@ export function start(
     },
     dispose() {
       cancelAnimationFrame(frame);
+      release();
       character.dispose();
       observer.disconnect();
       events.abort();

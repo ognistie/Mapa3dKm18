@@ -1,3 +1,4 @@
+import {Monitor} from './Monitor'
 import {Layers,useTerritory} from './Territory'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -118,7 +119,7 @@ export default function App() {
                 }
               />
             </label>
-            <Layers t={territory}/>
+            <Monitor/><Layers t={territory}/>
             <div className="filter-grid">
               <label>
                 Fenômeno

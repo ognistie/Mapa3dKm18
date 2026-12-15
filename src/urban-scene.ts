@@ -13,7 +13,6 @@ export async function loadScene(signal: AbortSignal): Promise<SceneData> {
     'scene-buildings',
     'streets',
     'urban-surfaces',
-    'urban-details',
     'infill',
   ];
   const data = await Promise.all(
@@ -36,12 +35,12 @@ export async function loadScene(signal: AbortSignal): Promise<SceneData> {
       return json;
     }),
   );
-  data[0].features.push(...data[4].features);
+  data[0].features.push(...data[3].features);
   return {
     buildings: data[0],
     streets: data[1],
     surfaces: data[2],
-    details: data[3],
+    details: {type:'FeatureCollection',features:[]},
   };
 }
 export function sceneStyle(data: SceneData): StyleSpecification {

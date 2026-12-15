@@ -1,3 +1,4 @@
+import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { traffic } from "./traffic";
 import { fitLot } from "./lot";
 import parks from "./parks.json";
@@ -142,6 +143,7 @@ export function district(
   w: World,
   places: Place[],
   kit: Kit | null,
+  renderer: T.WebGLRenderer,
 ) {
   const box = new T.BoxGeometry(),
     leaf = new T.IcosahedronGeometry(0.5, 1),
@@ -155,14 +157,39 @@ export function district(
     verts.setXYZ(i, x * v, y * v, z * v);
   }
   leaf.computeVertexNormals();
-  const plaster = new T.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.92,
-    map: grain(
-      false,
-      new URL("../art/km18/textures/plaster.png", import.meta.url).href,
-    ),
-  });
+  const loader = new KTX2Loader()
+    .setTranscoderPath(import.meta.env.BASE_URL + "basis/")
+    .setWorkerLimit(1)
+    .detectSupport(renderer);
+  let live = true;
+  const finish = (key: string, tile: boolean) => {
+    const mat = new T.MeshStandardMaterial({
+      map: grain(tile),
+      roughness: 0.92,
+    });
+    loader.load(
+      import.meta.env.BASE_URL + "basis/" + key + ".ktx2",
+      (tex) => {
+        if (!live) {
+          tex.dispose();
+          return;
+        }
+        tex.wrapS = tex.wrapT = T.RepeatWrapping;
+        tex.repeat.setScalar(tile ? 0.72 : 0.48);
+        tex.colorSpace = T.SRGBColorSpace;
+        mat.map?.dispose();
+        mat.map = tex;
+        mat.needsUpdate = true;
+      },
+      undefined,
+      () => {
+        if (live) console.warn("Textura procedural usada para " + key);
+      },
+    );
+    return mat;
+  };
+  const plaster = finish("plaster", false);
+  plaster.vertexColors = true;
   const floors: Array<(p: XZ) => void> = [];
   scene.add(humps());
   floors.push(
@@ -185,16 +212,8 @@ export function district(
     floors.push(
       groundTiles(
         drape(geometry.rotateX(-Math.PI / 2), 5),
-        new T.MeshStandardMaterial({
-          color: elevated ? 0xe1d5bf : 0x595e64,
-          map: grain(
-            elevated,
-            elevated
-              ? new URL("../art/km18/textures/concrete.png", import.meta.url)
-                  .href
-              : new URL("../art/km18/textures/asphalt.png", import.meta.url)
-                  .href,
-          ),
+        Object.assign(finish(elevated ? "concrete" : "asphalt", elevated), {
+          color: new T.Color(elevated ? 0xfff6e9 : 0x90969a),
         }),
         scene,
       ),
@@ -380,6 +399,42 @@ export function district(
         continue;
       w.props.push({ p: { x, z }, r: 0.15 });
       if ((index + j) % 3 === 0) {
+        const angle = Math.atan2(-dz, dx);
+        if (j + 14 < len - 7) {
+          for (const h of [4.35, 4.58])
+            boxes.push([
+              x + dx * 7,
+              h,
+              z + dz * 7,
+              14,
+              0.026,
+              0.026,
+              "#263945",
+              angle,
+            ]);
+          boxes.push([
+            x + dx * 14,
+            2.45,
+            z + dz * 14,
+            0.1,
+            4.65,
+            0.1,
+            "#536066",
+          ]);
+          w.props.push({ p: { x: x + 14 * dx, z: z + 14 * dz }, r: 0.12 });
+        }
+        for (let k = -2; k <= 2; k++)
+          boxes.push([
+            x + dx * k * 0.13 + dz * side * 0.63,
+            0.018,
+            z + dz * k * 0.13 - dx * side * 0.63,
+            0.09,
+            0.022,
+            0.38,
+            "#273436",
+            angle,
+          ]);
+
         boxes.push(
           [x, 2.65, z, 0.12, 5, 0.12, "#46545b"],
           [
@@ -418,6 +473,7 @@ export function district(
       }
     }
   }
+  const signals: { x: number; z: number; px: number; pz: number }[] = [];
   for (const f of places) {
     const { x, z } = local(f.geometry.coordinates),
       c = f.properties.category;
@@ -450,8 +506,9 @@ export function district(
         light ? "#202b32" : bus ? "#186497" : "#b63129",
       ],
     );
+    if (light) signals.push({ x, z, px, pz });
     if (light)
-      ["#db5241", "#e9af35", "#399876"].forEach((color, i) =>
+      ["#5a2923", "#51421c", "#16352e"].forEach((color, i) =>
         boxes.push([px, h + 0.32 - i * 0.32, pz, 0.21, 0.2, 0.18, color]),
       );
     if (bus) boxes.push([px, h, pz, 0.38, 0.2, 0.18, "#fffdfa"]);
@@ -523,7 +580,8 @@ export function district(
         continue;
       const lot = fitLot(shape[0], segments, id);
       if (!lot) continue;
-      const { key, x, z, nx, nz, width, depth } = lot;
+      const { key, x, z, nx, nz, columns,rows } = lot;
+      const width=lot.width/columns,depth=lot.depth/rows
       const g = kit.get(key);
       if (!g) continue;
       const levelsAtCorners = shape[0].map((p) => grade(p.x, p.z));
@@ -534,18 +592,22 @@ export function district(
         size = bounds.getSize(new T.Vector3());
       const shift = (bounds.getCenter(new T.Vector3()).z * depth) / size.z;
       if (!groups.has(key)) groups.set(key, []);
+      for(let col=0;col<columns;col++)for(let row=0;row<rows;row++){
+      const lateral=(col-(columns-1)/2)*width
+      const forward=((rows-1)/2-row)*depth-shift
       groups
         .get(key)!
         .push([
-          x - nx * shift,
+          x + nx*forward + nz*lateral,
           levels[id].level + 0.1,
-          z - nz * shift,
+          z + nz*forward - nx*lateral,
           width / size.x,
           1,
           depth / size.z,
           "#ffffff",
           Math.atan2(nx, nz),
         ]);
+      }
       fitted.add(id);
     }
     return Array.from(groups, ([key, items]) =>
@@ -834,12 +896,19 @@ export function district(
       }
     }
   }
-  const cars = traffic(scene, segments, w),
+  const cars = traffic(scene, segments, w, signals),
     people = strollers(scene, segments, w);
   return {
     update,
+    release: () => {
+      live = false;
+      loader.dispose();
+      plaster.map?.dispose();
+      plaster.dispose();
+    },
     shops: furnitureKit?.shops,
     animate: (p: XZ, t: number) => {
+      w.movers.length = 0;
       people(p, t);
       cars(p, t);
     },

@@ -57,13 +57,17 @@ export function fitLot(
       scale > 0.89 &&
       width >= 5.4 &&
       depth >= 6.6 &&
-      width <= 13 &&
-      depth <= 14
+      width <= 28 &&
+      depth <= 24
     )
   )
     return;
+  const tower=width>=9&&width<=13&&depth>=9&&depth<=14&&id%4===0
+  const columns=tower?1:Math.ceil(width/9.4)
+  const rows=tower?1:Math.ceil(depth/12)
+  if(width*scale/columns<4.9||depth*scale/rows<5.9)return
   const key =
-    width >= 9 && depth >= 9 && id % 4 === 0
+    tower
       ? "PredioResidencial"
       : width < 8.2 && depth < 10.5 && (avenue || id % 3 === 0)
         ? id % 2
@@ -72,8 +76,8 @@ export function fitLot(
         : id % 2
           ? "CasaTerrea"
           : "Sobrado";
-  if (key !== "PredioResidencial" && (width > 9.4 || depth > 12)) return;
   return {
+    columns,rows,
     key,
     x,
     z,

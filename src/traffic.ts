@@ -1,9 +1,16 @@
+import { buses, phase, type Signal } from "./buses";
 import * as T from "three";
 import { dist, projection, type World, type XZ } from "./walk-world";
 import { surface } from "./elevation";
 type Road = { a: XZ; b: XZ; width: number };
 // Decorative traffic on isolated straight spans. No inferred turns or real traffic data.
-export function traffic(scene: T.Scene, roads: Road[], world: World) {
+export function traffic(
+  scene: T.Scene,
+  roads: Road[],
+  world: World,
+  signals: Signal[],
+) {
+  const transit = buses(scene, signals, world);
   const lanes = roads.flatMap(({ a, b, width }, i) => {
     const length = dist(a, b);
     if (length < 46 || width < 6) return [];
@@ -43,6 +50,7 @@ export function traffic(scene: T.Scene, roads: Road[], world: World) {
     let n = 0;
     const dt = Math.min(0.16, Math.max(0, t - last));
     last = t;
+    transit(p, t, dt);
     for (const l of lanes) {
       if (
         n >= 80 ||
@@ -55,7 +63,17 @@ export function traffic(scene: T.Scene, roads: Road[], world: World) {
         continue;
       }
       const ahead = l.at(l.u + 5);
-      if (dist(p, projection(p, q, ahead)) > 2.2) l.u += dt * 5;
+      const red = signals.some(
+        (s) => phase(s, t) >= 9 && dist(s, l.at(l.u + 8)) < 3,
+      );
+      const occupied = world.movers.some(
+        (m) => dist(m.p, projection(m.p, q, ahead)) < m.r + 0.94,
+      );
+      if (!red && !occupied && dist(p, projection(p, q, ahead)) > 2.2)
+        l.u += dt * 5;
+      if (world.movers.some((m) => dist(m.p, q) < m.r + 1)) continue;
+      for (const v of [-1, 0, 1])
+        world.movers.push({ p: l.at(l.u + v), r: 0.84 });
       if (l.u >= l.length - 7) {
         l.u = 7;
         l.wait = 5;

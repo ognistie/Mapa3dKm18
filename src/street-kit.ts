@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { grade } from "./elevation";
@@ -35,15 +36,14 @@ export async function loadKit(signal: AbortSignal) {
     if (!result.has(key)) throw Error("Modelo incompleto");
   // Optional original asset pack. Keep the previous kit available if it fails.
   try {
-    const pro = await fetch(import.meta.env.BASE_URL + "models/km18-pro.glb", {
+    const pro = await fetch(import.meta.env.BASE_URL + "models/kit-small.glb", {
       signal,
     });
     if (!pro.ok) throw Error("HTTP " + pro.status);
     {
-      const models = await new GLTFLoader().parseAsync(
-        await pro.arrayBuffer(),
-        "",
-      );
+      const models = await new GLTFLoader()
+        .setMeshoptDecoder(MeshoptDecoder)
+        .parseAsync(await pro.arrayBuffer(), "");
       models.scene.traverse((obj) => {
         if (obj instanceof T.Mesh) {
           // The generator exports one identity-transform, vertex-coloured mesh per module.

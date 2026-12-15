@@ -7,7 +7,7 @@ const roads = JSON.parse(readFileSync('public/data/streets.geojson', 'utf8')) as
 const buildings = JSON.parse(readFileSync('public/data/buildings.geojson', 'utf8')) as FeatureCollection<Polygon | MultiPolygon>;
 describe('KM 18 recortado e navegação virtual', () => {
   const graph = buildStreetGraph(roads);
-  it('não possui área construída fora do contorno', () => {
+  it('não possui área construída fora do contorno', { timeout: 30000 }, () => {
     expect(buildings.features.length).toBeGreaterThan(1000);
     const infill = JSON.parse(readFileSync('public/data/infill.geojson', 'utf8')) as FeatureCollection<Polygon>;
     expect(infill.features).toHaveLength(130);

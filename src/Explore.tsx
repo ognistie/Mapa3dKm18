@@ -1,3 +1,6 @@
+import Interior from "./Interior";
+import { Community } from "./Community";
+import { useWalkTools } from "./WalkTools";
 import type { Territory } from "./Territory";
 import { grade } from "./elevation";
 import { loadKit } from "./street-kit";
@@ -404,6 +407,38 @@ export default function Explore({
       { timeout: 10000, enableHighAccuracy: true },
     );
   }
+  const [interior, enterRoom] = useState(false);
+  const tools = useWalkTools({
+    graph,
+    position: hud?.position ?? spawn.position,
+    go: (p) => {
+      const e = engine.current;
+      if (e) e.go(p, e.pose().yaw);
+    },
+  });
+  const retry = useRef(0);
+  useEffect(() => {
+    const e = engine.current;
+    if (!trip || !hud || !e || menu || Date.now() < retry.current) return;
+    const end = trip.path.at(-1);
+    if (!end) return;
+    if (dist(local(end), here) < 3) {
+      e.path([]);
+      setTrip(undefined);
+      return;
+    }
+    if (trip.path.some((v) => dist(local(v), here) < 14)) return;
+    retry.current = Date.now() + 3000;
+    const r = route(graph, hud.position, end);
+    if (r) {
+      e.path(r.path);
+      setTrip({ ...r, name: trip.name });
+    } else {
+      e.path([]);
+      setTrip(undefined);
+      setNote("Sem ligação com o destino.");
+    }
+  }, [hud, trip, menu, graph]);
   return (
     <section
       className="tour"
@@ -411,7 +446,8 @@ export default function Explore({
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
-          if (menu) close();
+          if (interior) enterRoom(false);
+          else if (menu) close();
           else leave();
         }
       }}
@@ -446,7 +482,10 @@ export default function Explore({
         <>
           <div className="tour-street">
             <small>KM 18　/　OSASCO</small>
-            <strong>{hud.street}</strong>
+            <strong>
+              {hud.street}
+              {tools.tracking ? " · GPS" : ""}
+            </strong>
             {limited && <small role="status">Mobiliário 3D indisponível</small>}
             {trip && (
               <button
@@ -516,6 +555,17 @@ export default function Explore({
                   <>
                     <h2>{selected.name}</h2>
                     <Info item={selected} />
+                    {selected.place?.properties.category === "comercio" && (
+                      <button onClick={() => enterRoom(true)}>
+                        Entrar na loja ilustrativa
+                      </button>
+                    )}
+                    {interior && (
+                      <Interior
+                        name={selected.name}
+                        leave={() => enterRoom(false)}
+                      />
+                    )}
                     <button
                       onClick={() => {
                         const key = identity(selected),
@@ -628,6 +678,8 @@ export default function Explore({
               ) : (
                 <>
                   <h2>Passeio livre</h2>
+                  {tools.controls}
+                  <Community position={hud.position} />
                   <p>
                     Elevação aproximada ·{" "}
                     {Math.round(740 + grade(here.x, here.z))} m
@@ -684,7 +736,8 @@ export default function Explore({
                     </select>
                   </label>
                   <p>
-                    Tráfego e ambiente ilustrativos. Toque no minimapa para
+                    Ônibus em trajetos ARTESP GTFS 20261203 · circulação,
+                    sinalização e ambiente simulados. Toque no minimapa para
                     escolher uma via.
                   </p>
                   <label>

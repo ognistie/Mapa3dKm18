@@ -122,16 +122,17 @@ export function world(buildings: FeatureCollection, land: Land) {
       ? 0.15
       : 0;
   }
-  return { walls, props, blocked, floor };
+  return { walls, props, blocked, floor,movers:[] as typeof props };
 }
 export type World = ReturnType<typeof world>;
 export function slide(w: World, p: XZ, dx: number, dz: number) {
+  const hits=(q:XZ)=>w.blocked(q)||w.movers?.some(m=>dist(q,m.p)<m.r+.31&&dist(q,m.p)<dist(p,m.p))
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.12));
   for (let i = 0; i < n; i++) {
     const next = { x: p.x + dx / n, z: p.z + dz / n };
-    if (!w.blocked(next)) p = next;
-    else if (!w.blocked({ x: next.x, z: p.z })) p = { x: next.x, z: p.z };
-    else if (!w.blocked({ x: p.x, z: next.z })) p = { x: p.x, z: next.z };
+    if (!hits(next)) p = next;
+    else if (!hits({ x: next.x, z: p.z })) p = { x: next.x, z: p.z };
+    else if (!hits({ x: p.x, z: next.z })) p = { x: p.x, z: next.z };
   }
   return p;
 }

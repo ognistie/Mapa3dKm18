@@ -380,6 +380,18 @@ export default function OpenMap({ territory,items, onSelect, reset, tilted }: Pr
           clearTimeout(timer);
           setStatus('');
           setError(false);
+          let loadingDetails=false
+          const loadDetails=async()=>{
+            if(m.getZoom()<16.8||loadingDetails)return
+            loadingDetails=true
+            try{
+             const response=await fetch(import.meta.env.BASE_URL+'data/urban-details.geojson',{signal:controller.signal})
+             if(!response.ok)throw Error('Detalhes da maquete indisponíveis')
+             const details=await response.json()
+             if(!disposed)(m.getSource('details') as GeoJSONSource)?.setData(details)
+            }catch(err){loadingDetails=false;if(!disposed)console.warn(err)}
+          }
+          m.on('zoomend',loadDetails);void loadDetails()
           setReady(true);
           overview();
           m.addSource('records', {
@@ -476,6 +488,13 @@ export default function OpenMap({ territory,items, onSelect, reset, tilted }: Pr
   useEffect(() => {
     map.current?.jumpTo({ pitch: tilted ? 55 : 0 });
   }, [tilted]);
+  const opened=useRef(false)
+  useEffect(()=>{
+   if(!ready||opened.current||placesLoading)return
+   opened.current=true
+   const p=location.hash.slice(3).split(',').map(Number)
+   if(location.hash.startsWith('#p=')&&p.length===2&&p.every(Number.isFinite)&&inside(p))enter([p[0],p[1]])
+  },[ready,placesLoading])
   useOverlay(map.current,ready,territory)
   return (
     <>
