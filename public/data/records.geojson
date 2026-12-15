@@ -1,0 +1,13 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature", "id": "osasco-2011-comandante-sampaio", "geometry": null,
+      "properties": {
+        "name": "Av. Comandante Sampaio", "phenomenon": "alagamento", "category": "histórico", "validation": "pendente", "precision": "sem geometria", "eventDate": null,
+        "notes": "O documento municipal lista o trecho entre a Rua Nossa Senhora da Conceição e a Rua São Maurício no KM 18. A data dos eventos é desconhecida. Localização e condições atuais ainda precisam ser verificadas. Nenhuma coordenada de ocorrência foi estimada.",
+        "source": { "title": "Pontos de alagamento na cidade de Osasco — atualização 2011, página 2", "institution": "Prefeitura de Osasco / Defesa Civil", "url": "https://osasco.sp.gov.br/site/wp-content/uploads/2020/03/osasco-pts_alagamento.pdf", "documentYear": "2011", "accessedAt": "2026-12-04", "license": "não verificada" }
+      }
+    }
+  ]
+}

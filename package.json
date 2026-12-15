@@ -1,0 +1,43 @@
+{
+  "name": "km18-observatorio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run tests/data.test.ts tests/neighborhood.test.ts tests/navigation.test.ts tests/places-weather.test.ts tests/walk.test.ts",
+    "test:browser": "playwright test",
+    "check:data": "tsx scripts/validate-data.ts",
+    "prepare:neighborhood": "tsx scripts/prepare-neighborhood.ts",
+    "prepare:scene": "tsx scripts/enrich-scene.ts",
+    "prepare:places": "tsx scripts/prepare-places.ts",
+    "prepare:walk": "tsx scripts/prepare-walk.ts",
+    "prepare:relief": "tsx scripts/prepare-relief.ts",
+    "prepare:business": "tsx scripts/prepare-business.ts",
+    "prepare:infill": "tsx scripts/prepare-infill.ts"
+  },
+  "dependencies": {
+    "@turf/turf": "^7.5.1",
+    "maplibre-gl": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "three": "^0.180.0",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "@types/geojson": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "latest",
+    "prettier": "^3.6.2",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "retrievedAt": "2026-12-04",
+  "boundary": {
+    "nome": "Km 18",
+    "codigo_ibge": "3534401002",
+    "osm": null,
+    "municipio": "Osasco",
+    "uf": "SP",
+    "fonte": "IBGE, Malha de Bairros do Censo 2022 (contorno simplificado)",
+    "sourceUrl": "https://www.teraserv.com.br/ferramentas/coordenadas-de-bairros/sp/osasco/km-18",
+    "retrievedAt": "2026-12-04",
+    "limitation": "Contorno simplificado atribuído ao IBGE/Censo 2022 via Teraserv. Não verificado contra a malha original ou alterações municipais posteriores."
+  },
+  "buildings": 1738,
+  "streets": 208,
+  "microsoftIndex": "https://bfppub.blob.core.windows.net/%24web/2026-11-12/dataset-links.csv",
+  "quadkey": "210311121",
+  "sources": [
+    "https://api.openstreetmap.org/api/0.6/map.json?bbox=-46.8067,-23.5342,-46.7882,-23.5227",
+    "https://github.com/microsoft/GlobalMLBuildingFootprints"
+  ],
+  "licenses": [
+    "https://cdla.dev/permissive-2-0/",
+    "https://www.openstreetmap.org/copyright"
+  ],
+  "notes": "Maquete aproximada: telhados detectados automaticamente, alturas em grande parte ilustrativas, terreno plano. Não usar como levantamento cadastral, navegação real ou modelo de inundação."
+}
