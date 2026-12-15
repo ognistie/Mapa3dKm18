@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "vitest run tests/data.test.ts tests/neighborhood.test.ts tests/navigation.test.ts tests/places-weather.test.ts tests/walk.test.ts",
+    "test": "vitest run tests/data.test.ts tests/neighborhood.test.ts tests/navigation.test.ts tests/places-weather.test.ts tests/walk.test.ts tests/assets.test.ts",
     "test:browser": "playwright test",
     "check:data": "tsx scripts/validate-data.ts",
     "prepare:neighborhood": "tsx scripts/prepare-neighborhood.ts",
@@ -16,7 +16,8 @@
     "prepare:walk": "tsx scripts/prepare-walk.ts",
     "prepare:relief": "tsx scripts/prepare-relief.ts",
     "prepare:business": "tsx scripts/prepare-business.ts",
-    "prepare:infill": "tsx scripts/prepare-infill.ts"
+    "prepare:infill": "tsx scripts/prepare-infill.ts",
+    "prepare:asset-ground": "node scripts/prepare-asset-ground.mjs"
   },
   "dependencies": {
     "@turf/turf": "^7.5.1",

@@ -1,9 +1,55 @@
-import * as T from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 export function avatar() {
   const root = new T.Group(),
     body = new T.Group();
   root.add(body);
+  let alive = true;
+  let mixer: T.AnimationMixer | undefined;
+  let action: T.AnimationAction | undefined;
+  const actions = new Map<string, T.AnimationAction>();
+  new GLTFLoader().load(
+    import.meta.env.BASE_URL + "models/visitor.glb",
+    (gltf) => {
+      if (
+        !alive ||
+        !["Idle", "Walk", "Run"].every((name) =>
+          gltf.animations.some((c) => c.name === name),
+        )
+      ) {
+        if (alive)
+          console.warn("Animações incompletas. Personagem simplificado ativo.");
+        gltf.scene.traverse((o) => {
+          if (o instanceof T.Mesh) {
+            o.geometry.dispose();
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(
+              (m) => m.dispose(),
+            );
+          }
+        });
+        return;
+      }
+      // Blender -Y exports facing +Z. The existing movement controller faces -Z.
+      gltf.scene.rotation.y = Math.PI;
+      gltf.scene.traverse((o) => {
+        if (o instanceof T.Mesh) o.castShadow = true;
+      });
+      mixer = new T.AnimationMixer(gltf.scene);
+      gltf.animations.forEach((clip) =>
+        actions.set(clip.name, mixer!.clipAction(clip)),
+      );
+      root.add(gltf.scene);
+      body.visible = false;
+    },
+    undefined,
+    () => {
+      if (alive)
+        console.warn(
+          "Personagem simplificado ativo. Falha ao carregar visitor.glb.",
+        );
+    },
+  );
   function part(
     parent: T.Group,
     color: number,
@@ -93,6 +139,21 @@ export function avatar() {
   let phase = 0,
     blend = 0;
   function animate(speed: number, dt: number, time: number) {
+    if (mixer && actions.size >= 3) {
+      const next = actions.get(
+        speed < 0.12 ? "Idle" : speed > 2.7 ? "Run" : "Walk",
+      )!;
+      if (next !== action) {
+        next.reset().play();
+        if (action) next.crossFadeFrom(action, 0.22, false);
+        action = next;
+      }
+      action.setEffectiveTimeScale(
+        speed < 0.12 ? 1 : Math.max(0.6, speed / (speed > 2.7 ? 4 : 1.6)),
+      );
+      mixer.update(dt);
+      return action.getClip().name;
+    }
     blend += (Math.min(1, speed / 1.6) - blend) * (1 - Math.exp(-12 * dt));
     phase += dt * (5 + speed * 1.55);
     body.rotation.y = 0.06 * blend * Math.sin(phase);
@@ -107,5 +168,15 @@ export function avatar() {
         -Math.max(0, -s * Math.cos(phase)) * blend * (0.32 + 0.16 * speed);
     }
   }
-  return { root, animate };
+  return {
+    root,
+    animate,
+    dispose: () => {
+      alive = false;
+      mixer?.stopAllAction();
+      root.traverse((o) => {
+        if (o instanceof T.SkinnedMesh) o.skeleton.dispose();
+      });
+    },
+  };
 }

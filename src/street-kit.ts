@@ -1,6 +1,6 @@
-import * as T from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { grade } from './elevation';
+import * as T from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { grade } from "./elevation";
 import {
   dist,
   local,
@@ -8,21 +8,21 @@ import {
   rings,
   type World,
   type XZ,
-} from './walk-world';
-import type { Place } from './places';
-import parks from './parks.json';
-import type { Polygon } from 'geojson';
-import { drape } from './terrain';
-import { booleanPointInPolygon } from '@turf/turf';
-import { geo } from './walk-world';
+} from "./walk-world";
+import type { Place } from "./places";
+import parks from "./parks.json";
+import type { Polygon } from "geojson";
+import { drape } from "./terrain";
+import { booleanPointInPolygon } from "@turf/turf";
+import { geo } from "./walk-world";
 type Segment = { a: XZ; b: XZ; width: number; name: string };
 export async function loadKit(signal: AbortSignal) {
-  const url = import.meta.env.BASE_URL + 'models/km18.glb';
+  const url = import.meta.env.BASE_URL + "models/km18.glb";
   const response = await fetch(url, { signal });
-  if (!response.ok) throw Error('Mobiliário indisponível');
+  if (!response.ok) throw Error("Mobiliário indisponível");
   const gltf = await new GLTFLoader().parseAsync(
     await response.arrayBuffer(),
-    '',
+    "",
   );
   const result = new Map<string, T.BufferGeometry>();
   gltf.scene.traverse((obj) => {
@@ -31,22 +31,48 @@ export async function loadKit(signal: AbortSignal) {
       obj.material.dispose();
     }
   });
-  for (const key of ['Abrigo', 'Banco', 'Vitrine'])
-    if (!result.has(key)) throw Error('Modelo incompleto');
+  for (const key of ["Abrigo", "Banco", "Vitrine"])
+    if (!result.has(key)) throw Error("Modelo incompleto");
+  // Optional original asset pack. Keep the previous kit available if it fails.
+  try {
+    const pro = await fetch(import.meta.env.BASE_URL + "models/km18-pro.glb", {
+      signal,
+    });
+    if (!pro.ok) throw Error("HTTP " + pro.status);
+    {
+      const models = await new GLTFLoader().parseAsync(
+        await pro.arrayBuffer(),
+        "",
+      );
+      models.scene.traverse((obj) => {
+        if (obj instanceof T.Mesh) {
+          // The generator exports one identity-transform, vertex-coloured mesh per module.
+          result.set(obj.name, obj.geometry);
+          const materials = Array.isArray(obj.material)
+            ? obj.material
+            : [obj.material];
+          materials.forEach((m) => m.dispose());
+        }
+      });
+    }
+  } catch (error) {
+    if (signal.aborted) throw error;
+    console.warn("Kit detalhado indisponível; usando o kit básico.", error);
+  }
   return result;
 }
 export type Kit = Awaited<ReturnType<typeof loadKit>>;
 function panel(text: string, tint: string) {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 768;
   canvas.height = 96;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = tint;
   ctx.fillRect(0, 0, 768, 96);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 55px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 55px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
   ctx.fillText(text, 384, 50, 715);
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
@@ -97,8 +123,8 @@ export function kitScene(
   for (const place of places) {
     const { name, referenceStreet, category, subtype } = place.properties;
     if (
-      !['comercio', 'servico', 'onibus'].includes(category) ||
-      subtype === 'fuel'
+      !["comercio", "servico", "onibus"].includes(category) ||
+      subtype === "fuel"
     )
       continue;
     const p = local(place.geometry.coordinates),
@@ -106,12 +132,21 @@ export function kitScene(
     if (!road) continue;
     const q = projection(p, road.a, road.b),
       angle = Math.atan2(q.x - p.x, q.z - p.z);
-    if (category === 'onibus') {
+    if (category === "onibus") {
       if (!place.properties.shelter && !place.properties.bench) continue;
       const floor = w.floor(p);
-      if (place.properties.shelter) add('Abrigo', p, angle).position.y += floor;
-      if (place.properties.bench) add('Banco', p, angle).position.y += floor;
-      for (const u of [-0.72, 0, 0.72])
+      if (place.properties.shelter)
+        add(
+          kit.has("AbrigoPro") ? "AbrigoPro" : "Abrigo",
+          p,
+          angle,
+        ).position.y += floor;
+      if (place.properties.bench)
+        add(kit.has("BancoPro") ? "BancoPro" : "Banco", p, angle).position.y +=
+          floor;
+      for (const u of place.properties.shelter
+        ? [-1.52, -1, -0.5, 0, 0.5, 1, 1.52]
+        : [-0.72, 0, 0.72])
         w.props.push({
           p: { x: p.x + Math.cos(angle) * u, z: p.z - Math.sin(angle) * u },
           r: 0.26,
@@ -130,7 +165,7 @@ export function kitScene(
         const a = r[i - 1],
           b = r[i],
           len = dist(a, b),
-          key = wall.id + '-' + i;
+          key = wall.id + "-" + i;
         if (len < 3.35 || fronts.has(key) || dist(p, projection(p, a, b)) > 11)
           continue;
         const width = Math.min(6.5, len - 0.12);
@@ -155,12 +190,12 @@ export function kitScene(
       }
     }
     if (!candidate) continue;
-    const g = add('Vitrine', candidate.a, candidate.angle);
+    const g = add("Vitrine", candidate.a, candidate.angle);
     g.scale.x = candidate.width / 5;
     g.position.y += 0.08;
     const label = panel(
       name,
-      ['#14485a', '#a43d24', '#186158', '#27364a'][name.length % 4],
+      ["#14485a", "#a43d24", "#186158", "#27364a"][name.length % 4],
     );
     label.position.set(0, 2.72, 0.29);
     g.add(label);
@@ -197,7 +232,11 @@ export function kitScene(
         props.some((v) => dist(v.position, p) < 6)
       )
         continue;
-      add('Banco', p, Math.atan2(mid.x - p.x, mid.z - p.z));
+      add(
+        kit.has("BancoPro") ? "BancoPro" : "Banco",
+        p,
+        Math.atan2(mid.x - p.x, mid.z - p.z),
+      );
       w.props.push({ p, r: 0.75 });
       if (++count >= 4) break;
     }

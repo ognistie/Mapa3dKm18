@@ -2,6 +2,10 @@
 
 Maquete navegável do KM 18, Osasco/SP, recortada ao bairro. Edificações aproximadas, ruas selecionáveis, exploração ao nível da rua e catálogo separado de registros históricos de alagamento. Não usa Google Maps ou tiles externos na cena principal e não exige chave ou faturamento.
 
+## Ateliê de modelos 3D
+
+Abra **Ateliê 3D** no cabeçalho para examinar 12 módulos originais, o personagem animado e um estudo de trecho com 28 pegadas do bairro. A biblioteca inclui casas, comércios ilustrativos, prédio, árvores, flores e mobiliário. Arquivos Blender/GLB, integração, reprodução e limites em [modelos 3D](docs/modelos-3d.md).
+
 ## Passeio livre em terceira pessoa
 
 Escolha **Passeio em terceira pessoa** para começar na Rua Antônio Zanco. Use WASD ou setas, Shift para correr e arraste para olhar. Em **Mudar local**, selecione uma via ou local para traçar uma rota virtual. **Mapa** retorna ao observatório e **Retomar passeio** recupera a posição na sessão. Consulte [controles, arquitetura, fontes e limites](docs/passeio.md). Todos os acessos à rua abrem a visão em terceira pessoa.

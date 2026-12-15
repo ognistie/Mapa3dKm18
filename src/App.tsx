@@ -1,23 +1,23 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   filterRecords,
   loadCatalog,
   type Filters,
   type RecordItem,
-} from './data';
-import Weather from './WeatherCard';
-const OpenMap = lazy(() => import('./OpenMap'));
+} from "./data";
+import Weather from "./WeatherCard";
+const OpenMap = lazy(() => import("./OpenMap"));
 export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [records, setRecords] = useState<RecordItem[]>([]);
-  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(
-    'loading',
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
+    "loading",
   );
-  const [loadError, setLoadError] = useState('');
+  const [loadError, setLoadError] = useState("");
   const [reload, setReload] = useState(0);
   const [filters, setFilters] = useState<Filters>({
-    phenomenon: 'todos',
-    validation: 'todos',
+    phenomenon: "todos",
+    validation: "todos",
     history: true,
     susceptibility: true,
   });
@@ -27,18 +27,18 @@ export default function App() {
   const detail = useRef<HTMLElement>(null);
   useEffect(() => {
     const controller = new AbortController();
-    setLoadState('loading');
+    setLoadState("loading");
     loadCatalog(controller.signal)
       .then((data) => {
         setRecords(data);
-        setLoadState('ready');
+        setLoadState("ready");
       })
       .catch((e) => {
         if (!controller.signal.aborted) {
           setLoadError(
-            e instanceof Error ? e.message : 'Falha ao ler catálogo.',
+            e instanceof Error ? e.message : "Falha ao ler catálogo.",
           );
-          setLoadState('error');
+          setLoadState("error");
         }
       });
     return () => controller.abort();
@@ -76,6 +76,9 @@ export default function App() {
           OSASCO <span>/</span> SÃO PAULO
         </div>
         <div className="topbar-tools">
+          <a className="history-toggle" href="?atelier">
+            Ateliê 3D
+          </a>
           <Weather />
           <button
             className="history-toggle"
@@ -85,14 +88,14 @@ export default function App() {
               setSelected(null);
             }}
           >
-            {historyOpen ? 'Fechar histórico' : 'Alagamentos'}
+            {historyOpen ? "Fechar histórico" : "Alagamentos"}
           </button>
         </div>
       </header>
       <main className="workspace">
         <aside
           className="sidebar"
-          hidden={!historyOpen && loadState !== 'error'}
+          hidden={!historyOpen && loadState !== "error"}
         >
           <h2>Histórico de alagamentos</h2>
           <p>
@@ -127,7 +130,7 @@ export default function App() {
                   }
                 >
                   <option value="todos">Todos</option>
-                  {['alagamento', 'inundação', 'enxurrada'].map((p) => (
+                  {["alagamento", "inundação", "enxurrada"].map((p) => (
                     <option key={p}>{p}</option>
                   ))}
                 </select>
@@ -149,12 +152,12 @@ export default function App() {
           </section>
           <section className="section catalog" id="catalog">
             <h2>
-              <span>01</span> Catálogo de evidências{' '}
+              <span>01</span> Catálogo de evidências{" "}
               <small>{visible.length}</small>
             </h2>
             <div aria-live="polite">
-              {loadState === 'loading' && <p>Carregando registros…</p>}
-              {loadState === 'error' && (
+              {loadState === "loading" && <p>Carregando registros…</p>}
+              {loadState === "error" && (
                 <div className="error-box" role="alert">
                   <p>{loadError} A quantidade de ocorrências é desconhecida.</p>
                   <button onClick={() => setReload((r) => r + 1)}>
@@ -162,17 +165,17 @@ export default function App() {
                   </button>
                 </div>
               )}
-              {loadState === 'ready' && !visible.length && (
+              {loadState === "ready" && !visible.length && (
                 <p className="empty">
                   Nenhum registro corresponde aos filtros. Isso não indica
                   ausência de risco.
                 </p>
               )}
             </div>
-            {loadState === 'ready' &&
+            {loadState === "ready" &&
               visible.map((r) => (
                 <button
-                  className={`record-card ${selected === r.id ? 'selected' : ''}`}
+                  className={`record-card ${selected === r.id ? "selected" : ""}`}
                   key={r.id}
                   onClick={() => choose(r.id)}
                   aria-expanded={selected === r.id}
@@ -185,8 +188,8 @@ export default function App() {
                   <strong>{r.properties.name}</strong>
                   <span className="card-bottom">
                     {r.geometry
-                      ? 'Geometria validada'
-                      : 'Localização a validar'}
+                      ? "Geometria validada"
+                      : "Localização a validar"}
                     <span className="mini-dot" />
                   </span>
                 </button>
@@ -212,7 +215,7 @@ export default function App() {
             }
           >
             <OpenMap
-              items={loadState === 'ready' ? visible : []}
+              items={loadState === "ready" ? visible : []}
               onSelect={choose}
               reset={reset}
               tilted={tilted}
@@ -221,7 +224,7 @@ export default function App() {
           <div className="map-actions">
             <button onClick={() => setReset((r) => r + 1)}>Recentrar</button>
             <button aria-pressed={tilted} onClick={() => setTilted((t) => !t)}>
-              {tilted ? 'Vista superior' : 'Vista 3D'}
+              {tilted ? "Vista superior" : "Vista 3D"}
             </button>
           </div>
         </section>
@@ -240,7 +243,7 @@ export default function App() {
                 setSelected(null);
                 (
                   document.querySelector(
-                    '.record-card.selected',
+                    ".record-card.selected",
                   ) as HTMLButtonElement | null
                 )?.focus();
               }}
@@ -257,7 +260,7 @@ export default function App() {
               <dt>Fenômeno</dt>
               <dd>{current.properties.phenomenon}</dd>
               <dt>Data do evento</dt>
-              <dd>{current.properties.eventDate ?? 'Desconhecida'}</dd>
+              <dd>{current.properties.eventDate ?? "Desconhecida"}</dd>
               <dt>Validação</dt>
               <dd>{current.properties.validation}</dd>
               <dt>Precisão</dt>
@@ -267,9 +270,9 @@ export default function App() {
               <dt>Consulta à fonte</dt>
               <dd>
                 {current.properties.source.accessedAt
-                  .split('-')
+                  .split("-")
                   .reverse()
-                  .join('/')}
+                  .join("/")}
               </dd>
               <dt>Licença de reutilização</dt>
               <dd>{current.properties.source.license}</dd>

@@ -1,8 +1,8 @@
-import type { Kit } from './street-kit';
-import { grade, surface } from './elevation';
-import * as T from 'three';
-import { avatar } from './avatar';
-import { district } from './district';
+import type { Kit } from "./street-kit";
+import { grade, surface } from "./elevation";
+import * as T from "three";
+import { avatar } from "./avatar";
+import { district } from "./district";
 import {
   boom,
   dist,
@@ -12,12 +12,12 @@ import {
   world,
   type Land,
   type XZ,
-} from './walk-world';
-import type { SceneData } from './urban-scene';
-import type { Place } from './places';
-import type { Position2 } from './navigation';
-import type { StreetGraph } from './neighborhood';
-export type Pose = { position: Position2; yaw: number; placeId?: Place['id'] };
+} from "./walk-world";
+import type { SceneData } from "./urban-scene";
+import type { Place } from "./places";
+import type { Position2 } from "./navigation";
+import type { StreetGraph } from "./neighborhood";
+export type Pose = { position: Position2; yaw: number; placeId?: Place["id"] };
 export const spawn: Pose = { position: [-46.8043323, -23.5274567], yaw: 1.68 };
 export type Report = Pose & {
   street: string;
@@ -41,7 +41,7 @@ export function start(
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
-    powerPreference: 'high-performance',
+    powerPreference: "high-performance",
   });
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -49,14 +49,14 @@ export function start(
   renderer.shadowMap.autoUpdate = false;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(60, 1, 0.035, 220);
-  const sky = document.createElement('canvas');
+  const sky = document.createElement("canvas");
   sky.width = 4;
   sky.height = 256;
-  const context = sky.getContext('2d')!,
+  const context = sky.getContext("2d")!,
     gradient = context.createLinearGradient(0, 0, 0, 256);
-  gradient.addColorStop(0, '#6ba6d6');
-  gradient.addColorStop(0.28, '#d4e2e7');
-  gradient.addColorStop(1, '#d4e2e7');
+  gradient.addColorStop(0, "#6ba6d6");
+  gradient.addColorStop(0.28, "#d4e2e7");
+  gradient.addColorStop(1, "#d4e2e7");
   context.fillStyle = gradient;
   context.fillRect(0, 0, 4, 256);
   const background = new T.CanvasTexture(sky);
@@ -108,7 +108,7 @@ export function start(
       .slice()
       .sort((a, b) => dist(q, a) - dist(q, b))
       .find((n) => !w.blocked(n));
-    if (!candidate) throw Error('Sem área livre para iniciar.');
+    if (!candidate) throw Error("Sem área livre para iniciar.");
     return candidate;
   }
   function arrival(origin: XZ, angle: number) {
@@ -155,7 +155,7 @@ export function start(
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.shadowMap.enabled = high;
+    renderer.shadowMap.enabled = high && scale > 0.65;
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -178,25 +178,25 @@ export function start(
   }
   const events = new AbortController(),
     opts = { signal: events.signal };
-  window.addEventListener('blur', clear, opts);
-  document.addEventListener('visibilitychange', clear, opts);
-  canvas.addEventListener('blur', clear, opts);
+  window.addEventListener("blur", clear, opts);
+  document.addEventListener("visibilitychange", clear, opts);
+  canvas.addEventListener("blur", clear, opts);
   canvas.addEventListener(
-    'keydown',
+    "keydown",
     (e) => {
-      if (e.key.startsWith('Arrow')) e.preventDefault();
+      if (e.key.startsWith("Arrow")) e.preventDefault();
       keys.add(e.key.toLowerCase());
     },
     opts,
   );
   canvas.addEventListener(
-    'keyup',
+    "keyup",
     (e) => keys.delete(e.key.toLowerCase()),
     opts,
   );
   let drag: { id: number; x: number; y: number } | null = null;
   canvas.addEventListener(
-    'pointerdown',
+    "pointerdown",
     (e) => {
       canvas.focus();
       touch = { x: e.clientX, z: e.clientY };
@@ -207,14 +207,14 @@ export function start(
     opts,
   );
   canvas.addEventListener(
-    'lostpointercapture',
+    "lostpointercapture",
     () => {
       drag = null;
     },
     opts,
   );
   canvas.addEventListener(
-    'pointermove',
+    "pointermove",
     (e) => {
       if (!drag || drag.id !== e.pointerId || paused) return;
       yaw += (e.clientX - drag.x) * 0.006;
@@ -229,7 +229,7 @@ export function start(
     opts,
   );
   canvas.addEventListener(
-    'pointerup',
+    "pointerup",
     (e) => {
       if (
         !touch ||
@@ -282,11 +282,11 @@ export function start(
       document.activeElement === canvas ? navigator.getGamepads?.()?.[0] : null;
     yaw += axis(pad?.axes[2]) * dt * 2.6;
     const ahead =
-        held('w', 'arrowup') - held('s', 'arrowdown') - axis(pad?.axes[1]),
+        held("w", "arrowup") - held("s", "arrowdown") - axis(pad?.axes[1]),
       side =
-        held('d', 'arrowright') - held('a', 'arrowleft') + axis(pad?.axes[0]);
+        held("d", "arrowright") - held("a", "arrowleft") + axis(pad?.axes[0]);
     const speed =
-        (held('shift') || pad?.buttons[0]?.pressed ? 4.6 : 1.75) /
+        (held("shift") || pad?.buttons[0]?.pressed ? 4.6 : 1.75) /
         Math.max(1, Math.hypot(side, ahead)),
       blend = 1 - Math.exp(-14 * dt);
     vx += ((ahead * Math.sin(yaw) + side * Math.cos(yaw)) * speed - vx) * blend;
@@ -333,7 +333,8 @@ export function start(
         Math.atan2(old.x - p.x, old.z - p.z) - character.root.rotation.y;
       character.root.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * blend;
     }
-    character.animate(motion, dt, now / 1000);
+    const clip = character.animate(motion, dt, now / 1000) ?? "simplified";
+    if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
     orbit += (yaw - orbit) * blend;
     const limit = boom(w, p, orbit);
     arm = Math.min(limit, arm + (limit - arm) * blend);
@@ -353,14 +354,16 @@ export function start(
       high && (motion > 0.01 || frames === 0 || !sun.shadow.map);
     animate(
       p,
-      matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : now / 1000,
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : now / 1000,
     );
     renderer.render(scene, camera);
     frames++;
     if (now - sample >= 1000) {
       fps = Math.round((frames * 1000) / (now - sample));
+      canvas.dataset.fps = String(fps);
+      canvas.dataset.triangles = String(renderer.info.render.triangles);
       const target =
-        fps < 24
+        fps < 24 && fps > 0
           ? Math.max(0.6, scale - 0.2)
           : fps > 52
             ? Math.min(1, scale + 0.05)
@@ -375,7 +378,7 @@ export function start(
     if (now - hud > 250) {
       hud = now;
       let nearest = Infinity,
-        street = '';
+        street = "";
       for (const n of nodes) {
         const delta = (n.x - p.x) ** 2 + (n.z - p.z) ** 2;
         if (delta < nearest) {
@@ -441,6 +444,7 @@ export function start(
     },
     dispose() {
       cancelAnimationFrame(frame);
+      character.dispose();
       observer.disconnect();
       events.abort();
       const materials = new Set<T.Material>(),
@@ -448,13 +452,15 @@ export function start(
       scene.traverse((obj) => {
         if (obj instanceof T.Mesh || obj instanceof T.Line) {
           geometries.add(obj.geometry);
-          materials.add(obj.material);
+          (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(
+            (m) => materials.add(m),
+          );
           if (obj instanceof T.InstancedMesh) obj.dispose();
         }
       });
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => {
-        if ('map' in m && m.map instanceof T.Texture) m.map.dispose();
+        if ("map" in m && m.map instanceof T.Texture) m.map.dispose();
         m.dispose();
       });
       kit?.forEach((g) => {

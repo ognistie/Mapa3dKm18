@@ -1,15 +1,16 @@
-import parks from './parks.json';
-import { geo } from './walk-world';
-import { booleanPointInPolygon } from '@turf/turf';
-import type { Polygon } from 'geojson';
-import { kitScene, type Kit } from './street-kit';
-import { strollers } from './strollers';
-import { grade } from './elevation';
-import { drape, humps } from './terrain';
-import * as T from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { SceneData } from './urban-scene';
-import type { Place } from './places';
+import { fitLot } from "./lot";
+import parks from "./parks.json";
+import { geo } from "./walk-world";
+import { booleanPointInPolygon } from "@turf/turf";
+import type { Polygon } from "geojson";
+import { kitScene, type Kit } from "./street-kit";
+import { strollers } from "./strollers";
+import { grade } from "./elevation";
+import { drape, humps } from "./terrain";
+import * as T from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { SceneData } from "./urban-scene";
+import type { Place } from "./places";
 import {
   dist,
   local,
@@ -18,8 +19,8 @@ import {
   type Land,
   type World,
   type XZ,
-} from './walk-world';
-import { BOUNDARY } from './neighborhood';
+} from "./walk-world";
+import { BOUNDARY } from "./neighborhood";
 
 // Preserve joined road edges. Bin triangles without cutting faces or creating tile seams.
 function groundTiles(
@@ -35,13 +36,13 @@ function groundTiles(
       b = idx ? idx.getX(i + 1) : i + 1,
       c = idx ? idx.getX(i + 2) : i + 2;
     const k =
-      Math.floor(pos.getX(a) / 110) + ',' + Math.floor(pos.getZ(a) / 110);
+      Math.floor(pos.getX(a) / 110) + "," + Math.floor(pos.getZ(a) / 110);
     if (!buckets.has(k)) buckets.set(k, []);
     buckets.get(k)!.push(a, b, c);
   }
   const meshes = Array.from(buckets.values(), (indices) => {
     const g = new T.BufferGeometry();
-    for (const key of ['position', 'normal', 'uv']) {
+    for (const key of ["position", "normal", "uv"]) {
       const attr = geometry.attributes[key];
       const buf = new Float32Array(indices.length * attr.itemSize);
       indices.forEach((i, n) => {
@@ -74,9 +75,9 @@ function outline(poly: XZ[][]) {
   return shape;
 }
 function grain(tile: boolean) {
-  const c = document.createElement('canvas');
+  const c = document.createElement("canvas");
   c.width = c.height = 256;
-  const ctx = c.getContext('2d')!,
+  const ctx = c.getContext("2d")!,
     im = ctx.createImageData(256, 256);
   for (let i = 0; i < im.data.length; i += 4) {
     const v = 201 + Math.random() * 54;
@@ -84,7 +85,7 @@ function grain(tile: boolean) {
   }
   ctx.putImageData(im, 0, 0);
   if (tile) {
-    ctx.strokeStyle = '#999';
+    ctx.strokeStyle = "#999";
     ctx.lineWidth = 3;
     ctx.strokeRect(0, 0, 256, 256);
   }
@@ -185,13 +186,21 @@ export function district(
       a: coords[i],
       b,
       width: Number(f.properties?.width),
-      name: f.properties?.name ?? '',
+      name: f.properties?.name ?? "",
       walk: Number(f.properties?.sidewalkWidth),
     }));
   });
   const furnitureKit = kit ? kitScene(scene, kit, w, places, segments) : null;
   const boxes: Box[] = [],
-    leaves: Box[] = [];
+    leaves: Box[] = [],
+    detailedTrees: Box[] = [],
+    flowers: Box[] = [];
+  const proTree = kit?.get("ArvoreOiti");
+  const proFlower = kit?.get("Floreira");
+  const assetMaterial = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.86,
+  });
   for (const f of parks.features) {
     const polygon = f.geometry as Polygon,
       ring = rings(polygon)[0][0];
@@ -205,7 +214,7 @@ export function district(
         booleanPointInPolygon(geo({ x: center, z }), polygon) &&
         !w.blocked({ x: center, z }, 0.1)
       )
-        boxes.push([center, -0.009, z, 2.5, 0.03, 1.81, '#dcc8af']);
+        boxes.push([center, -0.009, z, 2.5, 0.03, 1.81, "#dcc8af"]);
     }
     for (let x = left + 3; x < right; x += 7)
       for (let z = north + 4; z < south; z += 9) {
@@ -218,7 +227,21 @@ export function district(
           continue;
         w.props.push({ p: { x, z }, r: 0.16 });
         const h = 3.2 + Math.cos(z) * 0.75;
-        boxes.push([x, h / 2, z, 0.26, h, 0.26, '#644335']);
+        if (proTree) {
+          detailedTrees.push([x, 0, z, 1, 1, 1, "#ffffff", x + z]);
+          const q = { x: x + 2.4, z };
+          if (
+            proFlower &&
+            booleanPointInPolygon(geo(q), polygon) &&
+            !w.blocked(q, 1) &&
+            !w.floor(q)
+          ) {
+            flowers.push([q.x, 0, q.z, 1, 1, 1, "#ffffff"]);
+            w.props.push({ p: q, r: 0.95 });
+          }
+          continue;
+        }
+        boxes.push([x, h / 2, z, 0.26, h, 0.26, "#644335"]);
         for (let j = 0; j < 6; j++)
           leaves.push([
             x + Math.sin(2.4 * j) * 1.05,
@@ -227,7 +250,7 @@ export function district(
             2.64,
             2.8,
             2.66,
-            ['#365c2d', '#659839', '#8ab74a'][j % 3],
+            ["#365c2d", "#659839", "#8ab74a"][j % 3],
           ]);
       }
   }
@@ -247,7 +270,7 @@ export function district(
         2.55,
         0.014,
         0.43,
-        '#f5f0da',
+        "#f5f0da",
         angle,
       ]);
   }
@@ -266,7 +289,7 @@ export function district(
             2.6,
             0.01,
             0.088,
-            '#f4ce70',
+            "#f4ce70",
             Math.atan2(-dz, dx),
           ]);
       }
@@ -286,7 +309,7 @@ export function district(
           )
         )
           continue;
-        const paint = ['#e2e6df', '#2a556d', '#bf493e', '#577777', '#c8c6b9'][
+        const paint = ["#e2e6df", "#2a556d", "#bf493e", "#577777", "#c8c6b9"][
           (index + j) % 5
         ];
         function item(
@@ -310,15 +333,15 @@ export function district(
           ]);
         }
         item(0, 0, 0.62, 3.91, 0.65, 1.69, paint);
-        item(-0.19, 0, 1.15, 2.39, 0.53, 1.51, '#243c4b');
+        item(-0.19, 0, 1.15, 2.39, 0.53, 1.51, "#243c4b");
         item(-0.19, 0, 1.445, 2.37, 0.099, 1.53, paint);
         item(-0.1, 0, 1.16, 0.12, 0.55, 1.54, paint);
         for (const t of [-1, 1]) {
-          item(1.96, 0.56 * t, 0.75, 0.04, 0.16, 0.38, '#fff4d5');
-          item(-1.96, 0.56 * t, 0.75, 0.04, 0.17, 0.36, '#bd281c');
+          item(1.96, 0.56 * t, 0.75, 0.04, 0.16, 0.38, "#fff4d5");
+          item(-1.96, 0.56 * t, 0.75, 0.04, 0.17, 0.36, "#bd281c");
           for (const v of [-1, 1]) {
-            item(1.24 * t, 0.78 * v, 0.32, 0.61, 0.62, 0.21, '#1f2530');
-            item(1.24 * t, 0.89 * v, 0.32, 0.32, 0.32, 0.033, '#a1aaab');
+            item(1.24 * t, 0.78 * v, 0.32, 0.61, 0.62, 0.21, "#1f2530");
+            item(1.24 * t, 0.89 * v, 0.32, 0.32, 0.32, 0.033, "#a1aaab");
           }
         }
         for (const u of [-1.28, 0, 1.28])
@@ -338,7 +361,7 @@ export function district(
       w.props.push({ p: { x, z }, r: 0.15 });
       if ((index + j) % 3 === 0) {
         boxes.push(
-          [x, 2.65, z, 0.12, 5, 0.12, '#46545b'],
+          [x, 2.65, z, 0.12, 5, 0.12, "#46545b"],
           [
             x + side * dz * 0.57,
             5.1,
@@ -346,18 +369,22 @@ export function district(
             0.18,
             0.13,
             1.38,
-            '#47535b',
+            "#47535b",
             Math.atan2(-dz, dx),
           ],
-          [x + side * dz, 5, z - side * dx, 0.32, 0.09, 0.54, '#ffefbd'],
+          [x + side * dz, 5, z - side * dx, 0.32, 0.09, 0.54, "#ffefbd"],
         );
       } else if ((index + j) % 7 === 0) {
         boxes.push(
-          [x, 0.63, z, 0.4, 0.8, 0.38, '#246b5b'],
-          [x, 1.05, z, 0.45, 0.09, 0.42, '#233b40'],
+          [x, 0.63, z, 0.4, 0.8, 0.38, "#246b5b"],
+          [x, 1.05, z, 0.45, 0.09, 0.42, "#233b40"],
         );
       } else {
-        boxes.push([x, 1.65, z, 0.21, 3, 0.21, '#745540']);
+        if (proTree) {
+          detailedTrees.push([x, 0.15, z, 0.82, 0.82, 0.82, "#ffffff", index]);
+          continue;
+        }
+        boxes.push([x, 1.65, z, 0.21, 3, 0.21, "#745540"]);
         for (let i = 0; i < 11; i++)
           leaves.push([
             x + Math.sin(i * 2.4) * 1.18,
@@ -366,7 +393,7 @@ export function district(
             1.65 + Math.sin(i) * 0.46,
             2.1,
             1.82,
-            ['#547835', '#709448', '#486c3d', '#739d47', '#89aa52'][i % 5],
+            ["#547835", "#709448", "#486c3d", "#739d47", "#89aa52"][i % 5],
           ]);
       }
     }
@@ -374,9 +401,9 @@ export function district(
   for (const f of places) {
     const { x, z } = local(f.geometry.coordinates),
       c = f.properties.category;
-    if (!['semaforo', 'placa', 'onibus'].includes(c)) continue;
-    const light = c === 'semaforo',
-      bus = c === 'onibus',
+    if (!["semaforo", "placa", "onibus"].includes(c)) continue;
+    const light = c === "semaforo",
+      bus = c === "onibus",
       h = light ? 3.3 : 2.45;
     // Signal nodes often denote the junction centre. Keep the pin but offset its decorative pole.
     const s = segments.find(
@@ -392,7 +419,7 @@ export function district(
     if (w.blocked({ x: px, z: pz }, 0.1)) continue;
     w.props.push({ p: { x: px, z: pz }, r: 0.12 });
     boxes.push(
-      [px, h / 2, pz, 0.09, h, 0.09, '#526066'],
+      [px, h / 2, pz, 0.09, h, 0.09, "#526066"],
       [
         px,
         h,
@@ -400,14 +427,14 @@ export function district(
         light ? 0.42 : 0.59,
         light ? 1.05 : 0.6,
         0.16,
-        light ? '#202b32' : bus ? '#186497' : '#b63129',
+        light ? "#202b32" : bus ? "#186497" : "#b63129",
       ],
     );
     if (light)
-      ['#db5241', '#e9af35', '#399876'].forEach((color, i) =>
+      ["#db5241", "#e9af35", "#399876"].forEach((color, i) =>
         boxes.push([px, h + 0.32 - i * 0.32, pz, 0.21, 0.2, 0.18, color]),
       );
-    if (bus) boxes.push([px, h, pz, 0.38, 0.2, 0.18, '#fffdfa']);
+    if (bus) boxes.push([px, h, pz, 0.38, 0.2, 0.18, "#fffdfa"]);
   }
   const furniture = new Map<
     string,
@@ -423,19 +450,26 @@ export function district(
     for (const item of items) {
       const x = Math.floor(item[0] / 80) * 80 + 40,
         z = Math.floor(item[2] / 80) * 80 + 40,
-        k = x + ',' + z;
-      if (!furniture.has(k)) furniture.set(k, { x, z, boxes: [], trees: [] });
+        k = x + "," + z;
+      if (!furniture.has(k))
+        furniture.set(k, {
+          x,
+          z,
+          boxes: [],
+          trees: [],
+        });
       const tile = furniture.get(k)!;
       if (items === boxes) tile.boxes.push(item);
-      else tile.trees.push(item);
+      else if (items === leaves) tile.trees.push(item);
     }
   const sectors = new Map<
     string,
     {
       x: number;
       z: number;
-      walls: World['walls'];
+      walls: World["walls"];
       shell?: T.Mesh;
+      models?: T.InstancedMesh[];
       detail?: T.InstancedMesh;
       origin?: XZ;
       quality?: boolean;
@@ -445,7 +479,7 @@ export function district(
     const p = wall.shape[0][0],
       x = 80 * Math.floor(p.x / 80) + 40,
       z = 80 * Math.floor(p.z / 80) + 40,
-      k = x + ',' + z;
+      k = x + "," + z;
     if (!sectors.has(k)) sectors.set(k, { x, z, walls: [] });
     sectors.get(k)!.walls.push(wall);
   }
@@ -457,7 +491,48 @@ export function district(
       base: Math.min(...values) - 0.7,
     };
   });
-  function shell(walls: World['walls']) {
+  const fitted = new Set<number>();
+  function models(walls: World["walls"]) {
+    const groups = new Map<string, Box[]>();
+    if (!kit) return [];
+    for (const { shape, id } of walls) {
+      if (
+        shape.length !== 1 ||
+        shape[0].some((_, i) => furnitureKit?.fronts.has(id + "-" + i))
+      )
+        continue;
+      const lot = fitLot(shape[0], segments, id);
+      if (!lot) continue;
+      const { key, x, z, nx, nz, width, depth } = lot;
+      const g = kit.get(key);
+      if (!g) continue;
+      const levelsAtCorners = shape[0].map((p) => grade(p.x, p.z));
+      if (Math.max(...levelsAtCorners) - Math.min(...levelsAtCorners) > 0.65)
+        continue;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const bounds = g.boundingBox!,
+        size = bounds.getSize(new T.Vector3());
+      const shift = (bounds.getCenter(new T.Vector3()).z * depth) / size.z;
+      if (!groups.has(key)) groups.set(key, []);
+      groups
+        .get(key)!
+        .push([
+          x - nx * shift,
+          levels[id].level + 0.1,
+          z - nz * shift,
+          width / size.x,
+          1,
+          depth / size.z,
+          "#ffffff",
+          Math.atan2(nx, nz),
+        ]);
+      fitted.add(id);
+    }
+    return Array.from(groups, ([key, items]) =>
+      instances(items, kit.get(key)!, assetMaterial, true),
+    );
+  }
+  function shell(walls: World["walls"]) {
     const parts = walls.map(({ shape, id, height }) => {
       const g = new T.ExtrudeGeometry(outline(shape), {
         depth: height,
@@ -466,28 +541,30 @@ export function district(
       const colors = new Float32Array(g.attributes.position.count * 3),
         c = new T.Color(
           [
-            '#e29769',
-            '#6bb3bd',
-            '#dfbf78',
-            '#e4d7c0',
-            '#a3b89d',
-            '#5487a0',
-            '#e6a599',
-            '#e3d5c5',
-            '#8cafa5',
-            '#e9bc94',
-            '#b9adc1',
+            "#e29769",
+            "#6bb3bd",
+            "#dfbf78",
+            "#e4d7c0",
+            "#a3b89d",
+            "#5487a0",
+            "#e6a599",
+            "#e3d5c5",
+            "#8cafa5",
+            "#e9bc94",
+            "#b9adc1",
           ][(id * 7 + Math.floor(id / 11)) % 11],
         );
       const pos = g.attributes.position;
       for (let i = 0; i < pos.count; i++)
         pos.setY(
           i,
-          pos.getY(i) < 0.1 ? levels[id].base : height + levels[id].level,
+          pos.getY(i) < 0.1
+            ? levels[id].base
+            : (fitted.has(id) ? 0.11 : height) + levels[id].level,
         );
       g.computeVertexNormals();
       for (let i = 0; i < colors.length / 3; i++) c.toArray(colors, i * 3);
-      g.setAttribute('color', new T.BufferAttribute(colors, 3));
+      g.setAttribute("color", new T.BufferAttribute(colors, 3));
       return g;
     });
     const mesh = new T.Mesh(mergeGeometries(parts), plaster);
@@ -495,16 +572,17 @@ export function district(
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
   }
-  function details(walls: World['walls'], origin: XZ, high: boolean) {
+  function details(walls: World["walls"], origin: XZ, high: boolean) {
     const items: Box[] = [];
     for (const { shape, id, height } of walls) {
+      if (fitted.has(id)) continue;
       const ring = shape[0],
         sign = Math.sign(
           ring
             .slice(1)
             .reduce((s, p, i) => s + ring[i].x * p.z - ring[i].z * p.x, 0),
         );
-      const accent = ['#15635f', '#b05439', '#37627c', '#d8953a', '#644f48'][
+      const accent = ["#15635f", "#b05439", "#37627c", "#d8953a", "#644f48"][
         id % 5
       ];
       for (let i = 1; i < ring.length; i++) {
@@ -539,33 +617,33 @@ export function district(
             color,
             angle,
           ]);
-        put(l / 2, height, l, 0.23, 0.32, id % 2 ? '#b05e42' : '#ede1cc');
+        put(l / 2, height, l, 0.23, 0.32, id % 2 ? "#b05e42" : "#ede1cc");
         if (
           id % 3 === 1 &&
           l > 3 &&
           height > 5 &&
-          !furnitureKit?.fronts.has(id + '-' + i)
+          !furnitureKit?.fronts.has(id + "-" + i)
         ) {
-          put(l / 2, 3.05, l, 0.16, 0.88, '#f3e2c2', 0.31);
-          put(l / 2, 3.92, l, 0.065, 0.065, '#34424a', 0.72);
+          put(l / 2, 3.05, l, 0.16, 0.88, "#f3e2c2", 0.31);
+          put(l / 2, 3.92, l, 0.065, 0.065, "#34424a", 0.72);
           for (let rail = 0.15; rail < l; rail += 0.43)
-            put(rail, 3.52, 0.034, 0.82, 0.034, '#34424a', 0.72);
+            put(rail, 3.52, 0.034, 0.82, 0.034, "#34424a", 0.72);
         }
 
         const n = Math.max(1, Math.floor(l / 2.7)),
           span = l / n;
         for (let j = 0; j < n; j++) {
           const u = span * (j + 0.5);
-          put(u, 0.22, span, 0.55, 0.11, '#716e64');
+          put(u, 0.22, span, 0.55, 0.11, "#716e64");
           for (let k = 0; k < Math.min(5, Math.floor(height / 2.8)); k++) {
-            if (!k && furnitureKit?.fronts.has(id + '-' + i)) continue;
+            if (!k && furnitureKit?.fronts.has(id + "-" + i)) continue;
             const y = 2.9 * k,
               garage = !k && j === 0,
               shop = !k && id % 4 === 0;
             if (!k && j === 1 && id % 3 !== 0) {
-              put(u, 1.26, 1.17, 2.36, 0.14, '#f6ebd5');
-              put(u, 1.25, 1, 2.28, 0.17, '#72452f');
-              put(u + 0.34, 1.22, 0.055, 0.42, 0.22, '#efc177');
+              put(u, 1.26, 1.17, 2.36, 0.14, "#f6ebd5");
+              put(u, 1.25, 1, 2.28, 0.17, "#72452f");
+              put(u + 0.34, 1.22, 0.055, 0.42, 0.22, "#efc177");
               put(u, 2.55, 1.55, 0.09, 0.83, accent, 0.33);
             } else if (garage || shop) {
               put(
@@ -574,7 +652,7 @@ export function district(
                 span - 0.23,
                 2.35,
                 0.12,
-                shop ? '#244656' : '#434e52',
+                shop ? "#244656" : "#434e52",
               );
               if (!shop)
                 for (let q = 0; q < 9; q++)
@@ -584,9 +662,9 @@ export function district(
                     span - 0.29,
                     0.207,
                     0.14,
-                    id % 2 ? '#87928f' : '#795749',
+                    id % 2 ? "#87928f" : "#795749",
                   );
-              else put(u, 1.34, 0.07, 2.38, 0.18, '#e8e2cc');
+              else put(u, 1.34, 0.07, 2.38, 0.18, "#e8e2cc");
               put(
                 u,
                 2.64,
@@ -598,16 +676,16 @@ export function district(
               );
               if (shop) put(u, 2.51, span, 0.25, 0.09, accent, 1.07);
             } else {
-              put(u, y + 1.58, 1.56, 1.47, 0.14, '#eee8d9');
+              put(u, y + 1.58, 1.56, 1.47, 0.14, "#eee8d9");
               put(
                 u,
                 y + 1.58,
                 1.36,
                 1.27,
                 0.16,
-                id % 2 ? '#406073' : '#314655',
+                id % 2 ? "#406073" : "#314655",
               );
-              put(u, y + 1.58, 0.055, 1.27, 0.19, '#eadbc1');
+              put(u, y + 1.58, 0.055, 1.27, 0.19, "#eadbc1");
               put(u, y + 0.84, 1.66, 0.1, 0.32, accent);
             }
           }
@@ -616,7 +694,50 @@ export function district(
     }
     return instances(items, box, mat, true);
   }
+  const vegetation: T.InstancedMesh[] = [];
+  function updateVegetation(p: XZ, high: boolean) {
+    for (const m of vegetation) {
+      scene.remove(m);
+      m.dispose();
+    }
+    vegetation.length = 0;
+    const near: Box[] = [],
+      bloom: Box[] = [],
+      far: Box[] = [],
+      wood: Box[] = [];
+    const ipe = kit?.get("ArvoreIpe");
+    for (const item of detailedTrees) {
+      const [x, y, z, s] = item,
+        d = dist(p, { x, z });
+      if (d > 104) continue;
+      if (d < (high ? 32 : 25)) {
+        (ipe && y === 0 ? bloom : near).push(item);
+      } else {
+        far.push([x, y + 4 * s, z, 4 * s, 3.5 * s, 4 * s, "#497b46"]);
+        wood.push([x, y + 1.5 * s, z, 0.2, 3 * s, 0.2, "#684d36"]);
+      }
+    }
+    function batch(
+      items: Box[],
+      geometry?: T.BufferGeometry,
+      material = assetMaterial,
+    ) {
+      if (!geometry || !items.length) return;
+      const mesh = instances(items, geometry, material);
+      vegetation.push(mesh);
+      scene.add(mesh);
+    }
+    batch(near, proTree);
+    batch(bloom, ipe);
+    batch(far, leaf, mat);
+    batch(wood, box, mat);
+    batch(
+      flowers.filter(([x, , z]) => dist(p, { x, z }) < 30),
+      proFlower,
+    );
+  }
   function update(p: XZ, high: boolean) {
+    updateVegetation(p, high);
     furnitureKit?.update(p);
     for (const floor of floors) floor(p);
     for (const tile of furniture.values()) {
@@ -637,10 +758,17 @@ export function district(
     for (const s of sectors.values()) {
       const d = dist(s, p);
       if (d < 178 && !s.shell) {
+        s.models = models(s.walls);
+        if (s.models.length) scene.add(...s.models);
         s.shell = shell(s.walls);
         scene.add(s.shell);
       }
       if (d > 191 && s.shell) {
+        for (const m of s.models ?? []) {
+          scene.remove(m);
+          m.dispose();
+        }
+        s.models = undefined;
         scene.remove(s.shell);
         s.shell.geometry.dispose();
         s.shell = undefined;
