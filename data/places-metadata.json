@@ -1,0 +1,16 @@
+{
+  "accessedAt": "2026-12-04",
+  "counts": {
+    "semaforo": 21,
+    "placa": 11,
+    "onibus": 6,
+    "comercio": 21,
+    "servico": 1,
+    "referencia": 7
+  },
+  "boundary": "src/region.json",
+  "source": "OpenStreetMap API snapshot .cache/osm-map.json",
+  "license": "https://www.openstreetmap.org/copyright",
+  "googlePlacesImported": false,
+  "completeness": "Amostra de elementos cadastrados; não é inventário completo. Não houve deslocamento das coordenadas nem geocodificação presumida de endereços."
+}
