@@ -68,15 +68,15 @@ export function atmosphere(
       mode === "ciclo"
         ? (1 - Math.cos(((now - start) * Math.PI) / 60000)) / 2
         : Number(dark);
-    hemi.intensity = 1.7 - f * 1.22;
-    sun.intensity = (wet ? 1 : 2.55) * (1 - 0.94 * f);
+    hemi.intensity = 1.86 - f * 1.22;
+    sun.intensity = (wet ? 1 : 2.32) * (1 - 0.94 * f);
     lamp.position.copy(pos);
     lamp.position.y += 3;
     lamp.intensity = 42 * f;
     skyColor.copy(wet ? cloud : day).lerp(night, f);
     scene.background = f === 0 && !wet ? sky : skyColor;
     fog.color.copy(skyColor);
-    fog.density = wet ? 0.029 : 0.014;
+    fog.density = wet ? 0.029 : 0.0105;
     rain.visible = wet;
     if (!wet) return;
     rain.position.copy(pos);

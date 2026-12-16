@@ -43,7 +43,7 @@ function within(p: XZ, r: XZ[]) {
   }
   return hit;
 }
-type Solid = { shape: XZ[][]; height: number; color: string; id: number };
+type Solid = { shape: XZ[][]; height: number; color: string; roof: string; seed: number; id: number };
 export function world(buildings: FeatureCollection, land: Land) {
   const cells = new Map<string, Solid[]>(),
     walls: Solid[] = [];
@@ -54,6 +54,8 @@ export function world(buildings: FeatureCollection, land: Land) {
         shape,
         height: Number(f.properties?.height),
         color: f.properties?.color,
+        roof: f.properties?.roofColor ?? "#a96952",
+        seed: f.properties?.visualSeed ?? walls.length,
         id: walls.length,
       };
       walls.push(wall);

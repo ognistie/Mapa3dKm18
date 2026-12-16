@@ -1,3 +1,6 @@
+import { referenceSeed, upperFloors } from './baptistone';
+import gardens from './gardens.json';
+import { geo } from './walk-world';
 import parks from './parks.json';
 import type { FeatureCollection, LineString } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
@@ -14,6 +17,7 @@ export async function loadScene(signal: AbortSignal): Promise<SceneData> {
     'streets',
     'urban-surfaces',
     'infill',
+    'plan',
   ];
   const data = await Promise.all(
     names.map(async (name) => {
@@ -33,9 +37,22 @@ export async function loadScene(signal: AbortSignal): Promise<SceneData> {
       )
         throw new Error(`Arquivo ${name} inválido ou vazio.`);
       return json;
-    }),
+    }).map((request, i) => request.catch((error) => {
+      if (names[i] !== 'plan' || signal.aborted) throw error;
+      console.warn('Planta indisponível. Usando as edificações anteriores.', error);
+      return { features: [] };
+    })),
   );
-  data[0].features.push(...data[3].features);
+  data[0].features.push(...data[3].features, ...data[4].features);
+  // Stable appearance by footprint, shared by the map and pedestrian world.
+  const walls = ['#d4c7b4','#9eaba6','#c7b5a3','#e8dfce','#b2bcc1','#b89c83','#b1ae99','#cfad91','#d7d3c9','#98aab3','#beb7a9'];
+  const roofs = ['#a46046','#9d9488','#8d7c71','#b57958','#aaada9','#834f41','#c2bdb1'];
+  for (const feature of data[0].features) {
+    const hash = Array.from(JSON.stringify(feature.geometry.coordinates)).reduce(
+      (h,c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    Object.assign(feature.properties,{visualSeed:hash, color:walls[hash%walls.length],
+      roofColor:roofs[(hash>>>8)%roofs.length]});
+  }
   return {
     buildings: data[0],
     streets: data[1],
@@ -61,14 +78,20 @@ export function sceneStyle(data: SceneData): StyleSpecification {
       'fog-ground-blend': 0.15,
     },
     sources: {
+      gardens: { type:'geojson', data:{type:'FeatureCollection',features:gardens.map(([x,z,s],i)=>({
+        type:'Feature' as const, geometry:{type:'Point' as const, coordinates:geo({x,z})},
+        properties:{s, tint:['#496944','#5a7945','#69864d','#486a54'][i%4]}
+      }))}},
       plazas: { type: 'geojson', data: parks as FeatureCollection },
       neighborhood: { type: 'geojson', data: BOUNDARY },
       streets: { type: 'geojson', data: data.streets },
       buildings: {
         type: 'geojson',
-        data: data.buildings,
+        data: data.buildings.features.some(f=>f.properties?.visualSeed===referenceSeed)
+          ? {...data.buildings,features:[...data.buildings.features,upperFloors()]}
+          : data.buildings,
         attribution:
-          'Google Open Buildings via Overture Maps Foundation · Ruas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> · Edificações <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft / CDLA 2.0</a> + OSM · Recorte Censo 2022 via Teraserv',
+          'Google Open Buildings via Overture Maps Foundation · Ruas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> · Edificações <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft / CDLA 2.0</a> + OSM + km18.pdf · Recorte Censo 2022 via Teraserv',
       },
       surfaces: { type: 'geojson', data: data.surfaces },
       details: { type: 'geojson', data: data.details },
@@ -87,7 +110,7 @@ export function sceneStyle(data: SceneData): StyleSpecification {
         id: 'land',
         type: 'fill',
         source: 'neighborhood',
-        paint: { 'fill-color': '#92b6ac' },
+        paint: { 'fill-color': '#b2ad94' },
       },
       {
         id: 'boundary',
@@ -103,7 +126,7 @@ export function sceneStyle(data: SceneData): StyleSpecification {
         id: 'park-ground',
         type: 'fill',
         source: 'plazas',
-        paint: { 'fill-color': '#43a275' },
+        paint: { 'fill-color': '#829563' },
       },
       {
         id: 'pavement',
@@ -138,6 +161,10 @@ export function sceneStyle(data: SceneData): StyleSpecification {
         minzoom: 17,
         filter: ['==', ['get', 'type'], 'marking'],
         paint: { 'fill-color': ['get', 'color'] },
+      },
+      {
+        id:'shade', type:'fill', source:'buildings',
+        paint:{'fill-color':'#302e2c','fill-opacity':0.32,'fill-translate':[3,4],'fill-translate-anchor':'map'},
       },
       {
         id: 'buildings',
@@ -176,6 +203,11 @@ export function sceneStyle(data: SceneData): StyleSpecification {
           'fill-extrusion-opacity': 1,
           'fill-extrusion-vertical-gradient': false,
         },
+      },
+      {
+        id:'canopies', type:'circle',source:'gardens',
+        paint:{'circle-color':['get','tint'],'circle-radius':['interpolate',['exponential',2],['zoom'],14,1.5,19,['*',14,['get','s']]],
+          'circle-blur':0.22,'circle-opacity':0.91,'circle-pitch-alignment':'map','circle-pitch-scale':'map'},
       },
       {
         id: 'visitor',

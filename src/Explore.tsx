@@ -768,6 +768,11 @@ export default function Explore({
                     {hud.memory} geometrias
                   </p>
                   <output>{hud.position.join(", ")}</output>
+                  <p>Conferir esta posição no{" "}
+                    <a target="_blank" rel="noreferrer" href={`https://www.google.com/maps/@?api=1&map_action=map&center=${hud.position[1]},${hud.position[0]}&zoom=19&basemap=satellite`}>Maps ↗</a>
+                    {" · "}<a target="_blank" rel="noreferrer" href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${hud.position[1]},${hud.position[0]}&heading=${((hud.yaw*180/Math.PI)%360+360)%360}`}>Street View ↗</a>
+                    {" · "}<a target="_blank" rel="noreferrer" href={`https://earth.google.com/web/search/${hud.position[1]},${hud.position[0]}`}>Google Earth ↗</a>
+                  </p>
                   <p>
                     Relevo aproximado · Mapzen Terrain Tiles. Lombadas OSM com
                     dimensões ilustrativas. Fachadas, vegetação e dimensões
@@ -813,7 +818,7 @@ export default function Explore({
         >
           © OSM
         </a>{" "}
-        · Overture Maps · Microsoft CDLA 2.0 · Mapzen / SRTM · Censo via
+        · km18.pdf · Overture Maps · Microsoft CDLA 2.0 · Mapzen / SRTM · Censo via
         Teraserv · Cena ilustrativa
       </small>
     </section>

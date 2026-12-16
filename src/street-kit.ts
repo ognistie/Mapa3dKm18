@@ -59,6 +59,20 @@ export async function loadKit(signal: AbortSignal) {
     if (signal.aborted) throw error;
     console.warn("Kit detalhado indisponível; usando o kit básico.", error);
   }
+  try {
+    const response = await fetch(import.meta.env.BASE_URL + "models/copas.glb", {signal});
+    if (!response.ok) throw Error(String(response.status));
+    const trees = await new GLTFLoader().parseAsync(await response.arrayBuffer(), "");
+    trees.scene.traverse(obj => {
+      if (obj instanceof T.Mesh) {
+        if (obj.geometry.hasAttribute("color")) result.set(obj.name, obj.geometry);
+        obj.material.dispose();
+      }
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    console.warn("Copas indisponíveis, usando árvores do kit.", error);
+  }
   return result;
 }
 export type Kit = Awaited<ReturnType<typeof loadKit>>;
@@ -202,7 +216,7 @@ export function kitScene(
     fronts.add(candidate.key);
     shops.set(place.id, candidate.a);
   }
-  const green = new T.MeshStandardMaterial({ color: 0x689847, roughness: 1 });
+  const green = new T.MeshStandardMaterial({ color: 0x768658, roughness: 1 });
   for (const f of parks.features) {
     const poly = f.geometry as Polygon,
       ring = rings(poly)[0][0];

@@ -4,6 +4,7 @@ import { inside } from "./neighborhood";
 import type { Position2 } from "./navigation";
 import type { FeatureCollection } from "geojson";
 export const layers = {
+  planta: "Comparar com a planta do KM 18",
   inundacao: "Suscetibilidade a inundação",
   agua: "Cursos de água",
   relevo: "Curvas de nível",
@@ -36,7 +37,7 @@ export function useTerritory() {
   const [message, status] = useState("");
   const [data, setData] = useState<FeatureCollection>();
   useEffect(() => {
-    if (data || !shown.some((k) => k !== "local")) return;
+    if (data || !shown.some((k) => k !== "local" && k !== "planta")) return;
     const c = new AbortController();
     fetch(import.meta.env.BASE_URL + "data/territory.geojson", {
       signal: c.signal,
@@ -82,6 +83,11 @@ export function Layers({ t }: { t: Territory }) {
   return (
     <section className="km-layers">
       <h3>Território</h3>
+      {t.shown.includes("planta") && (
+        <p>km18.pdf · Use a vista superior e aproxime o mapa. Vias em azul,
+          muros em laranja e edificações em roxo. Alinhamento aproximado,
+          com desvios de até 5,8 m nos pontos conferidos.</p>
+      )}
       {t.shown.includes("fluxo") && (
         <label>
           Chuva hipotética · {t.rain} mm
@@ -154,6 +160,33 @@ export function Layers({ t }: { t: Territory }) {
   );
 }
 export function useOverlay(m: Libre | null, ready: boolean, t: Territory) {
+  const compare = t.shown.includes("planta");
+  useEffect(() => {
+    if (!m || !ready) return;
+    const kinds = ["edificações", "muros", "vias"];
+    if (m.getSource("plan-lines")) {
+      for (const kind of kinds)
+        m.setLayoutProperty("plan-lines-" + kind, "visibility", compare ? "visible" : "none");
+    } else if (compare) {
+      m.addSource("plan-lines", {
+        type: "geojson",
+        data: new URL(import.meta.env.BASE_URL + "data/plan-lines.geojson", document.baseURI).href,
+        attribution: "km18.pdf · alinhamento aproximado",
+        tolerance: 0.15,
+      });
+      for (const kind of kinds) {
+        const color = kind === "vias" ? "#087ff5" : kind === "muros" ? "#f17520" : "#692eb5";
+        m.addLayer({
+          id: "plan-lines-" + kind,
+          type: "line",
+          source: "plan-lines",
+          filter: ["==", ["get", "kind"], kind],
+          minzoom: kind === "vias" ? 0 : 16,
+          paint: { "line-color": color, "line-width": kind === "vias" ? 2 : 1.25 },
+        });
+      }
+    }
+  }, [m, ready, compare]);
   useEffect(() => {
     if (!m || !ready) return;
     const data: FeatureCollection = {

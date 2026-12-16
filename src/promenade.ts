@@ -64,7 +64,7 @@ export function start(
   background.colorSpace = T.SRGBColorSpace;
   scene.background = background;
   scene.fog = new T.FogExp2(0xd4e2e7, 0.014);
-  const sun = new T.DirectionalLight(0xffe4bd, 2.55);
+  const sun = new T.DirectionalLight(0xffedd6, 2.55);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, {
@@ -135,7 +135,7 @@ export function start(
           ? Math.atan2(front.x - origin.x, origin.z - front.z)
           : initial.yaw,
       )
-    : { v: origin, bearing: initial.yaw };
+    : arrival(origin, initial.yaw);
   let p = startPose.v,
     yaw = startPose.bearing,
     pitch = 0.2,
@@ -158,7 +158,7 @@ export function start(
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.shadowMap.enabled = high && scale > 0.65;
+    renderer.shadowMap.enabled = high && scale > .65;
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -354,7 +354,7 @@ export function start(
     );
     character.root.visible = arm > 1.85;
     renderer.shadowMap.needsUpdate =
-      high && (motion > 0.01 || frames === 0 || !sun.shadow.map);
+      renderer.shadowMap.enabled && (motion > 0.01 || frames === 0 || !sun.shadow.map);
     animate(
       p,
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : now / 1000,
@@ -471,6 +471,7 @@ export function start(
       });
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => {
+        if (m instanceof T.MeshStandardMaterial) m.bumpMap?.dispose();
         if ("map" in m && m.map instanceof T.Texture) m.map.dispose();
         m.dispose();
       });

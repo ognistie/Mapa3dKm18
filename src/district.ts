@@ -1,3 +1,5 @@
+import { referenceSeed, tower } from "./baptistone";
+import gardens from "./gardens.json";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { traffic } from "./traffic";
 import { fitLot } from "./lot";
@@ -82,7 +84,9 @@ function grain(tile: boolean, finish?: string) {
   const ctx = c.getContext("2d")!,
     im = ctx.createImageData(256, 256);
   for (let i = 0; i < im.data.length; i += 4) {
-    const v = 201 + Math.random() * 54;
+    const u = i/4;
+    const noise = Math.sin(u*12.9898)*43758.5453;
+    const v = 192 + 60*(noise-Math.floor(noise));
     im.data.set([v, v, v, 255], i);
   }
   ctx.putImageData(im, 0, 0);
@@ -107,7 +111,7 @@ function grain(tile: boolean, finish?: string) {
   tex.colorSpace = T.SRGBColorSpace;
   return tex;
 }
-type Box = [number, number, number, number, number, number, string, number?];
+type Box = [number, number, number, number, number, number, string, number?, number?];
 function instances(
   items: Box[],
   geo: T.BufferGeometry,
@@ -116,7 +120,7 @@ function instances(
 ) {
   const mesh = new T.InstancedMesh(geo, material, items.length),
     obj = new T.Object3D();
-  items.forEach(([x, y, z, w, h, d, color, a = 0], i) => {
+  items.forEach(([x, y, z, w, h, d, color, a = 0, slope = 0], i) => {
     obj.position.set(x, absolute ? y : y + grade(x, z), z);
     if (!absolute && y < 0.1) {
       const right = grade(x + 0.5, z) - grade(x - 0.5, z),
@@ -126,7 +130,7 @@ function instances(
         new T.Vector3(-right, 1, -down).normalize(),
       );
       obj.rotateY(a);
-    } else obj.rotation.set(0, a, 0);
+    } else obj.rotation.set(0, a, slope, "YXZ");
 
     obj.scale.set(w, h, d);
     obj.updateMatrix();
@@ -146,7 +150,7 @@ export function district(
   renderer: T.WebGLRenderer,
 ) {
   const box = new T.BoxGeometry(),
-    leaf = new T.IcosahedronGeometry(0.5, 1),
+    leaf = new T.IcosahedronGeometry(0.5, 0),
     mat = new T.MeshStandardMaterial({ roughness: 0.83 });
   const verts = leaf.attributes.position;
   for (let i = 0; i < verts.count; i++) {
@@ -162,11 +166,18 @@ export function district(
     .setWorkerLimit(1)
     .detectSupport(renderer);
   let live = true;
+  const reliefMaps = new Map<T.MeshStandardMaterial,T.Texture>();
   const finish = (key: string, tile: boolean) => {
     const mat = new T.MeshStandardMaterial({
       map: grain(tile),
       roughness: 0.92,
     });
+    // Use a separate linear height map for joints and fine grain.
+    const relief = grain(tile);
+    relief.colorSpace = T.NoColorSpace;
+    relief.repeat.setScalar(tile ? .72 : .48);
+    reliefMaps.set(mat,relief);
+    mat.bumpScale = tile ? .021 : .012;
     loader.load(
       import.meta.env.BASE_URL + "basis/" + key + ".ktx2",
       (tex) => {
@@ -200,7 +211,7 @@ export function district(
           .translate(0, -0.095, 0),
         11,
       ),
-      new T.MeshStandardMaterial({ color: 0x92a264, map: grain(false) }),
+      new T.MeshStandardMaterial({ color: 0x989475, map: grain(false) }),
       scene,
     ),
   );
@@ -213,7 +224,7 @@ export function district(
       groundTiles(
         drape(geometry.rotateX(-Math.PI / 2), 5),
         Object.assign(finish(elevated ? "concrete" : "asphalt", elevated), {
-          color: new T.Color(elevated ? 0xfff6e9 : 0x90969a),
+          color: new T.Color(elevated ? 0xf2eee6 : 0xf6faff),
         }),
         scene,
       ),
@@ -234,7 +245,7 @@ export function district(
     leaves: Box[] = [],
     detailedTrees: Box[] = [],
     flowers: Box[] = [];
-  const proTree = kit?.get("ArvoreOiti");
+  const proTree = kit?.get("Copa0") ?? kit?.get("ArvoreOiti");
   const proFlower = kit?.get("Floreira");
   const assetMaterial = new T.MeshStandardMaterial({
     vertexColors: true,
@@ -255,43 +266,34 @@ export function district(
       )
         boxes.push([center, -0.009, z, 2.5, 0.03, 1.81, "#dcc8af"]);
     }
-    for (let x = left + 3; x < right; x += 7)
-      for (let z = north + 4; z < south; z += 9) {
-        if (
-          Math.abs(x - center) < 2.4 ||
-          !booleanPointInPolygon(geo({ x, z }), polygon) ||
-          w.blocked({ x, z }, 0.5) ||
-          w.floor({ x, z })
-        )
-          continue;
-        w.props.push({ p: { x, z }, r: 0.16 });
-        const h = 3.2 + Math.cos(z) * 0.75;
-        if (proTree) {
-          detailedTrees.push([x, 0, z, 1, 1, 1, "#ffffff", x + z]);
-          const q = { x: x + 2.4, z };
-          if (
-            proFlower &&
-            booleanPointInPolygon(geo(q), polygon) &&
-            !w.blocked(q, 1) &&
-            !w.floor(q)
-          ) {
-            flowers.push([q.x, 0, q.z, 1, 1, 1, "#ffffff"]);
-            w.props.push({ p: q, r: 0.95 });
-          }
-          continue;
-        }
-        boxes.push([x, h / 2, z, 0.26, h, 0.26, "#644335"]);
-        for (let j = 0; j < 6; j++)
-          leaves.push([
-            x + Math.sin(2.4 * j) * 1.05,
-            h + j * 0.32,
-            z + Math.cos(2.4 * j) * 1.05,
-            2.64,
-            2.8,
-            2.66,
-            ["#365c2d", "#659839", "#8ab74a"][j % 3],
-          ]);
+  }
+  // Place after kit furniture, skipping covered entrances and the promenade.
+  for (const [x,z,size,park] of gardens) {
+    if (w.blocked({x,z},.65) || w.floor({x,z})) continue;
+    w.props.push({p:{x,z},r:.17});
+    const rotation = x * 1.7 + z;
+    const tint = Math.sin(rotation)>0 ? "#f2ffeb" : "#fff0d3";
+    if (proTree) detailedTrees.push([x,0,z,size,size,size,tint,rotation]);
+    else {
+      boxes.push([x,size*1.55,z,.22,size*3.1,.22,"#665143"]);
+      leaves.push([x,size*3.65,z,3.6*size,3.3*size,3.2*size,"#637c48"]);
+    }
+    if (park && proFlower && Math.sin(rotation)>.65) {
+      const q = {x:x+1.75,z};
+      if (parks.features.some(f=>booleanPointInPolygon(geo(q),f.geometry as Polygon)) &&
+          !w.blocked(q,1) && !w.floor(q)) {
+        flowers.push([q.x,0,q.z,1,1,1,"#ffffff",rotation]);
+        w.props.push({p:q,r:.95});
       }
+    }
+    if (Math.cos(rotation)>.18) {
+      for (let j=0;j<5;j++) {
+        const angle = rotation + j*2.4;
+        const q = {x:x+Math.cos(angle)*.52,z:z+Math.sin(angle)*.52};
+        if (!w.floor(q) && !w.blocked(q,.13))
+          leaves.push([q.x,.17,q.z,.72,.38+.19*Math.cos(j),.65,j%2?"#586b3f":"#738456",angle]);
+      }
+    }
   }
   const crossings = land.crossings.map(local);
   for (const p of crossings) {
@@ -313,10 +315,11 @@ export function district(
         angle,
       ]);
   }
-  for (const [index, { a, b, width, walk }] of segments.entries()) {
+  for (const [index, { a, b, width, walk, name }] of segments.entries()) {
     const len = dist(a, b),
       dx = (b.x - a.x) / len,
       dz = (b.z - a.z) / len;
+    const pilot = name === "Rua Alexandre Baptistone";
     if (width >= 6)
       for (let j = 4; j < len - 3; j += 6) {
         const p = { x: a.x + j * dx, z: a.z + j * dz };
@@ -328,16 +331,16 @@ export function district(
             2.6,
             0.01,
             0.088,
-            "#f4ce70",
+            pilot ? "#dfdfd4" : "#f4ce70",
             Math.atan2(-dz, dx),
           ]);
       }
     if (!walk) continue;
     // Parked cars are decorative. Only use long stretches clear of crossings and junctions.
     if (width >= 6 && len > 31) {
-      const side = index % 2 ? 1 : -1,
+      const side = pilot ? -1 : index % 2 ? 1 : -1,
         angle = Math.atan2(-dz, dx);
-      for (let j = 14; j < len - 9; j += 39) {
+      for (let j = 14; j < len - 9; j += pilot ? 21 : 39) {
         const x = a.x + j * dx - side * dz * (width / 2 - 1.04),
           z = a.z + j * dz + side * dx * (width / 2 - 1.04);
         if (
@@ -387,6 +390,28 @@ export function district(
           w.props.push({ p: { x: x + dx * u, z: z + dz * u }, r: 0.86 });
       }
     }
+    if (pilot && len > 32) {
+      const angle=Math.atan2(-dz,dx), offset=width/2+.48;
+      let last: XZ | undefined;
+      for(let u=7;u<len-4;u+=24){
+        const x=a.x+dx*u-dz*offset,z=a.z+dz*u+dx*offset;
+        if (!w.floor({x,z}) || w.blocked({x,z},.23)) { last=undefined; continue }
+        w.props.push({p:{x,z},r:.13});
+        boxes.push([x,3.8,z,.18,7.6,.18,"#867f73"],[x,7.32,z,.14,.11,1.65,"#4e4945",angle]);
+        if(last) for(const h of [5.3,5.55,7.4]){
+          // Short straight pieces approximate cable sag across the span.
+          for(let j=0;j<6;j++){
+            const t=(j+.5)/6;
+            const cx=last.x+dx*t*24, cz=last.z+dz*t*24;
+            const elevation=(v:number)=>grade(last!.x,last!.z)*(1-v)+grade(x,z)*v+h-.28*Math.sin(Math.PI*v);
+            const y0=elevation(j/6),y1=elevation((j+1)/6);
+            boxes.push([cx,(y0+y1)/2-grade(cx,cz),cz,
+              Math.hypot(4,y1-y0)+.02,.034,.034,"#333538",angle,Math.atan2(y1-y0,4)]);
+          }
+        }
+        last={x,z};
+      }
+    }
     for (let j = 10; j < len - 7; j += 14) {
       const side = (index + Math.round(j / 17)) % 2 ? 1 : -1;
       const x = a.x + j * dx - side * dz * (width / 2 + 0.43),
@@ -400,7 +425,7 @@ export function district(
       w.props.push({ p: { x, z }, r: 0.15 });
       if ((index + j) % 3 === 0) {
         const angle = Math.atan2(-dz, dx);
-        if (j + 14 < len - 7) {
+        if (!pilot && j + 14 < len - 7) {
           for (const h of [4.35, 4.58])
             boxes.push([
               x + dx * 7,
@@ -456,7 +481,7 @@ export function district(
         );
       } else {
         if (proTree) {
-          detailedTrees.push([x, 0.15, z, 0.82, 0.82, 0.82, "#ffffff", index]);
+          detailedTrees.push([x, 0.15, z, 0.74, 0.86, 0.74, "#fff5ec", index]);
           continue;
         }
         boxes.push([x, 1.65, z, 0.21, 3, 0.21, "#745540"]);
@@ -490,8 +515,19 @@ export function district(
       !bus && s && dist(s.a, s.b) > 0
         ? (s.width / 2 + 0.32) / dist(s.a, s.b)
         : 0;
-    const px = x + (s ? (s.b.z - s.a.z) * shift : 0),
+    let px = x + (s ? (s.b.z - s.a.z) * shift : 0),
       pz = z - (s ? (s.b.x - s.a.x) * shift : 0);
+    if (s && shift && !w.floor({x:px,z:pz})) {
+      const len = dist(s.a,s.b), dx=(s.b.x-s.a.x)/len, dz=(s.b.z-s.a.z)/len;
+      // Keep the mapped junction as the traffic trigger. Only move the prop.
+      search: for (const u of [4,5,6,7,8]) for (const side of [1,-1]) {
+        const q={x:px+dx*u*side,z:pz+dz*u*side};
+        if (w.floor(q) && !w.blocked(q,.22)) {
+          px=q.x; pz=q.z;
+          break search;
+        }
+      }
+    }
     if (w.blocked({ x: px, z: pz }, 0.1)) continue;
     w.props.push({ p: { x: px, z: pz }, r: 0.12 });
     boxes.push(
@@ -544,6 +580,7 @@ export function district(
     {
       x: number;
       z: number;
+      extent: number;
       walls: World["walls"];
       shell?: T.Mesh;
       models?: T.InstancedMesh[];
@@ -557,8 +594,10 @@ export function district(
       x = 80 * Math.floor(p.x / 80) + 40,
       z = 80 * Math.floor(p.z / 80) + 40,
       k = x + "," + z;
-    if (!sectors.has(k)) sectors.set(k, { x, z, walls: [] });
-    sectors.get(k)!.walls.push(wall);
+    if (!sectors.has(k)) sectors.set(k, { x, z, extent: 0, walls: [] });
+    const sector = sectors.get(k)!;
+    for (const vertex of wall.shape[0]) sector.extent = Math.max(sector.extent, dist(vertex,sector));
+    sector.walls.push(wall);
   }
   // One level per building keeps roof edges, sills and railings together on sloping lots.
   const levels = w.walls.map(({ shape }) => {
@@ -568,6 +607,24 @@ export function district(
       base: Math.min(...values) - 0.7,
     };
   });
+  const podium = w.walls.find(a=>a.seed===referenceSeed);
+  if (podium) {
+    const {x,z,w:width,d, height}=tower;
+    const base=levels[podium.id].level;
+    const mass: Box[] = [[x,base+height/2+2.9,z,width,height-5.8,d,"#dfd7c5"],
+      [x,base+height+.15,z,width+.3,.3,d+.3,"#a6a093"],
+      [x,base+height+1,z,5,2,6,"#c0bcb2"]];
+    for (let y=7.65;y<height;y+=3) {
+      for(const side of [-1,1]){
+        for(const u of [-5.7,-2.8,0,2.8,5.7]){
+          mass.push([x+side*width/2,base+y,z+u,.16,1.32,1.51,"#52626a"]);
+          mass.push([x+u,base+y,z+side*d/2,1.53,1.32,.16,"#56646a"]);
+        }
+        mass.push([x,base+y-1.3,z+side*d/2,width,.12,.2,"#f0ead9"]);
+      }
+    }
+    scene.add(instances(mass,box,mat,true));
+  }
   const fitted = new Set<number>();
   function models(walls: World["walls"]) {
     const groups = new Map<string, Box[]>();
@@ -615,27 +672,13 @@ export function district(
     );
   }
   function shell(walls: World["walls"]) {
-    const parts = walls.map(({ shape, id, height }) => {
+    const parts = walls.map(({ shape, id, height, color, roof }) => {
       const g = new T.ExtrudeGeometry(outline(shape), {
         depth: height,
         bevelEnabled: false,
       }).rotateX(-Math.PI / 2);
       const colors = new Float32Array(g.attributes.position.count * 3),
-        c = new T.Color(
-          [
-            "#e29769",
-            "#6bb3bd",
-            "#dfbf78",
-            "#e4d7c0",
-            "#a3b89d",
-            "#5487a0",
-            "#e6a599",
-            "#e3d5c5",
-            "#8cafa5",
-            "#e9bc94",
-            "#b9adc1",
-          ][(id * 7 + Math.floor(id / 11)) % 11],
-        );
+        c = new T.Color(color), cap = new T.Color(roof);
       const pos = g.attributes.position;
       for (let i = 0; i < pos.count; i++)
         pos.setY(
@@ -645,7 +688,12 @@ export function district(
             : (fitted.has(id) ? 0.11 : height) + levels[id].level,
         );
       g.computeVertexNormals();
-      for (let i = 0; i < colors.length / 3; i++) c.toArray(colors, i * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const upper = pos.getY(i) > levels[id].level;
+        const top = g.attributes.normal.getY(i) > .85;
+        (top ? cap : c).toArray(colors, i*3);
+        if (!upper) for (let j=0;j<3;j++) colors[i*3+j] *= .56;
+      }
       g.setAttribute("color", new T.BufferAttribute(colors, 3));
       return g;
     });
@@ -656,7 +704,7 @@ export function district(
   }
   function details(walls: World["walls"], origin: XZ, high: boolean) {
     const items: Box[] = [];
-    for (const { shape, id, height } of walls) {
+    for (const { shape, id, height, seed, roof } of walls) {
       if (fitted.has(id)) continue;
       const ring = shape[0],
         sign = Math.sign(
@@ -664,9 +712,8 @@ export function district(
             .slice(1)
             .reduce((s, p, i) => s + ring[i].x * p.z - ring[i].z * p.x, 0),
         );
-      const accent = ["#15635f", "#b05439", "#37627c", "#d8953a", "#644f48"][
-        id % 5
-      ];
+      const accent = ["#4c655d","#924e38","#4f6370","#a88654","#554e48"][seed%5];
+      const trim = ["#eee6d8","#465052","#dfd8c9"][seed%3];
       for (let i = 1; i < ring.length; i++) {
         const a = ring[i - 1],
           b = ring[i],
@@ -699,9 +746,25 @@ export function district(
             color,
             angle,
           ]);
-        put(l / 2, height, l, 0.23, 0.32, id % 2 ? "#b05e42" : "#ede1cc");
+        const front = furnitureKit?.fronts.has(id + "-" + i);
+        const industrial = l > 21 && !front;
+        if (seed===referenceSeed && !front && l>4 && sign*dz>.45) {
+          const gates=Math.ceil(l/5.5),span=l/gates;
+          for(let j=0;j<gates;j++){
+            const u=(j+.5)*span;
+            put(u,1.4,span,2.86,.22,["#b17a73","#839681","#d4c5b0"][j%3],.05);
+            put(u,1.27,span-.42,2.5,.19,"#373d3a",.11);
+            for(let k=.32;k<span-.25;k+=.185) put(j*span+k,1.27,.061,2.45,.06,"#928e83",.24);
+            put(u,2.84,span,.13,.57,"#e4d6bf",.19);
+          }
+          put(l/2,height-.1,l,.19,.27,roof);
+          continue;
+        }
+        // Avoid spending the near-detail budget on walls facing away from the viewer.
+        if ((origin.x-a.x)*dz*sign - (origin.z-a.z)*dx*sign < -18) continue;
+        put(l / 2, height, l, 0.23, 0.32, roof);
         if (
-          id % 3 === 1 &&
+          seed % 3 === 1 && l < 15 &&
           l > 3 &&
           height > 5 &&
           !furnitureKit?.fronts.has(id + "-" + i)
@@ -714,8 +777,8 @@ export function district(
 
         if (
           high &&
-          l > 4 &&
-          id % 5 === 2 &&
+          height >= 6 && l > 4 &&
+          seed % 5 === 2 &&
           !furnitureKit?.fronts.has(id + "-" + i)
         ) {
           put(l / 2, 5.87, l, 0.2, 0.36, accent, 0.12);
@@ -730,7 +793,31 @@ export function district(
               0.05,
             );
         }
-        const n = Math.max(1, Math.floor(l / (2.55 + (id % 4) * 0.24))),
+        put(l/2,height-.23,l,.11,.19,"#675e54",.045);
+        if (industrial) {
+          // Long blind spans get service bays and clerestories.
+          const bays = Math.ceil(l/6);
+          for(let j=0;j<bays;j++){
+            const span=l/bays,u=span*(j+.5);
+            put(span*j+.14,height/2,.24,height,.26,"#bcb9ae",.09);
+            if(height>4){
+              put(u,height-1.2,span-.65,.93,.14,"#49616b",.05);
+              put(u,height-1.2,span-.59,.065,.2,"#c9c7bb",.09);
+              for(const side of [-1,0,1]) put(u+span*.21*side,height-1.2,.055,.94,.21,"#cbc8b9",.1);
+            }
+            if(j%3===0 && height>=5){
+              put(u,1.72,span-.8,3.4,.14,"#666d6e",.02);
+              for(let t=0;t<(high?9:0);t++) put(u,.23+t*.37,span-.86,.032,.17,"#464e50",.04);
+              put(u,3.55,span-.4,.14,1.1,accent,.42);
+            } else put(u,.48,span,.98,.12,"#938d81");
+          }
+          continue;
+        }
+        if(l>4 && !front){
+          put(.23,height/2,.098,height,.095,"#736e65",.12);
+          for(let k=1;k<height;k+=2.4) put(.23,k,.15,.055,.15,trim,.12);
+        }
+        const n = Math.max(1, Math.floor(l / (2.55 + (seed % 4) * 0.35))),
           span = l / n;
         for (let j = 0; j < n; j++) {
           const u = span * (j + 0.5);
@@ -776,17 +863,28 @@ export function district(
               );
               if (shop) put(u, 2.51, span, 0.25, 0.09, accent, 1.07);
             } else {
-              put(u, y + 1.58, 1.56, 1.47, 0.14, "#eee8d9");
+              const pane = (seed+j*7+k)%5;
+              put(u, y + 1.58, 1.56, 1.47, 0.14, trim);
               put(
                 u,
                 y + 1.58,
                 1.36,
                 1.27,
                 0.16,
-                id % 2 ? "#406073" : "#314655",
+                ["#4b6269","#687c80","#3d5059","#667075","#4e615f"][pane],
               );
               put(u, y + 1.58, 0.055, 1.27, 0.19, "#eadbc1");
               put(u, y + 0.84, 1.66, 0.1, 0.32, accent);
+              put(u,y+2.16,1.4,.13,.17,"#33444b",.015);
+              if(pane===1 || pane===3){
+                put(u,y+1.91,1.36,.59,.05,"#d4cab6",.112);
+                put(u,y+1.62,1.39,.046,.08,trim,.12);
+              } else if (pane===2 && k>0 && l>4) {
+                put(u,y+.8,1.85,.32,.43,"#a36d52",.20);
+                for (const j of [-1,0,1]) put(u+j*.51,y+1.04,.55,.26,.32,j?"#526e42":"#778950",.23);
+              } else if (!k) {
+                for(let bar=-3;bar<=3;bar++) put(u+bar*.195,y+1.58,.023,1.34,.038,"#414a49",.128);
+              }
             }
           }
         }
@@ -805,15 +903,19 @@ export function district(
       bloom: Box[] = [],
       far: Box[] = [],
       wood: Box[] = [];
-    const ipe = kit?.get("ArvoreIpe");
+    const ipe = kit?.get("Copa1") ?? kit?.get("ArvoreIpe");
     for (const item of detailedTrees) {
       const [x, y, z, s] = item,
         d = dist(p, { x, z });
-      if (d > 104) continue;
-      if (d < (high ? 30 : 21)) {
-        (ipe && y === 0 ? bloom : near).push(item);
+      if (d > (high ? 104 : 74)) continue;
+      if (d < (high ? 32 : 15)) {
+        (ipe && Math.sin(x + z) > .46 ? bloom : near).push(item);
       } else {
-        far.push([x, y + 4 * s, z, 4 * s, 3.5 * s, 4 * s, "#497b46"]);
+        for (let j=0;j<(high || d<50 ? 3 : 1);j++) {
+          const angle=x+2.4*j;
+          far.push([x+Math.cos(angle)*s*.83, y+(3.55+.57*j)*s, z+Math.sin(angle)*s*.83,
+            2.7*s,2.8*s,2.6*s,["#405d3c","#617a46","#728954"][j],angle]);
+        }
         wood.push([x, y + 1.5 * s, z, 0.2, 3 * s, 0.2, "#684d36"]);
       }
     }
@@ -837,33 +939,40 @@ export function district(
     );
   }
   function update(p: XZ, high: boolean) {
+    for (const [material,relief] of reliefMaps) {
+      const target=high ? relief : null;
+      if (material.bumpMap !== target) {
+        material.bumpMap = target;
+        material.needsUpdate = true;
+      }
+    }
     updateVegetation(p, high);
     furnitureKit?.update(p);
     for (const floor of floors) floor(p);
     for (const tile of furniture.values()) {
       const d = dist(p, tile);
-      if (d < 116 && !tile.active) {
+      if (d < (high ? 116 : 92) && !tile.active) {
         tile.active = [
           instances(tile.boxes, box, mat),
           instances(tile.trees, leaf, mat),
         ];
         scene.add(...tile.active);
       }
-      if (d > 130 && tile.active) {
+      if (d > (high ? 130 : 105) && tile.active) {
         scene.remove(...tile.active);
         tile.active.forEach((mesh) => mesh.dispose());
         tile.active = undefined;
       }
     }
     for (const s of sectors.values()) {
-      const d = dist(s, p);
-      if (d < (high ? 166 : 130) && !s.shell) {
+      const d = Math.max(0, dist(s, p) - s.extent);
+      if (d < (high ? 125 : 92) && !s.shell) {
         s.models = models(s.walls);
         if (s.models.length) scene.add(...s.models);
         s.shell = shell(s.walls);
         scene.add(s.shell);
       }
-      if (d > (high ? 184 : 149) && s.shell) {
+      if (d > (high ? 145 : 106) && s.shell) {
         for (const m of s.models ?? []) {
           scene.remove(m);
           m.dispose();
@@ -873,7 +982,7 @@ export function district(
         s.shell.geometry.dispose();
         s.shell = undefined;
       }
-      const range = high ? 98 : 72;
+      const range = high ? 65 : 39;
       if (
         s.detail &&
         s.origin &&
@@ -903,6 +1012,7 @@ export function district(
     release: () => {
       live = false;
       loader.dispose();
+      for (const [material,relief] of reliefMaps) {material.bumpMap=null; relief.dispose()}
       plaster.map?.dispose();
       plaster.dispose();
     },

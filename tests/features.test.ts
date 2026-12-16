@@ -3,7 +3,19 @@ import {readFileSync} from 'node:fs'
 import {phase} from '../src/buses'
 import {inside} from '../src/neighborhood'
 import lines from '../src/transit.json'
-import {slide,type World} from '../src/walk-world'
+import {slide,world,type World} from '../src/walk-world'
+it('mantém os contornos da planta dentro do KM 18 e bloqueia as paredes no passeio',()=>{
+ const plan=JSON.parse(readFileSync('public/data/plan.geojson','utf8'))
+ const land=JSON.parse(readFileSync('public/data/walk.json','utf8'))
+ const w=world(plan,land)
+ expect(w.walls.length).toBe(93)
+ for(const wall of w.walls){
+   expect(w.blocked(wall.shape[0][0])).toBe(true)
+ }
+ for(const f of plan.features){
+   expect(f.geometry.coordinates[0].every((p:number[])=>inside(p))).toBe(true)
+ }
+})
 it('mantém trechos GTFS dentro do bairro com uma entrada por linha',()=>{
  expect(new Set(lines.map(r=>r.line)).size).toBe(27)
  expect(lines.every(r=>r.path.length>2&&r.path.every(p=>inside(p)))).toBe(true)
@@ -34,4 +46,17 @@ it('divide um lote largo sem ultrapassar o contorno e orienta a frente para a ru
  const lot=fitLot(ring,[{a:{x:-20,z:14},b:{x:20,z:14},width:6}],1)!
  expect([lot.columns,lot.rows,lot.nz]).toEqual([3,2,1])
  expect(Math.max(lot.width,lot.depth)).toBeLessThan(20)
+})
+import {referenceSeed,upperFloors} from '../src/baptistone'
+import {booleanWithin} from '@turf/turf'
+import gardens from '../src/gardens.json'
+import {geo} from '../src/walk-world'
+
+it('mantém o volume superior ilustrativo dentro da edificação da Baptistone',()=>{
+ const buildings = JSON.parse(readFileSync('public/data/scene-buildings.geojson','utf8'))
+ const base=buildings.features.find((f:GeoJSON.Feature<GeoJSON.Polygon>)=>
+   Array.from(JSON.stringify(f.geometry.coordinates)).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)===referenceSeed)
+ expect(base).toBeDefined()
+ expect(booleanWithin(upperFloors(),base)).toBe(true)
+ expect(gardens.every(([x,z])=>inside(geo({x,z})))).toBe(true)
 })

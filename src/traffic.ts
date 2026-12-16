@@ -39,7 +39,7 @@ export function traffic(
   const mesh = new T.InstancedMesh(
     new T.BoxGeometry(),
     new T.MeshStandardMaterial(),
-    80,
+    240,
   );
   mesh.frustumCulled = false;
   scene.add(mesh);
@@ -53,7 +53,7 @@ export function traffic(
     transit(p, t, dt);
     for (const l of lanes) {
       if (
-        n >= 80 ||
+        n + 24 > mesh.instanceMatrix.count ||
         (dist(p, l.at(l.u)) > 98 && dist(p, l.at(l.length / 2)) > 120)
       )
         continue;
@@ -109,8 +109,16 @@ export function traffic(
         0.65,
         [0x2a687a, 0xb34b35, 0xf7eee3][l.i % 3],
       );
-      part(0, -0.22, 1.13, 1.44, 2.15, 0.56, 0x243947);
+      const paint = [0x2a687a, 0xb34b35, 0xf7eee3][l.i % 3];
+      part(0, -0.22, 1.07, 1.44, 2.15, 0.49, 0x304450);
+      part(0, -0.25, 1.34, 1.46, 2.1, 0.09, paint);
+      part(0, 1.87, .43, 1.46, .09, .135, 0x252b2c);
+      part(0, 1.87, .69, .71, .045, .21, 0x242b31);
+      part(0, 1.91, .47, .39, .03, .12, 0xe2e3dd);
+      part(0, -1.87, .45, 1.53, .08, .13, 0x343737);
       for (const s of [-1, 1]) {
+        part(.73*s,-.19,1.09,.05,.105,.48,paint);
+        part(.83*s,.78,.97,.19,.175,.1,paint);
         part(0.57 * s, 1.86, 0.63, 0.32, 0.06, 0.17, 0xffefbe);
         part(0.57 * s, -1.86, 0.63, 0.32, 0.06, 0.17, 0xee2424);
         for (const a of [-1, 1])

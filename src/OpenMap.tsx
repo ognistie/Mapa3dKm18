@@ -562,9 +562,10 @@ export default function OpenMap({ territory,items, onSelect, reset, tilted }: Pr
               value={chosenStreet}
               onChange={(e) => {
                 setChosenStreet(e.target.value);
-                const f = roads.current.features.find(
-                  (f) => f.properties?.name === e.target.value,
-                );
+                // Boundary clipping can leave a tiny stub before the real street.
+                const f = roads.current.features
+                  .filter(f => f.properties?.name === e.target.value)
+                  .sort((a,b) => length(b) - length(a))[0];
                 if (f)
                   enter(
                     along(f, length(f) / 2).geometry.coordinates as Position2,
@@ -599,9 +600,9 @@ export default function OpenMap({ territory,items, onSelect, reset, tilted }: Pr
           <p className="hint">
             Fachada decorativa, sem levantamento. {building.renderAdjustment}
           </p>
-          <a href={building.sourceUrl} target="_blank" rel="noreferrer">
+          {building.sourceUrl && <a href={building.sourceUrl} target="_blank" rel="noreferrer">
             Consultar origem ↗
-          </a>
+          </a>}
         </aside>
       )}
     </>
