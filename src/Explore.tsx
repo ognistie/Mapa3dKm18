@@ -252,11 +252,15 @@ export default function Explore({
         place,
       })),
     ];
-    const names = new Set<string>();
+    // The boundary can split a street into several pieces. Match the map picker.
+    const longest = new Map<string, (typeof data.streets.features)[number]>();
     for (const f of data.streets.features) {
       const name = f.properties?.name;
-      if (!name || names.has(name)) continue;
-      names.add(name);
+      if (!name) continue;
+      const previous = longest.get(name);
+      if (!previous || length(f) > length(previous)) longest.set(name,f);
+    }
+    for (const [name,f] of longest) {
       items.push({
         name,
         point: along(f, length(f) / 2).geometry.coordinates as Position2,
@@ -517,8 +521,7 @@ export default function Explore({
             </button>
           )}
           <div className="tour-guide">
-            Clique no chão para andar · WASD · Shift para correr · Arraste para
-            olhar
+            Clique ou WASD para andar · Shift para correr · Arraste para olhar · Roda para zoom
           </div>
           <div className="tour-pad" inert={!!menu}>
             {[
@@ -667,8 +670,10 @@ export default function Explore({
                         key={i}
                         onClick={() => select(item)}
                       >
-                        {item.name}
-                        <small>
+                        <span>{item.name}
+                          {item.place && <span className="result-source">{item.place.properties.source.name}</span>}
+                        </span>
+                        <small title="Distância em linha reta">
                           {Math.round(dist(local(item.point), here))} m
                         </small>
                       </button>

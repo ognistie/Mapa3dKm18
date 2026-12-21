@@ -59,8 +59,8 @@ export async function loadKit(signal: AbortSignal) {
     if (signal.aborted) throw error;
     console.warn("Kit detalhado indisponível; usando o kit básico.", error);
   }
-  try {
-    const response = await fetch(import.meta.env.BASE_URL + "models/copas.glb", {signal});
+  for (const file of ["copas", "baptistone"]) try {
+    const response = await fetch(import.meta.env.BASE_URL + "models/" + file + ".glb", {signal});
     if (!response.ok) throw Error(String(response.status));
     const trees = await new GLTFLoader().parseAsync(await response.arrayBuffer(), "");
     trees.scene.traverse(obj => {
@@ -71,7 +71,7 @@ export async function loadKit(signal: AbortSignal) {
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    console.warn("Copas indisponíveis, usando árvores do kit.", error);
+    console.warn("Detalhes opcionais indisponíveis: " + file, error);
   }
   return result;
 }

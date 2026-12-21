@@ -1,4 +1,5 @@
-import { referenceSeed, tower } from "./baptistone";
+import { staticVisibility } from "./street-visibility";
+import { referenceSeed, tower, section } from "./baptistone";
 import gardens from "./gardens.json";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { traffic } from "./traffic";
@@ -138,6 +139,7 @@ function instances(
     mesh.setColorAt(i, new T.Color(color));
   });
   mesh.castShadow = mesh.receiveShadow = true;
+  staticVisibility(mesh);
   return mesh;
 }
 export function district(
@@ -336,6 +338,24 @@ export function district(
           ]);
       }
     if (!walk) continue;
+    // Align scored paving and the drainage channel to the mapped street axis.
+    // Skip junctions and gaps in the sidewalk mesh. Dimensions are illustrative.
+    if (pilot) {
+      const angle=Math.atan2(-dz,dx);
+      for(let j=1; j<len-1; j+=1.5) for(const side of [-1,1]) {
+        const at=(offset:number)=>({
+          x:a.x+j*dx-side*dz*(width/2+offset),
+          z:a.z+j*dz+side*dx*(width/2+offset),
+        });
+        const q=at(walk/2), edge=at(-.14);
+        if(dist(q,section)>115 || !w.floor(q) || w.floor(edge) ||
+           !w.floor(at(.1)) || !w.floor(at(walk-.1))) continue;
+        boxes.push([q.x,.154,q.z,.026,.014,walk-.08,"#948d80",angle],
+          [edge.x,.005,edge.z,1.485,.012,.26,"#767573",angle]);
+        const curb=at(.075);
+        boxes.push([curb.x,.143,curb.z,1.48,.038,.146,"#c3baaa",angle]);
+      }
+    }
     // Parked cars are decorative. Only use long stretches clear of crossings and junctions.
     if (width >= 6 && len > 31) {
       const side = pilot ? -1 : index % 2 ? 1 : -1,
@@ -584,7 +604,7 @@ export function district(
       walls: World["walls"];
       shell?: T.Mesh;
       models?: T.InstancedMesh[];
-      detail?: T.InstancedMesh;
+      detail?: T.InstancedMesh[];
       origin?: XZ;
       quality?: boolean;
     }
@@ -702,7 +722,23 @@ export function district(
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
   }
+  // Use local metre coordinates for fine stucco grain and smoother reflective glazing.
+  const facadeMaterial = assetMaterial.clone();
+  facadeMaterial.onBeforeCompile = shader => {
+    shader.vertexShader = "varying vec3 localPoint;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\nlocalPoint = position;");
+    shader.fragmentShader = "varying vec3 localPoint;\n" + shader.fragmentShader.replace(
+      "#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+       float glass = step(diffuseColor.r*1.65, diffuseColor.b);
+       float grain = fract(dot(floor(localPoint*120.),vec3(.313,.723,.291)));
+       diffuseColor.rgb *= mix(.94+.12*grain, .9+.21*smoothstep(-.5,.7,localPoint.y), glass);
+       roughnessFactor = mix(.82,.26,glass);`);
+  };
+  const pilotRoads = segments.filter(s => s.name === "Rua Alexandre Baptistone");
+  const modules = ["Portal0","Portal1","Portal2","JanelaJardim"];
+  const hasPilot = modules.every(key => kit?.has(key));
   function details(walls: World["walls"], origin: XZ, high: boolean) {
+    const groups: Box[][] = modules.map(() => []);
     const items: Box[] = [];
     for (const { shape, id, height, seed, roof } of walls) {
       if (fitted.has(id)) continue;
@@ -748,6 +784,30 @@ export function district(
           ]);
         const front = furnitureKit?.fronts.has(id + "-" + i);
         const industrial = l > 21 && !front;
+        // Fit the street-facing edge only. Keep mapped storefronts and original lots.
+        const mid = {x:a.x+dx*l/2,z:a.z+dz*l/2};
+        const nx = sign*dz, nz = -sign*dx;
+        if (hasPilot && !front && l >= 4 && height >= 2.9 && dist(mid,section)<114 && dist(origin,mid)<(high?62:29) &&
+          pilotRoads.some(s => {
+            const q = projection(mid,s.a,s.b), d = dist(mid,q);
+            return d > s.width/2+.6 && d < 16 &&
+              (q.x-mid.x)*nx + (q.z-mid.z)*nz > .85*d;
+          })) {
+          const count=Math.max(1,Math.round(l/5)), span=l/count;
+          for(let j=0;j<count;j++){
+            const u=span*(j+.5), x=a.x+dx*u, z=a.z+dz*u;
+            const base=grade(x,z), rotation=Math.atan2(nx,nz);
+            const variant=(seed+j+Math.floor(j/3))%3;
+            const tint=["#fffaf5","#efe7dc","#f1f8fa","#ffebd8"][(seed+j)%4];
+            groups[variant].push([x,base,z,span/5,1,1,tint,rotation]);
+            for(let y=4.22; y<height-.92; y+=3){
+              groups[3].push([x,levels[id].level+y,z,Math.min(1.15,span/4),1,1,tint,rotation]);
+            }
+            put(span*j+.1,height/2,.18,height,.18,trim,.06);
+          }
+          put(l/2,height-.08,l,.21,.42,roof,.08);
+          continue;
+        }
         if (seed===referenceSeed && !front && l>4 && sign*dz>.45) {
           const gates=Math.ceil(l/5.5),span=l/gates;
           for(let j=0;j<gates;j++){
@@ -890,7 +950,11 @@ export function district(
         }
       }
     }
-    return instances(items, box, mat, true);
+    const batches = items.length ? [instances(items, box, mat, true)] : [];
+    groups.forEach((rows,i) => {
+      if (rows.length) batches.push(instances(rows,kit!.get(modules[i])!,facadeMaterial,true));
+    });
+    return batches;
   }
   const vegetation: T.InstancedMesh[] = [];
   function updateVegetation(p: XZ, high: boolean) {
@@ -988,19 +1052,19 @@ export function district(
         s.origin &&
         (dist(p, s.origin) > 18 || high !== s.quality)
       ) {
-        scene.remove(s.detail);
-        s.detail.dispose();
+        scene.remove(...s.detail);
+        s.detail.forEach(m=>m.dispose());
         s.detail = undefined;
       }
       if (d < range && !s.detail) {
         s.origin = p;
         s.quality = high;
         s.detail = details(s.walls, p, high);
-        scene.add(s.detail);
+        scene.add(...s.detail);
       }
       if (d > range + 12 && s.detail) {
-        scene.remove(s.detail);
-        s.detail.dispose();
+        scene.remove(...s.detail);
+        s.detail.forEach(m=>m.dispose());
         s.detail = undefined;
       }
     }
@@ -1015,6 +1079,7 @@ export function district(
       for (const [material,relief] of reliefMaps) {material.bumpMap=null; relief.dispose()}
       plaster.map?.dispose();
       plaster.dispose();
+      facadeMaterial.dispose();
     },
     shops: furnitureKit?.shops,
     animate: (p: XZ, t: number) => {

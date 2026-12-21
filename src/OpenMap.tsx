@@ -1,3 +1,5 @@
+import { section } from './baptistone'
+import { geo } from './walk-world'
 import {useOverlay,type Territory} from './Territory'
 import type { Save } from './Explore';
 import type { SceneData } from './urban-scene';
@@ -579,6 +581,9 @@ export default function OpenMap({ territory,items, onSelect, reset, tilted }: Pr
               ))}
             </select>
           </label>
+          <button className="pilot-link" onClick={() => enter(geo(section), 'Rua Alexandre Baptistone')}>
+            <small>Trecho piloto</small>Rua Alexandre Baptistone
+          </button>
           <button onClick={() => enter()}>
             {save ? 'Retomar passeio' : 'Passeio em terceira pessoa'}
           </button>

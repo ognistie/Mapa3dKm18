@@ -196,6 +196,29 @@ body {
   padding: 16px 19px;
   font-size: 14px;
 }
+.map-area .launch, .launch button { border-radius: 10px; }
+.launch .pilot-link {
+  color: white;
+  background: transparent;
+  border-left: 1px solid #ffffff38;
+  border-radius: 0;
+  padding: 6px 0 6px 20px;
+  text-align: left;
+  font-size: 13px;
+}
+.launch .pilot-link small {
+  display: block;
+  color: var(--neon);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.launch .pilot-link:hover { color: var(--neon); background: transparent; }
+@media(max-width:820px) {
+  .launch .pilot-link { padding: 8px 0; border: none; border-top: 1px solid #ffffff38; }
+  .launch .pilot-link small { display:inline; margin-right: 10px; }
+}
 .launch button:hover {
   background: #afffe6;
 }
@@ -211,7 +234,7 @@ body {
   box-shadow: 0 6px 23px #0b223828;
   border: 1px solid #ffffff30;
   backdrop-filter: blur(14px);
-  border-radius: 18px;
+  border-radius: 10px;
 }
 .tour .tour-top {
   padding: 5px;
@@ -249,6 +272,13 @@ body {
   border-bottom: 1px solid #d0dcdf;
   border-radius: 0;
   padding: 12px 4px;
+}
+.tour .result-source {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #426064;
+  margin-top: 3px;
 }
 .tour .tour-card .tour-result:hover {
   color: #037761;

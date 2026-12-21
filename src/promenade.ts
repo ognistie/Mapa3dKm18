@@ -1,6 +1,7 @@
 import { atmosphere } from "./atmosphere";
 import type { Kit } from "./street-kit";
 import { grade, surface } from "./elevation";
+import { streetVisibility } from "./street-visibility";
 import * as T from "three";
 import { avatar } from "./avatar";
 import { district } from "./district";
@@ -48,6 +49,7 @@ export function start(
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
+  const visibility = streetVisibility();
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(60, 1, 0.035, 220);
   const sky = document.createElement("canvas");
@@ -140,7 +142,8 @@ export function start(
     yaw = startPose.bearing,
     pitch = 0.2,
     orbit = yaw,
-    arm = 4.3,
+    zoom = 4.3,
+    arm = zoom,
     y = surface(p) + w.floor(p),
     vy = 0,
     vx = 0,
@@ -184,6 +187,12 @@ export function start(
   window.addEventListener("blur", clear, opts);
   document.addEventListener("visibilitychange", clear, opts);
   canvas.addEventListener("blur", clear, opts);
+  canvas.addEventListener("wheel", (e) => {
+    if (e.ctrlKey) return;
+    e.preventDefault();
+    const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1);
+    zoom = T.MathUtils.clamp(zoom + pixels * .004, 2.65, 7);
+  }, {...opts, passive: false});
   canvas.addEventListener(
     "keydown",
     (e) => {
@@ -339,8 +348,8 @@ export function start(
     const clip = character.animate(motion, dt, now / 1000) ?? "simplified";
     if (canvas.dataset.clip !== clip) canvas.dataset.clip = clip;
     orbit += (yaw - orbit) * blend;
-    const limit = boom(w, p, orbit);
-    arm = Math.min(limit, arm + (limit - arm) * (1 - Math.exp(-6 * dt)));
+    const limit = boom(w, p, orbit, Math.max(arm,zoom));
+    arm = Math.min(limit, arm + (zoom - arm) * (1 - Math.exp(-6 * dt)));
     const d = arm * Math.cos(pitch);
     camera.position.set(
       p.x - Math.sin(orbit) * d,
@@ -360,6 +369,8 @@ export function start(
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : now / 1000,
     );
     climate.tick(now, dt, character.root.position);
+    visibility(scene,camera,economical && !renderer.shadowMap.enabled);
+    canvas.dataset.cameraDistance = arm.toFixed(2);
     renderer.render(scene, camera);
     frames++;
     if (now - sample >= 1000) {
@@ -430,7 +441,7 @@ export function start(
       const landing = arrival(safe(local(position)), angle);
       p = landing.v;
       yaw = orbit = landing.bearing;
-      arm = 4.3;
+      arm = zoom;
       character.root.rotation.y = -yaw;
       y = surface(p) + w.floor(p);
       vy = 0;
