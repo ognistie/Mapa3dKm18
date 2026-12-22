@@ -69,36 +69,39 @@ Repetir: `Rodar-Jogo.ps1 -Roteiro -Largura 1600 -Altura 900`, depois `python Scr
 - **Tráfego:** na mesma volta, os 12 veículos simulados rodaram entre 1,7 e 2,2 km cada, sem parar.
 - **Rotas simuladas:** `03_mapa.py` recarrega o mapa e falha se o traçado das rotas se perder. Esse defeito deixava tráfego e pedestres parados, sem mensagem de erro.
 
-## Executável independente: bloqueado
+## Site local com o Unreal dentro
 
-Falta o compilador C++. As árvores (ProceduralVegetationEditor, que traz GeometryScripting) e o clima (HttpBlueprint) usam plugins ausentes do `UnrealGame.exe` pronto, então o Unreal precisa gerar outro executável. Uma tentativa anterior sem compilador falhou por isso.
+`npm run local` abre o site em `http://127.0.0.1:5180` com o jogo do Unreal dentro da página (Pixel Streaming 2). O Unreal roda sem janela neste computador e manda vídeo; teclado e mouse voltam pela mesma conexão. "Mapa e alagamentos" leva ao mapa de sempre; "Voltar ao 3D" retorna.
 
-1. Instale o Visual Studio Build Tools 2022 com MSVC 14.44 e o SDK 26100 do Windows 11. A instalação exige aceitar a licença da Microsoft.
-2. Rode `Empacotar.ps1`. O script confere o compilador antes de começar e grava o pacote em `%USERPROFILE%\Tools\KM18_Pacote`.
+- Requisitos: Unreal 5.9 (pasta padrão ou `KM18_UNREAL`), `npm install` e o conteúdo criado por `Preparar.ps1`.
+- Tudo escuta só em `127.0.0.1` (portas 5180, 8888 e 8889), e o servidor recusa páginas de outra origem. Ctrl+C fecha o jogo junto.
+- Resolução fixa de 1792×816; mude com `npm run local -- --largura 1600 --altura 900`. Trocar a resolução durante a transmissão derrubou a placa de vídeo no teste, por isso o site não a ajusta à janela.
+- Um visitante por vez: abas extras controlam a mesma pessoa.
+- O site publicado no GitHub Pages não inclui nada disso e continua com o passeio em Three.js.
 
-O script foi reescrito para compilar, mas o empacotamento completo **ainda não foi executado**.
+Medido em 22/12/2026, Edge sem janela, perfil Médio, cerca de 8 s caminhando e girando na rua: 60 quadros por segundo (limite configurado), nenhum perdido, 34 Mb/s, 19 ms de espera no navegador. Memória de vídeo em uso na máquina: 3,6 GB, lida na vista aérea. Atraso total entre tecla e imagem não foi medido.
 
-## Pixel Streaming: não montado
+Testados pela página: andar (W), arrastar para olhar, roda, busca digitada, vista aérea, Dia, Entardecer e Noite, ida ao mapa e volta. Arrastar não girava a câmera antes desta versão: `AddYawInput` chamado no `Tick` não tinha efeito; agora `06_logica.py` aplica a rotação direto (mesma correção no toque, ainda sem teste em aparelho).
 
-Quatro peças separadas:
+## Executável independente: bloqueado pelo Windows
 
-1. aplicativo Unreal empacotado, numa máquina com GPU (cada visitante consome uma instância);
-2. servidor de sinalização e página de streaming (`Engine/Plugins/Media/PixelStreaming2/Resources/WebServers`, obtidos por `get_ps_servers.bat`, que faz download);
-3. site web, que pode continuar no GitHub Pages e apenas apontar para o endereço do streaming;
-4. dados (`locais.json`, catálogo e Open-Meteo).
+Compilador instalado, e o jogo compilou uma vez. Dois problemas do empacotamento foram corrigidos em `Empacotar.ps1` e `DefaultGame.ini`. Nas tentativas seguintes o **Controle Inteligente de Aplicativos** do Windows bloqueou `KM18ModuleRules.dll`, arquivo sem assinatura que o Unreal compila aqui. Nenhum pacote foi gerado. Desligar essa proteção é decisão de quem usa o computador; o site local não depende dela.
 
-O GitHub Pages não executa o Unreal. Depende do pacote acima e, para uso público, de hospedagem com GPU paga. Nada foi contratado.
+## Transmissão pela internet: não montada
+
+Para uso público seria preciso uma máquina com GPU por visitante, servidor de sinalização e TURN. Nada foi contratado.
 
 ## Pendências
 
-1. Instalar o compilador, empacotar e medir o pacote.
-2. Testar à mão: teclado na busca, arraste do mouse, roda e colisão da câmera.
+1. Gerar e medir o executável independente (bloqueado pelo Windows, ver acima).
+2. Testar à mão a colisão da câmera.
 3. Toque: implementado (esquerda anda, direita olha), **não testado** em tela de toque.
 4. Medir tempo de carga e os perfis Leve e Alto.
 5. Só a calçada interna foi caminhada de ponta a ponta; outras ruas podem ter obstáculos.
 6. Conferir em campo: fachadas, entradas dos comércios, espécies das árvores e alturas.
 7. Clima: a temperatura e a condição aparecem na tela, mas chuva e nuvens não alteram a cena.
-8. Pixel Streaming.
+8. Noite: fachadas claras demais para 20h30; rever exposição e luzes.
+9. Transmissão pela internet.
 
 ## Regerar
 

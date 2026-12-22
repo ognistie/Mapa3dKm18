@@ -29,3 +29,6 @@ unreal/KM18/Content/Developers/
 art/unreal/pessoas/
 # Intermediarios que os scripts regeram
 art/unreal/glb/
+
+# Criada pela biblioteca de sinalizacao do site local
+/logs/

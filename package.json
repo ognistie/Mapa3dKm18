@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "local": "node scripts/local.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
@@ -22,6 +23,7 @@
     "postbuild": "node scripts/offline.mjs"
   },
   "dependencies": {
+    "@epicgames-ps/lib-pixelstreamingfrontend-ue5.7": "^0.3.4",
     "@turf/turf": "^7.5.1",
     "maplibre-gl": "latest",
     "react": "latest",
@@ -31,6 +33,7 @@
     "zod": "latest"
   },
   "devDependencies": {
+    "@epicgames-ps/lib-pixelstreamingsignalling-ue5.7": "^0.5.1",
     "@playwright/test": "latest",
     "@types/geojson": "latest",
     "@types/node": "latest",

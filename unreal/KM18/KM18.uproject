@@ -65,6 +65,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "PixelStreaming2",
+			"Enabled": true
+		},
+		{
 			"Name": "AndroidFileServer",
 			"Enabled": false
 		}

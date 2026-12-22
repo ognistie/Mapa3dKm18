@@ -1,5 +1,7 @@
 """Logica da interface e do controle. Executar depois de 05_interface.py (usa os auxiliares definidos la)."""
 r = EL.load_asset(JOGO + "/WBP_Resultado"); c = EL.load_asset(JOGO + "/BP_Controle"); P = EL.load_asset(JOGO + "/WBP_Painel"); PN = "/Game/KM18/Jogo/WBP_Painel"; RES = "/Game/KM18/Jogo/WBP_Resultado"; RUA = "/Game/KM18/Jogo/BP_Pedestre"; AER = "/Game/KM18/Jogo/BP_CameraAerea"; AMB = "/Game/KM18/Jogo/BP_Ambiente"
+# AddYawInput chamado no Tick e descartado pelo PlayerController no fim do mesmo quadro; por isso o giro e aplicado direto.
+GIRA = lambda y, p: f"(`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 (`KismetMathLibrary.FClamp` (+ {p} (`KismetMathLibrary.NormalizeAxis` (.pitch (`self.GetControlRotation`)))) -55.0 45.0) (+ {y} (.yaw (`self.GetControlRotation`)))))"
 var(c, "Painel", cls("WBP_Painel")); compila(c, True)
 # assinaturas primeiro: as chamadas cruzadas dependem delas
 dsl(c, f"""(fn `Seleciona` (params (Local :type "{LOC} Object Reference")))
@@ -144,7 +146,7 @@ dsl(c, f"""(fn `Seleciona`
         (set `{AER}.Destino` (`self.Aerea`) (+ (`{AER}.Destino` (`self.Aerea`)) (`KismetMathLibrary.Multiply_VectorFloat` Dir (* (`{AER}.BracoAlvo` (`self.Aerea`)) (* 0.9 (`GameplayStatics.GetWorldDeltaSeconds`))))))
         (else (`Pawn.AddMovementInput` (`self.Rua`) Dir 1.0 false)))
       (else
-        (`self.AddYawInput` (* (/ (- X Ux) Larg) 72.0)) (`self.AddPitchInput` (* (/ (- Y Uy) Larg) 48.0)))))
+        {GIRA('(* (/ (- X Ux) Larg) 120.0)', '(* (/ (- Uy Y) Larg) 80.0)')})))
   (if (== Dedo 1)
     (if (not Antes) (set `self.ToqueIniX1` X) (set `self.ToqueIniY1` Y))
     (set `self.ToqueUltX1` X) (set `self.ToqueUltY1` Y) (set `self.ToqueAntes1` Ligado)
@@ -180,7 +182,7 @@ dsl(c, f"""(event `self.ReceiveBeginPlay`
   (`self.Toque` 1 On1 Tx1 Ty1) (`self.Toque` 2 On2 Tx2 Ty2)
   (if (and (`self.Girando`) (and (not On1) (not On2)))
     (bind (Dx Dy) (`self.GetInputMouseDelta`))
-    (`self.AddYawInput` (* Dx 1.1)) (`self.AddPitchInput` (* Dy -1.1))))
+    {GIRA('(* Dx 2.2)', '(* Dy 2.2)')}))
 (event `EnhancedInput|/Game/Input/Actions/IA_Look` (:`Triggered` (bind (ActionValue_X ActionValue_Y) (`KismetMathLibrary.BreakVector2D` ActionValue)) (`self.AddYawInput` ActionValue_X) (`self.AddPitchInput` ActionValue_Y)))
 (event `Key|LeftMouseButton` (:`Pressed`
     (set `self.Girando` true)

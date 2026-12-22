@@ -21,6 +21,10 @@ npm run dev
 
 Abra http://127.0.0.1:5173/. Ctrl+C encerra o servidor. `npm run build` gera `dist/`; `npm run preview` serve esse build localmente.
 
+### Com os gráficos do Unreal
+
+Com o Unreal Engine 5.9 instalado, `npm run local` abre o site com o jogo do Unreal dentro da página, em `http://127.0.0.1:5180`. Detalhes em [docs/unreal.md](docs/unreal.md).
+
 ## Explorar o bairro
 
 - Arraste para deslocar a visão aérea; use zoom e rotação do mapa.

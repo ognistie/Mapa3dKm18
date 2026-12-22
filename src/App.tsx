@@ -79,6 +79,11 @@ export default function App() {
           OSASCO <span>/</span> SÃO PAULO
         </div>
         <div className="topbar-tools">
+          {import.meta.env.VITE_JOGO && (
+            <a className="history-toggle" href="./">
+              Voltar ao 3D
+            </a>
+          )}
           <a className="history-toggle" href="?atelier">
             Ateliê 3D
           </a>
