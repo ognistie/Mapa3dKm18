@@ -91,7 +91,7 @@ export function sceneStyle(data: SceneData): StyleSpecification {
           ? {...data.buildings,features:[...data.buildings.features,upperFloors()]}
           : data.buildings,
         attribution:
-          'Google Open Buildings via Overture Maps Foundation · Ruas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> · Edificações <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft / CDLA 2.0</a> + OSM + km18.pdf · Recorte Censo 2022 via Teraserv',
+          'Google Open Buildings via Overture Maps Foundation · Ruas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a> · Edificações <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft / CDLA 2.0</a> + OSM + km18.pdf · Alturas Google Open Buildings 2.5D / CC BY 4.0 · Recorte Censo 2022 via Teraserv',
       },
       surfaces: { type: 'geojson', data: data.surfaces },
       details: { type: 'geojson', data: data.details },

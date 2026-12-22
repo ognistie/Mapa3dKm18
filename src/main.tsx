@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import App from "./App";
 import "./styles.css";
 import "./atlas.css";
+import "./identidade.css";
 const Atelier = lazy(() => import("./Atelier"));
 createRoot(document.getElementById("root")!).render(
   new URLSearchParams(location.search).has("atelier") ? (

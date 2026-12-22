@@ -1060,7 +1060,7 @@ export function district(
         s.origin = p;
         s.quality = high;
         s.detail = details(s.walls, p, high);
-        scene.add(...s.detail);
+        if (s.detail.length) scene.add(...s.detail);
       }
       if (d > range + 12 && s.detail) {
         scene.remove(...s.detail);

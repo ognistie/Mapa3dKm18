@@ -299,7 +299,11 @@ export default function Explore({
               .includes(normalize(query).replace(/[^a-z0-9]+/g, " ")),
         )
         .sort(
-          (a, b) => dist(local(a.point), here) - dist(local(b.point), here),
+          // O nome que começa pelo termo vem antes de menções no endereço.
+          (a, b) =>
+            Number(normalize(b.name).startsWith(normalize(query))) -
+              Number(normalize(a.name).startsWith(normalize(query))) ||
+            dist(local(a.point), here) - dist(local(b.point), here),
         ),
     [
       list,
@@ -823,7 +827,7 @@ export default function Explore({
         >
           © OSM
         </a>{" "}
-        · km18.pdf · Overture Maps · Microsoft CDLA 2.0 · Mapzen / SRTM · Censo via
+        · km18.pdf · Overture Maps · Microsoft CDLA 2.0 · Alturas Google Open Buildings (CC BY 4.0) · Mapzen / SRTM · Censo via
         Teraserv · Cena ilustrativa
       </small>
     </section>

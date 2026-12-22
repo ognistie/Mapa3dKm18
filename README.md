@@ -35,12 +35,12 @@ A sinalização pintada é decorativa. Não representa faixas ou condições vi�
 
 ## Dados e precisão
 
-**1.868 volumes e 208 trechos de vias** estão recortados ao contorno. A base original tem 1.738 edificações e a camada complementar traz 130 volumes do Google Open Buildings via Overture. A contagem representa feições da maquete. As alturas complementares de 6 m são ilustrativas.
+**1.868 volumes e 208 trechos de vias** estão recortados ao contorno. A base original tem 1.738 edificações e a camada complementar traz 130 volumes do Google Open Buildings via Overture. A contagem representa feições da maquete. 1.850 volumes têm altura estimada por satélite, sem medição em campo.
 
 - Contorno: polígono simplificado atribuído ao IBGE/Censo 2022, obtido via [Teraserv](https://www.teraserv.com.br/ferramentas/coordenadas-de-bairros/sp/osasco/km-18). O original do IBGE e alterações municipais posteriores ainda precisam de conferência. Esse recorte pode diferir do bairro no uso cotidiano.
 - Edificações: [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), release 12/11/2026, partição 210311121; complementadas por OSM onde não se sobrepõem. Telhados detectados automaticamente podem conter erros e omissões.
 - Vias: [OpenStreetMap](https://www.openstreetmap.org/copyright), consulta de 04/12/2026. A rede virtual não é recomendação de acesso ou rota segura.
-- Alturas: valor da fonte quando disponível; pavimentos OSM × 3 m quando informado; caso contrário **6 m ilustrativos**, identificados na consulta à edificação. Sem fachadas reais, relevo, medição de terreno ou simulação hidráulica.
+- Alturas: mediana por edificação do [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/), 2023, CC BY 4.0 (`scripts/prepare-heights.mjs`). Os 18 volumes sem evidência suficiente mantêm **6 m ilustrativos**. A origem aparece na consulta à edificação. Sem fachadas reais, relevo, medição de terreno ou simulação hidráulica.
 
 Os dados fora do contorno são removidos por interseção geométrica. A câmera aérea tem limites retangulares de deslocamento, mas as geometrias visíveis e os pontos da rede de caminhada ficam no polígono irregular. O entorno vazio é intencional. Para evitar paredes bloqueando vias de largura aproximada, os volumes de exibição são ajustados ao corredor ilustrativo; as pegadas originais permanecem separadas em `buildings.geojson`.
 
@@ -101,3 +101,5 @@ Antes de publicar ou modificar a base, confira o contorno original com a Prefeit
 Histórico não é situação atual. Ausência de registros não significa ausência de risco. O modelo não substitui orientações da Defesa Civil.
 
 [Contexto, metas e critérios de entrega do KM 18](docs/contexto-e-metas.md)
+
+[Versão Unreal Engine: abrir, usar, medições e pendências](docs/unreal.md)

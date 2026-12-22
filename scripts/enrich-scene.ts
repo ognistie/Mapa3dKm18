@@ -104,7 +104,7 @@ writeFileSync('public/data/scene-metadata.json', JSON.stringify({
   sourceSnapshot: '2026-12-04', buildings: sceneBuildings.length, streetSegments: roads.features.length,
   surfaces: surfaces.length, decorativeElements: details.length,
   osmWidths: roads.features.filter(f => f.properties?.widthSource?.startsWith('largura informada')).length,
-  parameters: { sidewalkWidth: 1.4, curbHeight: 0.15, unknownBuildingHeight: 6 },
+  parameters: { sidewalkWidth: 1.4, curbHeight: 0.15, unknownBuildingHeight: 6, buildingHeights: 'Google Open Buildings 2.5D Temporal 2023, CC BY 4.0; estimativa por satélite' },
   limitations: 'Larguras sem cadastro, calçadas, meio-fio, janelas, portas e sinalização são ilustrativos. Volumes de exibição são recortados pelo corredor das vias. Pegadas originais preservadas em buildings.geojson. Terreno plano, sem fotos de fachadas.',
 }, null, 2));
 console.log(`${surfaces.length} superfícies em metros; ${details.length} detalhes visuais. Fachadas, calçadas e sinalização são ilustrativas.`);

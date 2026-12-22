@@ -10,3 +10,22 @@ artifacts/
 *.tsbuildinfo
 
 public/monitor.json
+
+# Unreal: gerados
+unreal/KM18/Saved/
+unreal/KM18/Intermediate/
+unreal/KM18/DerivedDataCache/
+unreal/KM18/Binaries/
+__pycache__/
+*.blend1
+# Conteudo da Epic e derivados do manequim: nao redistribuir (unreal/KM18/Preparar.ps1 recria)
+unreal/KM18/Content/Characters/
+unreal/KM18/Content/Input/
+unreal/KM18/Content/LevelPrototyping/
+unreal/KM18/Content/ThirdPerson/
+unreal/KM18/Content/KM18/Pessoas/
+unreal/KM18/Content/Collections/
+unreal/KM18/Content/Developers/
+art/unreal/pessoas/
+# Intermediarios que os scripts regeram
+art/unreal/glb/

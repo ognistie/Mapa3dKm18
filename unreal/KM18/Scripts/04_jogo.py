@@ -1,0 +1,107 @@
+"""Jogabilidade em Blueprints: ambiente (hora do dia), personagem, camera aerea, locais, transito e pedestres simulados, controle."""
+import unreal
+exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Scripts/bp.py", encoding="utf-8").read())
+F, B, I, S = "Float (double-precision)", "Boolean", "Integer", "String"; CDO = lambda b: _B.call_method("GetDefaultObject", (b,))
+def pp(o, **k): [o.set_editor_property(a, v) for a, v in k.items()]
+MPC = '"/Game/KM18/Materiais/MPC_Ambiente.MPC_Ambiente"'
+# ---------- ambiente
+a = novo("BP_Ambiente", unreal.Actor); var(a, "Hora", F, True); var(a, "Sol", unreal.DirectionalLight, True); var(a, "Lua", unreal.DirectionalLight, True); var(a, "Neblina", unreal.ExponentialHeightFog, True); var(a, "Luzes", "Array of Actor Object Reference"); var(a, "Noite", F); funcao(a, "AplicaHora"); compila(a)
+dsl(a, """(fn `AplicaHora` (params (NovaHora :type "Float (double-precision)"))
+  (set `self.Hora` NovaHora)
+  (bind T (/ (- NovaHora 5.3) 13.5))
+  (bind Elev (* (`KismetMathLibrary.DegSin` (* T 180.0)) 72.0))
+  (set `self.Noite` (`KismetMathLibrary.FClamp` (/ (- 5.0 Elev) 9.0) 0.0 1.0))
+  (`KismetMaterialLibrary.SetScalarParameterValue` """ + MPC + """ "Noite" (`self.Noite`))
+  (if (`KismetSystemLibrary.IsValid` (`self.Sol`))
+    (`Actor.K2_SetActorRotation` (`self.Sol`) (`KismetMathLibrary.MakeRotator` 0.0 (- 0.0 Elev) (+ 24.0 (* 180.0 (- 1.0 T)))) false)
+    (`LightComponent.SetIntensity` (`Light.LightComponent` (`self.Sol`)) (* 75000.0 (`KismetMathLibrary.FClamp` (/ (+ Elev 3.0) 9.0) 0.0 1.0))))
+  (if (`KismetSystemLibrary.IsValid` (`self.Lua`)) (`LightComponent.SetIntensity` (`Light.LightComponent` (`self.Lua`)) (* 0.55 (`self.Noite`))))
+  (if (`KismetSystemLibrary.IsValid` (`self.Neblina`)) (`ExponentialHeightFogComponent.SetFogInscatteringColor` (`ExponentialHeightFog.Component` (`self.Neblina`)) (`KismetMathLibrary.MakeColor` (* 0.16 (`self.Noite`)) (* 0.17 (`self.Noite`)) (* 0.26 (`self.Noite`)) 1.0)))
+  (for L (`self.Luzes`)
+    (bind Lz (cast `Light` L))
+    (`LightComponent.SetIntensity` (`Light.LightComponent` Lz) (* 6500.0 (`self.Noite`)))
+    (`SceneComponent.SetVisibility` (`Light.LightComponent` Lz) (> (`self.Noite`) 0.02) false)))""")
+dsl(a, """(event `self.ReceiveBeginPlay`
+  (bind Ls (`GameplayStatics.GetAllActorsOfClassWithTag` "/Script/Engine.SpotLight" "Luminaria"))
+  (set `self.Luzes` Ls)
+  (`self.AplicaHora` (`self.Hora`)))""", "EventGraph"); compila(a)
+# ---------- personagem em terceira pessoa
+p = novo("BP_Pedestre", unreal.Character); br = comp(p, unreal.SpringArmComponent, "Braco"); cam = comp(p, unreal.CameraComponent, "Camera", "Braco"); var(p, "BracoAlvo", F); var(p, "Correndo", B); compila(p)
+pp(br, target_arm_length=340., use_pawn_control_rotation=True, do_collision_test=True, probe_size=14., enable_camera_lag=True, camera_lag_speed=14., relative_location=unreal.Vector(0, 0, 62), socket_offset=unreal.Vector(0, 38, 0)); pp(cam, field_of_view=72.)
+d = CDO(p); pp(d, use_controller_rotation_yaw=False, bracoalvo=340.) if hasattr(d, "bracoalvo") else (pp(d, use_controller_rotation_yaw=False), d.set_editor_property("BracoAlvo", 340.))
+mv = d.get_editor_property("character_movement"); pp(mv, orient_rotation_to_movement=True, rotation_rate=unreal.Rotator(0, 0, 540), max_walk_speed=210., max_acceleration=1100., braking_deceleration_walking=1300., jump_z_velocity=420., max_step_height=38.)
+me = d.get_editor_property("mesh"); pp(me, relative_location=unreal.Vector(0, 0, -89), relative_rotation=unreal.Rotator(0, 0, -90)); me.set_skinned_asset_and_update(EL.load_asset("/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple") if not EL.does_asset_exist("/Game/KM18/Pessoas/SKM_Pessoa_A") else EL.load_asset("/Game/KM18/Pessoas/SKM_Pessoa_A")); me.set_editor_property("anim_class", unreal.load_class(None, "/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed.ABP_Unarmed_C")); d.capsule_component.set_capsule_size(34., 89.)
+dsl(p, """(event `self.ReceiveTick` (params (DeltaSeconds))
+  (set `SpringArmComponent.TargetArmLength` (`self.Braco`) (`KismetMathLibrary.FInterpTo` (`SpringArmComponent.TargetArmLength` (`self.Braco`)) (`self.BracoAlvo`) DeltaSeconds 7.0))
+  (set `CharacterMovementComponent.MaxWalkSpeed` (`self.CharacterMovement`) (select `bool` (`self.Correndo`) :`true` 540.0 :`false` 210.0)))
+(event `EnhancedInput|/Game/Input/Actions/IA_Move`
+  (:`Triggered`
+    (bind (ActionValue_X ActionValue_Y) (`KismetMathLibrary.BreakVector2D` ActionValue))
+    (bind Rot (`KismetMathLibrary.MakeRotator` 0.0 0.0 (.yaw (`self.GetControlRotation`))))
+    (`self.AddMovementInput` (`KismetMathLibrary.GetRightVector` Rot) ActionValue_X)
+    (`self.AddMovementInput` (`KismetMathLibrary.GetForwardVector` Rot) ActionValue_Y)))
+(event `EnhancedInput|/Game/Input/Actions/IA_Jump` (:`Started` (`self.Jump`)) (:`Completed` (`self.StopJumping`)))""", "EventGraph"); compila(p)
+# ---------- camera aerea
+v = novo("BP_CameraAerea", unreal.Pawn); br = comp(v, unreal.SpringArmComponent, "Braco"); cam = comp(v, unreal.CameraComponent, "Camera", "Braco"); var(v, "BracoAlvo", F); var(v, "Destino", "Vector Structure"); compila(v)
+pp(br, target_arm_length=13000., use_pawn_control_rotation=True, do_collision_test=False); pp(cam, field_of_view=50.); CDO(v).set_editor_property("BracoAlvo", 13000.)
+dsl(v, """(event `self.ReceiveBeginPlay` (set `self.Destino` (`self.K2_GetActorLocation`)))
+(event `self.ReceiveTick` (params (DeltaSeconds))
+  (set `SpringArmComponent.TargetArmLength` (`self.Braco`) (`KismetMathLibrary.FInterpTo` (`SpringArmComponent.TargetArmLength` (`self.Braco`)) (`self.BracoAlvo`) DeltaSeconds 5.0))
+  (`self.K2_SetActorLocation` (`KismetMathLibrary.VInterpTo` (`self.K2_GetActorLocation`) (`self.Destino`) DeltaSeconds 6.0) false))
+(event `EnhancedInput|/Game/Input/Actions/IA_Move`
+  (:`Triggered`
+    (bind (ActionValue_X ActionValue_Y) (`KismetMathLibrary.BreakVector2D` ActionValue))
+    (bind Rot (`KismetMathLibrary.MakeRotator` 0.0 0.0 (.yaw (`self.GetControlRotation`))))
+    (bind Passo (* (`SpringArmComponent.TargetArmLength` (`self.Braco`)) (* 0.9 (`GameplayStatics.GetWorldDeltaSeconds`))))
+    (bind Mov (+ (`KismetMathLibrary.Multiply_VectorFloat` (`KismetMathLibrary.GetRightVector` Rot) (* ActionValue_X Passo)) (`KismetMathLibrary.Multiply_VectorFloat` (`KismetMathLibrary.GetForwardVector` Rot) (* ActionValue_Y Passo))))
+    (bind Novo (+ (`self.Destino`) Mov))
+    (set `self.Destino` (`KismetMathLibrary.MakeVector` (`KismetMathLibrary.FClamp` (.x Novo) -26000.0 26000.0) (`KismetMathLibrary.FClamp` (.y Novo) -26000.0 26000.0) (.z Novo)))))""", "EventGraph"); compila(v)
+# ---------- ponto do catalogo
+W = unreal.get_editor_subsystem(unreal.WidgetBlueprintEditorSubsystem); RT = f"{JOGO}/WBP_Rotulo"
+if not EL.does_asset_exist(RT):
+    q = W.create_widget_blueprint(JOGO, "WBP_Rotulo", unreal.UserWidget); bd = W.create_and_add_widget(q, unreal.Border, "Fundo", None).get_editor_property("widget"); tb = W.create_and_add_widget(q, unreal.TextBlock, "Nome", bd).get_editor_property("widget"); W.toggle_widget_as_variable(q, tb, True)
+    br_ = unreal.SlateBrush(); br_.set_editor_property("draw_as", unreal.SlateBrushDrawType.ROUNDED_BOX); br_.set_editor_property("tint_color", unreal.SlateColor(unreal.LinearColor(.005, .009, .008, .86))); ou = unreal.SlateBrushOutlineSettings(); ou.set_editor_property("corner_radii", unreal.Vector4(7, 7, 7, 7)); ou.set_editor_property("rounding_type", unreal.SlateBrushRoundingType.FIXED_RADIUS); br_.set_editor_property("outline_settings", ou); bd.set_editor_property("background", br_); bd.set_editor_property("padding", unreal.Margin(9, 4, 9, 5))
+    fo = unreal.SlateFontInfo(); fo.set_editor_property("font_object", EL.load_asset("/Engine/EngineFonts/Roboto")); fo.set_editor_property("typeface_font_name", "Medium"); fo.set_editor_property("size", 10); tb.set_editor_property("font", fo); compila(q)
+l = novo("BP_Local", unreal.Actor); r0 = comp(l, unreal.SceneComponent, "Raiz"); esf = comp(l, unreal.SphereComponent, "Clique", "Raiz"); pino = comp(l, unreal.StaticMeshComponent, "Pino", "Raiz")
+for n in ("Id", "Nome", "Categoria", "Tipo", "Endereco", "Fonte", "Atualizado", "Acesso", "Entrada", "Associacao"): var(l, n, S, True)
+rot = comp(l, unreal.WidgetComponent, "Rotulo", "Raiz"); var(l, "Selecionado", B); compila(l); pp(rot, space=unreal.WidgetSpace.SCREEN, widget_class=cls("WBP_Rotulo"), draw_at_desired_size=True, relative_location=unreal.Vector(0, 0, 375)); rot.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); pp(esf, sphere_radius=130., relative_location=unreal.Vector(0, 0, 330)); esf.set_collision_profile_name("Custom"); esf.set_collision_enabled(unreal.CollisionEnabled.QUERY_ONLY); esf.set_collision_response_to_all_channels(unreal.CollisionResponseType.ECR_IGNORE); esf.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_BLOCK)
+pino.set_static_mesh(EL.load_asset("/Engine/BasicShapes/Sphere")); pp(pino, relative_location=unreal.Vector(0, 0, 330), relative_scale3d=unreal.Vector(.22, .22, .22), cast_shadow=False); pino.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); pino.set_material(0, EL.load_asset("/Game/KM18/Materiais/MI_LuzLetreiro"))
+dsl(l, """(event `self.ReceiveBeginPlay`
+  (bind Wr (cast `/Game/KM18/Jogo/WBP_Rotulo` (`WidgetComponent.GetUserWidgetObject` (`self.Rotulo`))))
+  (`TextBlock.SetText` (`/Game/KM18/Jogo/WBP_Rotulo.Nome` Wr) (`KismetTextLibrary.Conv_StringToText` (`self.Nome`))))
+(event `self.ReceiveTick` (params (DeltaSeconds))
+  (bind Dist (`KismetMathLibrary.Vector_Distance` (`self.K2_GetActorLocation`) (`PlayerCameraManager.GetCameraLocation` (`GameplayStatics.GetPlayerCameraManager` 0))))
+  (bind Esc (* (`KismetMathLibrary.FClamp` (/ Dist 2600.0) 0.5 9.0) (select `bool` (`self.Selecionado`) :`true` 0.42 :`false` 0.2)))
+  (bind Alt (+ 330.0 (`KismetMathLibrary.FClamp` (* (- Dist 4000.0) 0.10) 0.0 900.0)))
+  (`SceneComponent.K2_SetRelativeLocation` (`self.Pino`) (`KismetMathLibrary.MakeVector` 0.0 0.0 Alt) false false)
+  (`SceneComponent.K2_SetRelativeLocation` (`self.Clique`) (`KismetMathLibrary.MakeVector` 0.0 0.0 Alt) false false)
+  (`SceneComponent.K2_SetRelativeLocation` (`self.Rotulo`) (`KismetMathLibrary.MakeVector` 0.0 0.0 (+ Alt (* Esc 95.0))) false false)
+  (`SceneComponent.SetVisibility` (`self.Rotulo`) (or (`self.Selecionado`) (or (< Dist 2600.0) (and (> Dist 4000.0) (< Dist 11000.0)))) false)
+  (`SceneComponent.SetWorldScale3D` (`self.Pino`) (`KismetMathLibrary.MakeVector` Esc Esc Esc))
+  (`SphereComponent.SetSphereRadius` (`self.Clique`) (`KismetMathLibrary.FClamp` (/ Dist 45.0) 45.0 420.0) false))""", "EventGraph"); compila(l)
+# ---------- transito e pedestres simulados sobre rotas em spline
+ro = novo("BP_Rota", unreal.Actor); comp(ro, unreal.SplineComponent, "Trajeto"); var(ro, "Tipo", S, True); compila(ro)
+def movel(nome, tick):
+    m = novo(nome, unreal.Actor); comp(m, unreal.SceneComponent, "Raiz"); var(m, "Rota", cls("BP_Rota"), True); [var(m, k, F, True) for k in ("Dist", "Cruzeiro", "Atual", "Lado")]; return m
+ve = movel("BP_VeiculoSimulado", 0); comp(ve, unreal.InstancedStaticMeshComponent, "Malha", "Raiz"); compila(ve)
+dsl(ve, """(event `self.ReceiveTick` (params (DeltaSeconds))
+  (if (`KismetSystemLibrary.IsValid` (`self.Rota`))
+    (bind Tr (`/Game/KM18/Jogo/BP_Rota.Trajeto` (`self.Rota`)))
+    (bind Frente (`self.GetActorForwardVector`))
+    (bind Ini (+ (`self.K2_GetActorLocation`) (+ (`KismetMathLibrary.Multiply_VectorFloat` Frente 260.0) (`KismetMathLibrary.MakeVector` 0.0 0.0 80.0))))
+    (bind (Hit Bateu) (`KismetSystemLibrary.SphereTraceSingle` Ini (+ Ini (`KismetMathLibrary.Multiply_VectorFloat` Frente 520.0)) 70.0 "TraceTypeQuery2" false _ "None" true))
+    (set `self.Atual` (`KismetMathLibrary.FInterpTo` (`self.Atual`) (select `bool` Bateu :`true` 0.0 :`false` (`self.Cruzeiro`)) DeltaSeconds 1.6))
+    (set `self.Dist` (`KismetMathLibrary.Percent_FloatFloat` (+ (`self.Dist`) (* (`self.Atual`) DeltaSeconds)) (`SplineComponent.GetSplineLength` Tr)))
+    (bind Rt (`SplineComponent.GetRotationAtDistanceAlongSpline` Tr (`self.Dist`) "World"))
+    (`self.K2_SetActorLocationAndRotation` (`SplineComponent.GetLocationAtDistanceAlongSpline` Tr (`self.Dist`) "World") Rt false)))""", "EventGraph"); compila(ve)
+pe = movel("BP_PedestreSimulado", 0); sk = comp(pe, unreal.SkeletalMeshComponent, "Corpo", "Raiz"); compila(pe); sk.set_skinned_asset_and_update(EL.load_asset("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple")); pp(sk, relative_rotation=unreal.Rotator(0, 0, -90))
+dsl(pe, """(event `self.ReceiveBeginPlay`
+  (`SkeletalMeshComponent.PlayAnimation` (`self.Corpo`) "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd" true)
+  (`SkeletalMeshComponent.SetPlayRate` (`self.Corpo`) (/ (`self.Cruzeiro`) 230.0)))
+(event `self.ReceiveTick` (params (DeltaSeconds))
+  (if (`KismetSystemLibrary.IsValid` (`self.Rota`))
+    (bind Tr (`/Game/KM18/Jogo/BP_Rota.Trajeto` (`self.Rota`)))
+    (set `self.Dist` (`KismetMathLibrary.Percent_FloatFloat` (+ (`self.Dist`) (* (`self.Cruzeiro`) DeltaSeconds)) (`SplineComponent.GetSplineLength` Tr)))
+    (bind Rt (`SplineComponent.GetRotationAtDistanceAlongSpline` Tr (`self.Dist`) "World"))
+    (bind Pos (+ (`SplineComponent.GetLocationAtDistanceAlongSpline` Tr (`self.Dist`) "World") (`KismetMathLibrary.Multiply_VectorFloat` (`KismetMathLibrary.GetRightVector` Rt) (`self.Lado`))))
+    (`self.K2_SetActorLocationAndRotation` Pos (`KismetMathLibrary.MakeRotator` 0.0 0.0 (.yaw Rt)) false)))""", "EventGraph"); compila(pe)

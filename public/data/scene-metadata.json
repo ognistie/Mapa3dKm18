@@ -3,12 +3,13 @@
   "buildings": 1738,
   "streetSegments": 208,
   "surfaces": 209,
-  "decorativeElements": 24359,
+  "decorativeElements": 23047,
   "osmWidths": 0,
   "parameters": {
     "sidewalkWidth": 1.4,
     "curbHeight": 0.15,
-    "unknownBuildingHeight": 6
+    "unknownBuildingHeight": 6,
+    "buildingHeights": "Google Open Buildings 2.5D Temporal 2023, CC BY 4.0; estimativa por satélite"
   },
   "limitations": "Larguras sem cadastro, calçadas, meio-fio, janelas, portas e sinalização são ilustrativos. Volumes de exibição são recortados pelo corredor das vias. Pegadas originais preservadas em buildings.geojson. Terreno plano, sem fotos de fachadas."
 }
