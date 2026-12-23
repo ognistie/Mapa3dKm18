@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { busca, ruaMaisProxima, type Catalogo } from "../src/jogo/catalogo";
 import { escreve, le } from "../src/jogo/ponte";
+import { lePreferencias } from "../src/jogo/preferencias";
 
 const c: Catalogo = JSON.parse(readFileSync("public/data/catalogo.json", "utf8"));
 const layout = JSON.parse(readFileSync("art/unreal/layout.json", "utf8"));
@@ -18,6 +19,17 @@ describe("ponte entre o site e o Unreal", () => {
     expect(m).toMatchObject({ t: "estado", estado: { x: -42.5, y: 24.3, aereo: false, hora: 15.6, loja: "loja-1", acao: "Abrir geladeira", perto: "" } });
     for (const ruim of ["", "e|1|2", "e|a|2|3|0|5|1||||0", "outra|1", "e||2|3|0|5|1||||0"]) expect(le(ruim)).toBeNull();
     expect(le("sel|")).toEqual({ t: "sel", id: null });
+  });
+  it("lê a bicicleta em km/h e aceita mensagens da versão anterior", () => {
+    expect(le("e|0|0|0|0|936|1||Descer da bicicleta||430|2")).toMatchObject({ estado: { movimento: "pedalando", velocidade: expect.closeTo(15.48, 5) } });
+    expect(le("e|0|0|0|0|936|1||||210")).toMatchObject({ estado: { movimento: "a pe" } });
+    expect(escreve({ t: "sens", valor: 1.25 })).toBe("sens|1.25");
+    expect(escreve({ t: "calma", ligada: true })).toBe("calma|1");
+  });
+  it("descarta preferências inválidas", () => {
+    expect(lePreferencias('{"sensibilidade":9,"calma":"sim"}')).toEqual({ sensibilidade: 1, calma: false, ajudaVista: false });
+    expect(lePreferencias("{quebrado")).toMatchObject({ sensibilidade: 1 });
+    expect(lePreferencias('{"sensibilidade":0.6,"calma":true}')).toMatchObject({ sensibilidade: 0.6, calma: true });
   });
 });
 
@@ -36,6 +48,14 @@ describe("catálogo do recorte", () => {
     const ids = (l: { id: string }[]) => l.map((x) => x.id).sort();
     expect(ids(layout.locais)).toEqual(ids(c.locais));
     expect(ids(layout.interiores)).toEqual(ids(c.locais.filter((l) => l.interior)));
+  });
+  it("cobre o bairro em setores estáveis, com limite, bicicletas e circuitos", () => {
+    expect(layout.setores).toHaveLength(48);
+    expect(new Set(layout.lotes.map((l: { sid: string }) => l.sid)).size).toBe(layout.lotes.length);
+    expect(new Set(layout.bicicletas.map((b: { id: string }) => b.id)).size).toBe(layout.bicicletas.length);
+    expect(layout.bicicletas.length).toBeGreaterThan(15);
+    expect(layout.cerca.length).toBeGreaterThan(8);
+    expect(layout.rotas.length).toBeGreaterThan(2);
   });
   it("acha comércio, rua e transporte sem depender de acento", () => {
     const nomes = (t: string, g: string | null = null) => busca(c, t, g, [0, 0]).map((a) => (a.t === "rua" ? a.rua.nome : a.local.nome));

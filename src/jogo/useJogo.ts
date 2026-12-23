@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Config, Flags, NumericParameters, PixelStreaming, TextParameters } from "@epicgames-ps/lib-pixelstreamingfrontend-ue5.7";
 import { escreve, le, type Comando, type Estado } from "./ponte";
+import { anota, solta } from "./teclas";
 
 export type Conexao = "conectando" | "abrindo" | "pronto" | "caiu";
 export interface Medida { fps: number; mbps: number; perdidos: number; largura: number; altura: number }
@@ -52,6 +53,22 @@ export function useJogo(servidor: string, tela: RefObject<HTMLDivElement | null>
     });
     return () => { vivo = false; jogo.current = null; j.disconnect(); };
   }, [servidor, tentativa, tela]);
+
+  // Sinal de vida e limpeza das teclas ao perder o foco, para nada ficar apertado do lado do Unreal.
+  useEffect(() => {
+    if (conexao !== "pronto") return;
+    const envia = (c: Comando) => jogo.current?.emitUIInteraction(escreve(c));
+    const larga = () => { solta(); envia({ t: "solta" }); };
+    const esconde = () => { if (document.hidden) larga(); };
+    solta(true); envia({ t: "solta" }); envia({ t: "vivo" });
+    const t = setInterval(() => envia({ t: "vivo" }), 1000);
+    document.addEventListener("keydown", anota, true); document.addEventListener("keyup", anota, true);
+    window.addEventListener("blur", larga); document.addEventListener("visibilitychange", esconde);
+    return () => {
+      clearInterval(t); document.removeEventListener("keydown", anota, true); document.removeEventListener("keyup", anota, true);
+      window.removeEventListener("blur", larga); document.removeEventListener("visibilitychange", esconde);
+    };
+  }, [conexao]);
 
   const manda = useCallback((c: Comando) => { jogo.current?.emitUIInteraction(escreve(c)); }, []);
   const reconecta = useCallback(() => { setConexao("conectando"); setTentativa((t) => t + 1); }, []);

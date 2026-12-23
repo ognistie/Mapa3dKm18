@@ -62,7 +62,7 @@ export function Busca({ catalogo, perto, aoEscolher }: { catalogo: Catalogo; per
               </li>
             ))}
           </ul>
-          {achados.length === 0 && <p className="hud-nada">Nada encontrado no recorte. Tente outro nome ou retire o filtro.</p>}
+          {achados.length === 0 && <p className="hud-nada">Nada encontrado no bairro. Tente outro nome ou retire o filtro.</p>}
           <p className="hud-rodape">{catalogo.locais.length} locais consultados em {catalogo.consulta.split("-").reverse().join("/")}</p>
         </div>
       )}

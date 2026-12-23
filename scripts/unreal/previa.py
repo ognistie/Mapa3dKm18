@@ -2,7 +2,7 @@
 import bpy, sys, os, math
 from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:]; T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/unreal/texturas")
-if "Trecho" in bpy.data.filepath:                                  # encaixa o kit conforme layout.json
+if "Trecho" in bpy.data.filepath or "Bairro" in bpy.data.filepath:                                  # encaixa o kit conforme layout.json
     import json
     A = os.path.dirname(T); px, py = float(a[1]), float(a[2])
     with bpy.data.libraries.load(A + "/KM18_Kit.blend") as (src, dst): dst.objects = [n for n in src.objects if n.startswith("SM_")]

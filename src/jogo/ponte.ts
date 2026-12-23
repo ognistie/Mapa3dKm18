@@ -7,7 +7,20 @@ export type Comando =
   | { t: "hora"; h: number }
   | { t: "q"; nivel: 0 | 1 | 2 }
   | { t: "zoom"; passo: number }
-  | { t: "inter" };
+  | { t: "inter" }
+  /** multiplicador do giro da câmera, 0,3 a 2,5 */
+  | { t: "sens"; valor: number }
+  /** reduz inclinação, abertura de campo e borrão */
+  | { t: "calma"; ligada: boolean }
+  /** limpa comandos presos ao perder o foco */
+  | { t: "solta" }
+  /** volta ao último ponto seguro da calçada */
+  | { t: "volta" }
+  /** sinal de vida; sem ele por 3,5 s o personagem para de obedecer */
+  | { t: "vivo" };
+
+/** Estados de BP_Pedestre, na ordem numérica usada pelo Unreal. */
+export const MOVIMENTOS = ["a pe", "montando", "pedalando", "desmontando"] as const;
 
 export interface Estado {
   /** metros a leste e ao norte do cruzamento Olavo Bilac × Minhoto */
@@ -25,6 +38,9 @@ export interface Estado {
   acao: string;
   /** id do local ao alcance na calçada, ou "" */
   perto: string;
+  /** km/h */
+  velocidade: number;
+  movimento: (typeof MOVIMENTOS)[number];
 }
 export type Mensagem =
   | { t: "estado"; estado: Estado }
@@ -40,7 +56,9 @@ export function escreve(c: Comando): string {
     case "hora": return `hora|${c.h.toFixed(3)}`;
     case "q": return `q|${c.nivel}`;
     case "zoom": return `zoom|${c.passo}`;
-    case "inter": return "inter";
+    case "inter": case "solta": case "volta": case "vivo": return c.t;
+    case "sens": return `sens|${c.valor.toFixed(2)}`;
+    case "calma": return `calma|${c.ligada ? 1 : 0}`;
   }
 }
 
@@ -54,6 +72,6 @@ export function le(texto: string): Mensagem | null {
   if (p.slice(1, 7).some((v) => v === "") || n.some((v) => !Number.isFinite(v))) return null;
   return {
     t: "estado",
-    estado: { x: n[0] / 100, y: n[1] / 100, giro: n[2], aereo: p[4] === "1", hora: n[3] / 60, nivel: n[4], loja: p[7], acao: p[8], perto: p[9] },
+    estado: { x: n[0] / 100, y: n[1] / 100, giro: n[2], aereo: p[4] === "1", hora: n[3] / 60, nivel: n[4], loja: p[7], acao: p[8], perto: p[9], velocidade: (Number(p[10]) || 0) * 0.036, movimento: MOVIMENTOS[Number(p[11])] ?? "a pe" },
   };
 }

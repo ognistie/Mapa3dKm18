@@ -9,8 +9,22 @@ def movel(nome):
 BR, PT, CZ, IN = (.86, .86, .84), (.03, .03, .035), (.45, .46, .47), (.62, .63, .64)
 TOM = [(.62, .05, .04), (.05, .20, .50), (.80, .50, .04), (.06, .34, .13), (.85, .83, .76), (.40, .06, .24), (.03, .33, .40), (.75, .22, .03), (.10, .10, .12), (.80, .72, .55), (.28, .42, .08), (.55, .30, .16)]
 def caixinha(m, x, y, z, w, d, h, c, rot=0.):
-    m.box(x - w / 2, y, z, x + w / 2, y + d, z + h, "Plastico", c, .004, "b"); k = tuple(min(1, v * .35 + .55) for v in c) if sum(c) < 1.5 else tuple(v * .35 for v in c)
-    m.face([(x - w * .36, y - .0015, z + h * .28), (x + w * .36, y - .0015, z + h * .28), (x + w * .36, y - .0015, z + h * .66), (x - w * .36, y - .0015, z + h * .66)], "Plastico", k)
+    """Caixa de papelao impressa: faixa, selo e linhas de texto genericos na frente, aba no topo."""
+    claro = sum(c) > 1.5; k = tuple(min(1, v * .35 + .55) for v in c) if not claro else tuple(v * .35 for v in c); e = tuple(v * .55 for v in c); f = y - .0012
+    m.box(x - w / 2, y, z, x + w / 2, y + d, z + h, "Plastico", c, .003, "b"); q = lambda a, b, u, v, t, o=0.: m.face([(x + a * w, f - o, z + b * h), (x + u * w, f - o, z + b * h), (x + u * w, f - o, z + v * h), (x + a * w, f - o, z + v * h)], "Placa", t)
+    g = int(abs(x) * 977 + h * 1301) % 3; q(-.46, .04, .46, .16, e)
+    if g == 0: q(-.46, .52, .46, .82, k); q(-.30, .60, .30, .74, e, .0006)
+    elif g == 1: m.face([(x + w * .34 * math.cos(a * math.pi / 5), f, z + h * .56 + w * .34 * math.sin(a * math.pi / 5)) for a in range(10)], "Placa", k); q(-.22, .50, .22, .60, e, .0006)
+    else: m.face([(x - w * .46, f, z + h * .30), (x + w * .46, f, z + h * .55), (x + w * .46, f, z + h * .92), (x - w * .46, f, z + h * .70)], "Placa", k)
+    for i in range(2): q(-.30, .22 + i * .07, .30 - .16 * i, .25 + i * .07, k, .0006)
+def pacote(m, x, y, z, w, d, h, c):
+    """Saco plastico: almofadado no meio, selado em cima e embaixo."""
+    k = tuple(min(1, v * .3 + .6) for v in c) if sum(c) < 1.5 else tuple(v * .35 for v in c); N = [(0, .10), (.12, .46), (.5, .5), (.86, .42), (.94, .06), (1, .05)]; cy = y + d / 2
+    for (a, u), (b, v) in zip(N, N[1:]):
+        za, zb, da, db = z + a * h, z + b * h, u * d, v * d; ha, hb = w / 2 * (1 if a < .9 else 1.02), w / 2 * (1 if b < .9 else 1.02)
+        m.face([(x - ha, cy - da, za), (x + ha, cy - da, za), (x + hb, cy - db, zb), (x - hb, cy - db, zb)], "Plastico", c, smooth=True); m.face([(x + ha, cy + da, za), (x - ha, cy + da, za), (x - hb, cy + db, zb), (x + hb, cy + db, zb)], "Plastico", c, smooth=True)
+        m.face([(x + ha, cy - da, za), (x + ha, cy + da, za), (x + hb, cy + db, zb), (x + hb, cy - db, zb)], "Plastico", c); m.face([(x - ha, cy + da, za), (x - ha, cy - da, za), (x - hb, cy - db, zb), (x - hb, cy + db, zb)], "Plastico", c)
+    f = cy - d * .5 - .002; m.face([(x + w * .36 * math.cos(a * math.pi / 6), f, z + h * .52 + h * .17 * math.sin(a * math.pi / 6)) for a in range(12)], "Placa", k); m.face([(x - w * .24, f - .0006, z + h * .47), (x + w * .24, f - .0006, z + h * .47), (x + w * .24, f - .0006, z + h * .56), (x - w * .24, f - .0006, z + h * .56)], "Placa", c)
 def garrafa(m, x, y, z, r, h, c, tampa=(.8, .1, .05), mat="Vidrado"):
     m.lathe([(0, 0), (r * .94, 0), (r, .012), (r, h * .58), (r * .82, h * .68), (r * .36, h * .82), (r * .34, h * .95)], mat, c, 9, (x, y, z)); m.lathe([(r * .40, h * .94), (r * .40, h), (0, h)], "Plastico", tampa, 8, (x, y, z)); m.lathe([(r * 1.012, h * .2), (r * 1.012, h * .5)], "Plastico", (.86, .84, .78), 9, (x, y, z))
 def lata(m, x, y, z, c): m.lathe([(0, 0), (.028, 0), (.033, .008), (.033, .108), (.028, .12), (0, .12)], "Galvanizado", tuple(.3 + .7 * v for v in c), 9, (x, y, z)); m.lathe([(.0335, .01), (.0335, .105)], "Plastico", c, 9, (x, y, z))
@@ -24,7 +38,8 @@ def fila(m, r, x0, x1, y, z, alt, fundo=.22, modo="caixa"):
             if not falha:
                 if modo == "garrafa": garrafa(m, x + w / 2, y + .04, z, .035, h, r.choice(((.03, .11, .03), (.16, .06, .015), (.55, .60, .58), c)), c)
                 elif modo == "lata": [lata(m, x + w / 2, y + .036, z + .121 * k, c) for k in range(2 if alt > .27 else 1)]
-                elif modo == "frasco": m.box(x + .004, y, z, x + w - .004, y + .05, z + h * .82, "Plastico", c, .008, "b"); m.box(x + w * .3, y + .012, z + h * .82, x + w * .7, y + .038, z + h, "Plastico", BR, .003, "b")
+                elif modo == "frasco": q_ = w * .46; m.lathe([(q_ * .92, 0), (q_, .008), (q_, h * .66), (q_ * .8, h * .76), (q_ * .36, h * .80), (q_ * .36, h * .84)], "Plastico", c, 9, (x + w / 2, y + .03, z)); m.lathe([(q_ * .44, h * .82), (q_ * .40, h), (0, h)], "Plastico", BR if sum(c) < 1.8 else CZ, 8, (x + w / 2, y + .03, z)); m.lathe([(q_ * 1.015, h * .2), (q_ * 1.015, h * .56)], "Placa", tuple(min(1, v * .3 + .62) for v in c), 9, (x + w / 2, y + .03, z))
+                elif modo == "pacote": pacote(m, x + w / 2, y + r.uniform(0, .012), z, w * .94, min(fundo, .12), h, c)
                 else: caixinha(m, x + w / 2, y + r.uniform(0, .012), z, w * .94, fundo, h, c)
             x += w
         x += .012
@@ -135,6 +150,169 @@ def _(m, r):
 @movel("SM_Movel_Cesta")
 def _(m, r):
     for i in range(5): m.box(-.21, -.15, .06 + i * .05, .21, .15, .26 + i * .05, "Plastico", (.55, .05, .04), .02, "t")
+# ---------- surfe, pet shop, ferragens e restaurante
+def camisa(m, x, z, w, h, c, faixa=None, y=0., esp=.018):
+    """Camiseta de frente para -Y, no plano y."""
+    P = [(-.27, 0), (.27, 0), (.28, .62), (.45, .52), (.52, .70), (.30, .95), (.13, 1), (.06, .955), (-.06, .955), (-.13, 1), (-.30, .95), (-.52, .70), (-.45, .52), (-.28, .62)]; q = [(x + a * w, z + b * h) for a, b in P]
+    for i in ((0, 1, 2, 5, 6, 7, 8, 9, 10, 13), (2, 3, 4, 5), (10, 11, 12, 13)): m.face([(q[k][0], y - esp, q[k][1]) for k in i], "Lona", c); m.face([(q[k][0], y + esp, q[k][1]) for k in i[::-1]], "Lona", c)
+    for a, b in zip(q, q[1:] + q[:1]): m.face([(a[0], y - esp, a[1]), (a[0], y + esp, a[1]), (b[0], y + esp, b[1]), (b[0], y - esp, b[1])][::-1], "Lona", tuple(v * .8 for v in c))
+    if faixa: m.face([(x - .17 * w, y - esp - .001, z + .55 * h), (x + .17 * w, y - esp - .001, z + .55 * h), (x + .17 * w, y - esp - .001, z + .72 * h), (x - .17 * w, y - esp - .001, z + .72 * h)], "Lona", faixa)
+@movel("SM_Movel_Arara")                                              # arara com camisetas em cabides, vistas de lado
+def _(m, r):
+    for s in (-1, 1): m.tube([(s * .72, 0, .04), (s * .72, 0, 1.52)], .016, "Galvanizado", n=10); m.tube([(s * .72, -.26, .04), (s * .72, .26, .04)], .018, "Galvanizado", n=8)
+    m.tube([(-.74, 0, 1.52), (.74, 0, 1.52)], .014, "Galvanizado", n=10); x = -.64
+    while x < .64:
+        c = r.choice(TOM); h = r.uniform(.68, .78)
+        for _ in range(r.randint(1, 3)):
+            if x > .64: break
+            k = Malha(); camisa(k, 0, 1.43 - h, .50, h, tuple(v * .85 for v in c), r.choice(TOM), 0, .010); m.add(k, (x, 0, 0), math.pi / 2 + r.uniform(-.06, .06)); m.tube([(x, 0, 1.43), (x, 0, 1.50), (x, .012, 1.535)], .003, "Galvanizado", n=5); x += .043
+def prancha(m, r, h, c, d):
+    """Prancha em pe: contorno, espessura, longarina, faixas e quilhas."""
+    n = 15; L = [(i / (n - 1), .255 * math.sin(math.pi * min(1, .06 + i / (n - 1) * .97)) ** .62) for i in range(n)]; T = lambda t: .008 + .030 * math.sin(math.pi * min(1, .05 + t * .95)) ** .6; Y = lambda t: -.10 * max(0, t - .72) ** 1.5 * 3
+    for (a, wa), (b, wb) in zip(L, L[1:]):
+        cor = d if .30 < a < .42 or .46 < a < .50 else c
+        for s in (-1, 1):
+            f = [(-wa * .8, Y(a) + s * T(a), a * h), (wa * .8, Y(a) + s * T(a), a * h), (wb * .8, Y(b) + s * T(b), b * h), (-wb * .8, Y(b) + s * T(b), b * h)]; m.face(f if s < 0 else f[::-1], "Vidrado", cor, smooth=True)
+            for e in (-1, 1): f = [(e * wa * .8, Y(a) + s * T(a), a * h), (e * wa, Y(a), a * h), (e * wb, Y(b), b * h), (e * wb * .8, Y(b) + s * T(b), b * h)]; m.face(f if s * e < 0 else f[::-1], "Vidrado", cor, smooth=True)
+    m.box(-.004, -.043, h * .12, .004, -.036, h * .7, "Madeira", (.7, .5, .3)); [m.face([(x, .03, h * .07), (x, .03, h * .13), (x, .13, h * .06)][::k], "Plastico", PT) for x in (-.09, 0, .09) for k in (1, -1)]
+@movel("SM_Movel_Pranchas")
+def _(m, r):
+    m.box(-1., .10, 0, 1., .30, .12, "Madeira", (.55, .42, .30), .01); m.box(-1., .24, 1.1, 1., .30, 1.2, "Madeira", (.55, .42, .30), .006)
+    for i, (h, c, d) in enumerate(((1.95, BR, (.05, .30, .55)), (2.2, (.80, .62, .30), (.55, .08, .05)), (1.85, (.10, .42, .45), BR), (2.05, BR, (.85, .35, .05)), (1.9, (.70, .12, .08), BR))): k = Malha(); prancha(k, r, h, c, d); m.add(k, (-.78 + i * .39, .10, .12), r.uniform(-.08, .08))
+def tenis(m, x, y, z, c, s=1.):
+    """Tenis de perfil (bico para +X) sobre a prateleira."""
+    P = [(-.13, .02), (-.135, .085), (-.10, .095), (-.055, .078), (.01, .062), (.07, .046), (.115, .040), (.135, .02)]; w = .042
+    for e in (-1, 1): f = [(x + s * a, y + e * w * (.86 if b > .05 else 1), z + b) for a, b in P]; m.face(f if e > 0 else f[::-1], "Lona", c, smooth=True)
+    for (a, b), (d, g) in zip(P, P[1:]): u, v = (w * (.86 if k > .05 else 1) for k in (b, g)); m.face([(x + s * a, y - u, z + b), (x + s * d, y - v, z + g), (x + s * d, y + v, z + g), (x + s * a, y + u, z + b)][::1 if s > 0 else -1], "Lona", c if a > -.08 or a < -.11 else PT, smooth=True)
+    m.box(x - .14, y - .046, z, x + .14, y + .046, z + .024, "Plastico", BR, .008); [m.box(x + s * (.0 + .022 * i) - .004, y - .026, z + .066 - .006 * i, x + s * (.0 + .022 * i) + .004, y + .026, z + .071 - .006 * i, "Plastico", BR) for i in range(3)]
+@movel("SM_Movel_Tenis")
+def _(m, r):
+    m.box(-.6, .17, 0, .6, .21, 2.2, "Madeira", (.62, .52, .42))
+    for i in range(6):
+        z = .3 + i * .31; m.box(-.6, -.12, z, .6, .19, z + .022, "Madeira", (.80, .72, .62), .004); m.box(-.58, .15, z + .27, .58, .17, z + .285, "LuzQuente")
+        for j in range(3): c = r.choice(TOM); [tenis(m, -.39 + j * .39, -.04 + e * .11, z + .022, c, 1 if e else -1) for e in (0, 1)]
+@movel("SM_Movel_MesaCamisas")
+def _(m, r):
+    m.box(-.8, -.5, .72, .8, .5, .77, "Madeira", (.62, .48, .36), .008); [m.box(a - .03, b - .03, 0, a + .03, b + .03, .72, "MetalPintado", PT) for a in (-.74, .74) for b in (-.44, .44)]; m.box(-.76, -.46, .22, .76, .46, .25, "Madeira", (.62, .48, .36))
+    for i in range(5):
+        for j in range(3):
+            c = r.choice(TOM)
+            for k in range(r.randint(3, 7)): t = tuple(min(1, v * (1 if k % 2 else 1.18)) for v in c); m.box(-.76 + i * .31 + r.uniform(-.004, .004), -.46 + j * .32, .77 + k * .019, -.50 + i * .31, -.18 + j * .32, .787 + k * .019, "Lona", t, .007)
+@movel("SM_Movel_Manequim")
+def _(m, r):
+    m.lathe([(0, 0), (.17, 0), (.17, .015), (0, .025)], "Galvanizado", n=22); m.cyl(0, 0, .02, .82, .014, "Galvanizado", n=8); c = (.05, .22, .36)
+    for (a, wa, da), (b, wb, db) in zip(((.80, .155, .10), (.95, .175, .115), (1.10, .145, .095), (1.30, .185, .12), (1.42, .20, .10)), ((.95, .175, .115), (1.10, .145, .095), (1.30, .185, .12), (1.42, .20, .10), (1.50, .07, .06))):
+        for i in range(18): u, v = 2 * math.pi * i / 18, 2 * math.pi * (i + 1) / 18; m.face([(wa * math.cos(u), da * math.sin(u), a), (wa * math.cos(v), da * math.sin(v), a), (wb * math.cos(v), db * math.sin(v), b), (wb * math.cos(u), db * math.sin(u), b)], "Lona", c, smooth=True)
+    [m.tube([(s * .17, 0, 1.42), (s * .24, 0, 1.24)], .055, "Lona", c, 12) for s in (-1, 1)]; m.lathe([(.055, 1.49), (.05, 1.58), (0, 1.60)], "Plastico", BR, 16)
+def saco(m, x, y, z, w, d, h, c): pacote(m, x, y, z, w, d, h, c)
+@movel("SM_Movel_Racao")
+def _(m, r):
+    for s in (-1, 1): m.box(s * .6 - .02, -.3, 0, s * .6 + .02, .3, 2.0, "MetalPintado", (.10, .22, .45), .003)
+    for i, z in enumerate((.1, .78, 1.42)):
+        m.box(-.6, -.3, z, .6, .3, z + .04, "MetalPintado", (.75, .30, .05), .004); x = -.56
+        while x < .4: w = (.36, .28, .22)[i]; c = r.choice(TOM); [saco(m, x + w / 2, -.28 + k * .2, z + .04, w * .95, .19, (.60, .50, .40)[i] * r.uniform(.94, 1), c) for k in range(2)]; x += w + .01
+@movel("SM_Movel_Caminhas")
+def _(m, r):
+    for i, (z, q, c) in enumerate(((0, .42, (.30, .34, .42)), (.18, .36, (.55, .30, .22)), (.34, .30, (.55, .52, .46)))): m.lathe([(0, .05), (q * .72, .05), (q * .8, .17), (q * .92, .18), (q, .1), (q * .95, 0), (0, 0)], "Lona", c, 26, (0, 0, z))
+    for i in range(4): m.lathe([(0, 0), (.09, 0), (.11, .05), (.10, .06), (.085, .02), (0, .02)], "Galvanizado", (1, 1, 1), 16, (.62, -.2, i * .025))
+@movel("SM_Movel_Ferramentas")                                        # painel perfurado com ferramentas penduradas
+def _(m, r):
+    m.box(-.6, .0, .5, .6, .04, 2.2, "MetalPintado", (.16, .18, .20)); m.box(-.6, -.32, 0, .6, .04, .5, "MetalPintado", (.55, .08, .05), .01); F = -.02
+    for i in range(6): x = -.5 + i * .2; m.tube([(x, F, 1.78), (x, F, 2.05)], .014, "Madeira", (.75, .55, .32), 8); m.box(x - .055, F - .015, 2.03, x + .055, F + .015, 2.075, "Galvanizado", (.6, .6, .62), .006)
+    for i in range(10): x = -.52 + i * .115; c = r.choice(((.75, .06, .04), (.80, .55, .03), (.05, .2, .5))); m.tube([(x, F, 1.60), (x, F, 1.69)], .015, "Plastico", c, 8); m.tube([(x, F, 1.42), (x, F, 1.60)], .004, "Galvanizado", n=6)
+    for i in range(3): x = -.4 + i * .4; m.face([(x - .16, F, 1.10), (x + .12, F, 1.20), (x + .12, F, 1.26), (x - .16, F, 1.24)], "Galvanizado", (.8, .8, .8)); m.box(x - .24, F - .012, 1.10, x - .15, F + .012, 1.25, "Plastico", (.80, .30, .03), .01)
+    for i in range(5): x = -.48 + i * .24; m.lathe([(.05, 0), (.085, 0), (.085, .04), (.05, .04)], "Plastico", r.choice(TOM), 16, (x, -.07, .86)); m.box(x - .07, -.03, .62, x + .07, .0, .80, "Plastico", r.choice(TOM), .006)
+    for i in range(4):
+        for j in range(3): m.box(-.56 + i * .285, -.31 + j * .11, .5, -.30 + i * .285, -.21 + j * .11, .56, "Plastico", (.05, .20, .50) if (i + j) % 2 else (.75, .5, .04), .004, "t"); [m.box(-.54 + i * .285 + k * .04, -.29 + j * .11, .51, -.52 + i * .285 + k * .04, -.23 + j * .11, .55, "Galvanizado", (.7, .66, .5)) for k in range(6)]
+@movel("SM_Movel_Tintas")
+def _(m, r):
+    for s in (-1, 1): m.box(s * .6 - .015, -.18, 0, s * .6 + .015, .2, 2.0, "MetalPintado", CZ, .003)
+    m.box(-.6, .18, 0, .6, .2, 2.0, "MetalPintado", CZ)
+    for i in range(5):
+        z = .1 + i * .38; q, h = ((.115, .25) if i < 2 else (.082, .19)); m.box(-.6, -.18, z, .6, .19, z + .02, "MetalPintado", CZ, .003); n = int(1.14 / (2 * q + .01))
+        for k in range(n):
+            c = r.choice(TOM); x = -.57 + (k + .5) * 1.14 / n; m.lathe([(0, 0), (q, 0), (q, h), (q * .96, h + .012), (q * .86, h + .004), (0, h + .004)], "Galvanizado", (1, 1, 1), 18, (x, -.04, z + .02)); m.lathe([(q * 1.006, h * .12), (q * 1.006, h * .88)], "Placa", BR, 18, (x, -.04, z + .02)); m.lathe([(q * 1.012, h * .30), (q * 1.012, h * .62)], "Placa", c, 18, (x, -.04, z + .02))
+@movel("SM_Movel_Sacaria")
+def _(m, r):
+    m.box(-.6, -.5, 0, .6, .5, .12, "Madeira", (.70, .58, .42))
+    for k in range(5):
+        for a in range(2): y = -.25 + a * .5; m.box(-.55 + r.uniform(-.02, .02), y - .24, .12 + k * .13, .55, y + .24, .245 + k * .13, "Lona", (.62, .58, .50) if k % 2 else (.70, .67, .60), .05); m.box(-.2, y - .243, .15 + k * .13, .2, y - .238, .22 + k * .13, "Placa", (.05, .20, .45))
+@movel("SM_Movel_Buffet")
+def _(m, r):
+    m.box(-1.5, -.42, 0, 1.5, .42, .82, "Madeira", (.55, .42, .32), .01); m.box(-1.55, -.62, .80, 1.55, .47, .86, "Granito", b=.01); [m.tube([(x, 0, .86), (x, 0, 1.42)], .016, "Galvanizado", n=8) for x in (-1.45, 1.45)]; m.box(-1.5, -.32, 1.40, 1.5, .32, 1.43, "Aluminio"); m.box(-1.45, -.05, 1.375, 1.45, .05, 1.40, "LuzQuente")
+    C = ((.86, .84, .76), (.16, .06, .03), (.62, .34, .08), (.12, .32, .06), (.60, .08, .03), (.78, .60, .22), (.45, .22, .10), (.80, .74, .30), (.22, .40, .10), (.55, .28, .12))
+    for i in range(5):
+        for j in range(2):
+            x, y, c = -1.16 + i * .58, -.19 + j * .40, C[i * 2 + j]; m.box(x - .26, y - .17, .855, x + .26, y + .17, .875, "Galvanizado", b=.004); m.box(x - .23, y - .14, .84, x + .23, y + .14, .880, "Plastico", tuple(v * .7 for v in c))
+            for _ in range(46): q = r.uniform(.016, .034); m.lathe([(q, 0), (q * .8, q * .5), (0, q * .7)], "Plastico", tuple(min(1, v * r.uniform(.75, 1.25)) for v in c), 6, (x + r.uniform(-.2, .2), y + r.uniform(-.115, .115), .878))
+            m.tube([(x + .1, y - .05, .90), (x + .22, y - .22, .96)], .007, "Galvanizado", n=6)
+    [m.lathe([(0, 0), (.06, 0), (.125, .015), (.118, .02), (0, .008)], "Vidrado", (.86, .86, .84), 22, (-1.35, -.52, .86 + k * .012)) for k in range(12)]
+@movel("SM_Movel_MesaRest")
+def _(m, r):
+    m.box(-.6, -.38, .72, .6, .38, .75, "Madeira", (.72, .60, .46), .008); [m.box(a - .02, b - .02, 0, a + .02, b + .02, .72, "MetalPintado", PT) for a in (-.55, .55) for b in (-.33, .33)]
+    for x, y, g in ((-.3, -.62, 0), (.3, -.62, 0), (-.3, .62, math.pi), (.3, .62, math.pi)):
+        k = Malha(); k.box(-.2, -.2, .43, .2, .2, .46, "Madeira", (.62, .48, .36), .008); k.box(-.2, -.21, .62, .2, -.185, .86, "Madeira", (.62, .48, .36), .008); [k.tube([(a, b, .43), (a, b * 1.1, 0)], .012, "MetalPintado", PT, 7) for a in (-.17, .17) for b in (-.17, .17)]; [k.tube([(a, -.19, .44), (a, -.2, .86)], .012, "MetalPintado", PT, 7) for a in (-.17, .17)]; m.add(k, (x, y, 0), g)
+        s = 1 if y > 0 else -1; m.lathe([(0, 0), (.06, 0), (.115, .014), (.11, .019), (0, .007)], "Vidrado", BR, 20, (x, s * .22, .75)); m.box(x - .16, s * .22 - .09, .75, x - .148, s * .22 + .09, .754, "Galvanizado"); m.box(x + .148, s * .22 - .09, .75, x + .16, s * .22 + .09, .754, "Galvanizado")
+    m.box(-.05, -.04, .75, .05, .04, .87, "MetalPintado", IN, .006); [m.lathe([(0, 0), (.022, 0), (.02, .09), (.008, .12), (0, .13)], "Vidrado", c, 10, (x, .02, .75)) for x, c in ((.12, (.5, .3, .05)), (.17, (.75, .74, .7)))]
+@movel("SM_Movel_Sombra")                                            # guarda-sol e cadeira de praia, vitrine
+def _(m, r):
+    m.tube([(0, 0, 0), (0, 0, 2.05)], .018, "Aluminio", n=10)
+    for i in range(8): a, b = i * math.pi / 4, (i + 1) * math.pi / 4; c = (.80, .12, .06) if i % 2 else BR; f = [(0, 0, 2.05), (.85 * math.cos(a), .85 * math.sin(a), 1.72), (.85 * math.cos(b), .85 * math.sin(b), 1.72)]; m.face(f, "Lona", c); m.face(f[::-1], "Lona", tuple(v * .7 for v in c))
+# ---------- bicicleta (frente em +X, origem no chao sob o movimento central), paraciclo e detalhes de portao
+RAIO, X_TRAS, X_FRENTE, MC = .335, -.455, .610, .285                      # raio da roda, eixos e altura do movimento central
+@movel("SM_Bike_Quadro")
+def _(m, r):
+    c = (1, 1, 1); q = "PinturaAuto"; mc, se, di = (0, 0, MC), (-.175, 0, .76), (.425, 0, .80); dt = (.452, 0, .69)
+    for a, b, k in ((mc, se, .017), (se, di, .017), (mc, dt, .021)): m.tube([a, b], k, q, c, 12)
+    m.tube([dt, di], .023, q, c, 14)
+    for s in (-1, 1): m.tube([(0, s * .035, MC), (X_TRAS, s * .062, RAIO)], .0105, q, c, 8); m.tube([(-.170, s * .022, .74), (X_TRAS, s * .062, RAIO)], .009, q, c, 8)
+    m.tube([se, (-.207, 0, .90)], .0135, "Galvanizado", n=10); m.tube([(0, -.05, MC), (0, .05, MC)], .024, "Galvanizado", n=14)
+    P = [(-.345, .075), (-.33, .088), (-.26, .080), (-.19, .045), (-.12, .020), (-.075, .012)]                                                          # selim
+    for (a, w), (b, v) in zip(P, P[1:]):
+        m.face([(a, -w, .945), (b, -v, .945), (b, v, .945), (a, w, .945)], "Borracha", (.05, .05, .055), smooth=True); m.face([(a, -w, .90), (b, -v, .915), (b, -v, .945), (a, -w, .945)], "Borracha", (.05, .05, .055), smooth=True); m.face([(b, v, .915), (a, w, .90), (a, w, .945), (b, v, .945)], "Borracha", (.05, .05, .055), smooth=True)
+    m.face([(-.345, .075, .90), (-.345, -.075, .90), (-.345, -.075, .945), (-.345, .075, .945)], "Borracha", (.05, .05, .055))
+    for a, b in (((0, -.045, MC + .092), (X_TRAS, -.045, RAIO + .036)), ((0, -.045, MC - .092), (X_TRAS, -.045, RAIO - .036))): m.tube([a, b], .0045, "Galvanizado", (.35, .34, .33), 5)   # corrente
+    n = 14
+    for i in range(n):                                                # paralama
+        a, b = (math.radians(15 + 165 * k / n) for k in (i, i + 1)); k = RAIO + .028; A, B = ((X_TRAS + k * math.cos(t), RAIO + k * math.sin(t)) for t in (a, b)); f = [(A[0], -.028, A[1]), (A[0], .028, A[1]), (B[0], .028, B[1]), (B[0], -.028, B[1])]; m.face(f, "Plastico", PT, smooth=True); m.face(f[::-1], "Plastico", PT, smooth=True)
+    for s in (-1, 1): m.tube([(-.21, s * .05, .735), (-.68, s * .065, .735)], .006, "MetalPintado", PT, 6); m.tube([(-.60, s * .062, .735), (X_TRAS, s * .066, RAIO)], .005, "MetalPintado", PT, 6)
+    [m.tube([(x, -.065, .735), (x, .065, .735)], .005, "MetalPintado", PT, 6) for x in (-.68, -.55, -.42, -.29)]; m.box(-.705, -.035, .69, -.69, .035, .735, "Lanterna", (.7, .03, .02), .004)
+@movel("SM_Bike_Garfo")                                                 # origem na caixa de direcao (0.44, 0, 0.75)
+def _(m, r):
+    c = (1, 1, 1); o = (.44, .75); L = lambda x, y, z: (x - o[0], y, z - o[1])
+    for s in (-1, 1): m.tube([L(.462, s * .052, .66), L(.52, s * .056, .50), L(X_FRENTE, s * .058, RAIO)], .0115, "PinturaAuto", c, 8)
+    m.tube([L(.462, -.058, .665), L(.462, .058, .665)], .016, "PinturaAuto", c, 8); m.tube([L(.425, 0, .80), L(.408, 0, .93)], .014, "Galvanizado", n=10); m.tube([L(.408, 0, .925), L(.462, 0, .965)], .015, "Galvanizado", n=10)
+    G = [L(.33, -.30, 1.0), L(.40, -.27, 1.005), L(.455, -.12, .985), L(.462, 0, .965), L(.455, .12, .985), L(.40, .27, 1.005), L(.33, .30, 1.0)]; m.tube(G, .0115, "Galvanizado", n=10)
+    for s in (-1, 1): m.tube([L(.31, s * .305, 1.0), L(.405, s * .268, 1.005)], .0165, "Borracha", (.05, .05, .055), 10); m.tube([L(.43, s * .20, .995), L(.44, s * .25, .975), L(.37, s * .315, .975)], .005, "Galvanizado", n=6)
+    n = 9
+    for i in range(n):
+        a, b = (math.radians(35 + 95 * k / n) for k in (i, i + 1)); k = RAIO + .028; A, B = ((X_FRENTE + k * math.cos(t), RAIO + k * math.sin(t)) for t in (a, b)); f = [L(A[0], -.028, A[1]), L(A[0], .028, A[1]), L(B[0], .028, B[1]), L(B[0], -.028, B[1])]; m.face(f, "Plastico", PT, smooth=True); m.face(f[::-1], "Plastico", PT, smooth=True)
+    x0, x1, z0, z1 = .53, .80, .77, .97                                # cestinho
+    for z, e in ((z0, .03), (.87, .012), (z1, 0)): Q = [L(x0 + e, -.16 + e, z), L(x1 - e, -.16 + e, z), L(x1 - e, .16 - e, z), L(x0 + e, .16 - e, z), L(x0 + e, -.16 + e, z)]; m.tube(Q, .005, "MetalPintado", PT, 5)
+    for i in range(9): y = -.15 + i * .0375; [m.tube([L(x, y, z1), L(x + (.03 if x < .6 else -.03), y * .85, z0)], .0025, "MetalPintado", PT, 4) for x in (x0, x1)]
+    for i in range(8): x = x0 + .015 + i * .034; [m.tube([L(x, s * .16, z1), L(x, s * .13, z0)], .0025, "MetalPintado", PT, 4) for s in (-1, 1)]
+    m.box(*L(x0 + .03, -.13, z0 - .004), *L(x1 - .03, .13, z0), "MetalPintado", PT); m.box(*L(.80, -.035, .80), *L(.835, .035, .86), "Farol", (1, 1, .95), .01); m.tube([L(.462, 0, .93), L(.56, 0, .80)], .007, "MetalPintado", PT, 6)
+@movel("SM_Bike_Roda")                                                  # origem no eixo; gira em Y
+def _(m, r):
+    n = 40; an = lambda R, k, mat, c: m.tube([(R * math.cos(2 * math.pi * i / n), 0, R * math.sin(2 * math.pi * i / n)) for i in range(n + 1)], k, mat, c, 9, False)
+    an(RAIO - .021, .021, "Borracha", (.045, .045, .05)); an(RAIO - .046, .011, "Aluminio", (.85, .86, .87)); m.tube([(0, -.05, 0), (0, .05, 0)], .017, "Galvanizado", n=12); m.tube([(0, -.068, 0), (0, .068, 0)], .006, "Galvanizado", n=8)
+    for i in range(28): a = 2 * math.pi * i / 28; s = 1 if i % 2 else -1; b = a + (.35 if i % 4 < 2 else -.35); m.tube([(.017 * math.cos(b), s * .035, .017 * math.sin(b)), ((RAIO - .05) * math.cos(a), 0, (RAIO - .05) * math.sin(a))], .0014, "Galvanizado", n=4, caps=False)
+    m.box(-.012, -.006, RAIO - .062, .012, .006, RAIO - .054, "Plastico", (.9, .55, .03))
+@movel("SM_Bike_Pedivela")                                              # origem no movimento central; braco direito (-Y) para +X
+def _(m, r):
+    m.tube([(.092 * math.cos(2 * math.pi * i / 32), -.045, .092 * math.sin(2 * math.pi * i / 32)) for i in range(33)], .005, "Galvanizado", (.4, .4, .4), 6, False); [m.tube([(0, -.047, 0), (.09 * math.cos(a), -.045, .09 * math.sin(a))], .007, "Galvanizado", n=6) for a in (0, 1.257, 2.513, 3.77, 5.027)]
+    m.tube([(0, -.058, 0), (.17, -.072, 0)], .011, "Galvanizado", n=8); m.tube([(0, .058, 0), (-.17, .072, 0)], .011, "Galvanizado", n=8)
+@movel("SM_Bike_Pedal")                                                 # origem no eixo do pedal; corpo para +Y
+def _(m, r): m.box(-.045, .012, -.012, .045, .105, .012, "Plastico", PT, .004); [m.box(x - .006, .02, -.014, x + .006, .095, .014, "Plastico", (.75, .4, .03), .002) for x in (-.046, .046)]
+@movel("SM_Paraciclo")
+def _(m, r): P = [(-.38, 0, -.15), (-.38, 0, .62), (-.33, 0, .74), (-.22, 0, .80), (.22, 0, .80), (.33, 0, .74), (.38, 0, .62), (.38, 0, -.15)]; m.tube(P, .024, "Galvanizado", n=12); [m.cyl(x, 0, 0, .008, .07, "Galvanizado", n=14) for x in (-.38, .38)]
+@movel("SM_CaixaCorreio")
+def _(m, r): m.box(-.15, -.10, 0, .15, .0, .24, "MetalPintado", (1, 1, 1), .008); m.box(-.11, -.103, .165, .11, -.10, .19, "Plastico", (.02, .02, .02)); m.box(-.165, -.125, .235, .165, .0, .255, "MetalPintado", (1, 1, 1), .004); m.box(-.012, -.106, .06, .012, -.10, .09, "Galvanizado")
+@movel("SM_Interfone")
+def _(m, r): m.box(-.05, -.03, 0, .05, 0, .17, "Plastico", (.70, .70, .68), .006); [m.box(-.03, -.032, .11 + i * .012, .03, -.03, .115 + i * .012, "Plastico", (.05, .05, .05)) for i in range(3)]; m.box(-.015, -.035, .035, .015, -.03, .065, "Plastico", (.1, .25, .5))
+for _d in "0123456789":
+    @movel("SM_Numero_" + _d)
+    def _(m, r, d=_d): m.text(d, .11, .15, (0, -.004, 0), 0, "Galvanizado", (.12, .11, .10), .012)
 # ---------- esquadrias abertas: moldura (Nanite) e vidro (_Transp) separados
 def molduras(m, w, h, porta, c=PT):
     def q(x0, z0, x1, z1): t = .05; [m.box(a, .05, b, d, .13, e, "Aluminio", c, .004) for a, b, d, e in ((x0, z0, x0 + t, z1), (x1 - t, z0, x1, z1), (x0 + t, z0, x1 - t, z0 + t), (x0 + t, z1 - t, x1 - t, z1))]

@@ -103,6 +103,19 @@
 .hud-teclas > div { display: grid; grid-template-columns: 118px 1fr; padding: 4px 0; }
 .hud-teclas dd { color: #d3dbd7; }
 
+.hud-sub { margin-top: 18px; }
+.hud-linha { display: flex; align-items: center; gap: 10px; min-height: 34px; color: #d3dbd7; font-size: 14px; }
+.hud-linha input[type="range"] { flex: 1; min-width: 0; }
+.hud-linha input { accent-color: var(--ambar); }
+.hud-linha output { min-width: 26px; text-align: right; }
+.hud-texto { display: block; margin-top: 8px; padding: 0; background: none; color: var(--papel); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.hud-inicio { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 8px 8px 8px 16px; border-radius: 11px; background: #0b1110d9; color: #d3dbd7; font-size: 14px; white-space: nowrap; }
+.hud-inicio kbd, .hud-bici kbd { margin-right: 7px; }
+.hud-bici { position: absolute; right: 16px; bottom: 84px; display: flex; align-items: baseline; gap: 6px; padding: 9px 14px; border-radius: 11px; background: #0b1110d9; color: #d3dbd7; font-size: 13px; }
+.hud-bici strong { font-size: 24px; font-weight: 600; color: var(--papel); font-variant-numeric: tabular-nums; min-width: 1.3em; text-align: right; }
+.hud-bici span { margin-left: 10px; }
+.mapa-bici { fill: #7fc4a4; }
+
 .jogo-espera { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; background: #0b1110; padding: 24px; }
 .jogo-espera p { font-size: 18px; font-weight: 560; letter-spacing: -.01em; }
 .jogo-espera small { color: var(--fraco); font-size: 14px; max-width: 42ch; }
@@ -125,6 +138,7 @@
   .hud-base { gap: 6px; }
   .hud-hora { padding: 0 6px; gap: 5px; }
   .hud-acao { bottom: 126px; }
+  .hud-inicio, .hud-bici span { display: none; }
   .hud-ficha { top: auto; bottom: 126px; left: 10px; width: auto; right: 10px; max-height: 44%; }
   .hud-painel { right: 10px; left: 10px; width: auto; }
 }

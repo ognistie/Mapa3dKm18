@@ -1,18 +1,21 @@
-"""Desenha docs/recorte.svg: o recorte do catálogo, a área detalhada, a ferrovia e as lojas exploráveis. Uso: python scripts/recorte.py"""
+"""Desenha docs/recorte.svg: contorno do bairro, setores com cobertura, limite navegavel, ferrovia, lojas e bicicletas; atualiza a tabela de cobertura em docs/cobertura.md. Uso: python scripts/recorte.py"""
 import json, os
 from html import escape
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); C = json.load(open(f"{R}/public/data/catalogo.json", encoding="utf-8")); F = json.load(open(f"{R}/art/unreal/ferrovia.json", encoding="utf-8"))
-O, S, L, N = C["recorte"]["metros"]; M = 30; X = lambda x: round(x - O + M, 1); Y = lambda y: round(N - y + M, 1); W, H = L - O + 2 * M, N - S + 2 * M + 96
-P = lambda l: "M" + "L".join(f"{X(x)} {Y(y)}" for x, y in l)
-o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Segoe UI, sans-serif" font-size="13"><rect width="{W}" height="{H}" fill="#f6f3ea"/><clipPath id="c"><rect x="{M}" y="{M}" width="{L-O}" height="{N-S}"/></clipPath><g clip-path="url(#c)">']
-aut = [r for r in C["ruas"] if "Autonomistas" in r["nome"]]; topo = max(y for r in aut for l in r["linhas"] for _, y in l)
-o.append(f'<path d="{P(sorted((p for r in aut for l in r["linhas"] for p in l)))}L{X(L)} {Y(N)}L{X(O)} {Y(N)}Z" fill="#dfe9ee"/>')
-o.append(f'<rect x="{X(-165)}" y="{Y(185)}" width="330" height="335" fill="#f3dfb2" stroke="#b9812a" stroke-width="1.5"/>')
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); L_ = lambda p: json.load(open(f"{R}/{p}", encoding="utf-8")); C, F, J = L_("public/data/catalogo.json"), L_("art/unreal/ferrovia.json"), L_("art/unreal/layout.json")
+O, S, L, N = J["area"]; M = 40; K = .8; X = lambda x: round((x - O) * K + M, 1); Y = lambda y: round((N - y) * K + M, 1); W, H = (L - O) * K + 2 * M, (N - S) * K + 2 * M + 96
+P = lambda l: "M" + "L".join(f"{X(x)} {Y(y)}" for x, y in l); aut = [r for r in C["ruas"] if "Autonomistas" in r["nome"]]; o = []
+o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Segoe UI, sans-serif" font-size="14"><rect width="{W}" height="{H}" fill="#f6f3ea"/><clipPath id="c"><rect x="{M}" y="{M}" width="{(L-O)*K}" height="{(N-S)*K}"/></clipPath><g clip-path="url(#c)">')
+o.append(f'<path d="{P(C["recorte"]["limite"])}Z" fill="#e6ecdf"/>')
+for a, b, c, d in ((-165, 185, 330, 335), (-320, 475, 360, 140)): o.append(f'<rect x="{X(a)}" y="{Y(b)}" width="{c*K}" height="{d*K}" fill="#f3dfb2" stroke="#b9812a" stroke-width="1.2"/>')
+o += [f'<path d="{P(l)}" fill="none" stroke="{"#b3452f" if r in aut else "#a3aaa2"}" stroke-width="{5 if r in aut else 2.4}" stroke-linejoin="round"/>' for r in C["ruas"] for l in r["linhas"]]
 o += [f'<path d="{P(t)}" fill="none" stroke="#7d8b91" stroke-width="1.6" stroke-dasharray="5 3"/>' for t in F["trilhos"]] + [f'<path d="{P(F["predio"])}Z" fill="#48708c"/>']
-o += [f'<path d="{P(l)}" fill="none" stroke="{"#b3452f" if r in aut else "#9aa39c"}" stroke-width="{7 if r in aut else 4}" stroke-linejoin="round"/>' for r in C["ruas"] for l in r["linhas"]]
-o += [f'<circle cx="{X(q["at"][0])}" cy="{Y(q["at"][1])}" r="5" fill="#1b2421"/>' for q in C["locais"] if q.get("interior")]
-o.append(f'</g><rect x="{M}" y="{M}" width="{L-O}" height="{N-S}" fill="none" stroke="#1b2421" stroke-width="1.5"/>')
-T = lambda x, y, t, a='fill="#1b2421"': o.append(f'<text x="{x}" y="{y}" {a}>{escape(t)}</text>')
-T(X(-140), Y(505), "Estação Comandante Sampaio", 'font-weight="600"'); T(X(-405), Y(440), "Norte da Autonomistas: ferrovia e estação"); T(X(60), Y(topo) - 14, "Av. dos Autonomistas", 'fill="#b3452f" font-weight="600"'); T(X(-158), Y(170), "Área detalhada, com as seis lojas", 'font-weight="600"')
-y = N - S + 2 * M + 6; T(M, y + 6, "● lojas em que dá para entrar"); T(M, y + 28, "Bege: fachadas, calçadas e comércio detalhados. Fora dela, os volumes são mais simples."); T(M, y + 50, "Azul: lado direito da Autonomistas para quem vai do Centro de Osasco a Barueri."); T(M, y + 72, "Vias e ferrovia: OpenStreetMap. Norte para cima; 1 unidade = 1 metro.", 'fill="#5d6863"')
-open(f"{R}/docs/recorte.svg", "w", encoding="utf-8").write("\n".join(o) + "\n</svg>\n"); print(W, H, [r["nome"] for r in aut])
+o.append(f'<path d="{P(J["cerca"])}Z" fill="none" stroke="#1b2421" stroke-width="2"/>')
+for q in J["setores"]: x, y = X(q["x0"]), Y(q["y0"] + 247.5); o.append(f'<rect x="{x}" y="{y}" width="{262.5*K}" height="{247.5*K}" fill="none" stroke="#1b242138"/><text x="{x+6}" y="{y+17}" fill="#1b2421" font-weight="600">{q["id"]}</text>')
+o += [f'<rect x="{X(b["x"])-3}" y="{Y(b["y"])-3}" width="6" height="6" fill="#2f7a57"/>' for b in J["bicicletas"]] + [f'<circle cx="{X(q["at"][0])}" cy="{Y(q["at"][1])}" r="4.5" fill="#1b2421"/>' for q in C["locais"] if q.get("interior")] + ["</g>"]
+y = (N - S) * K + 2 * M + 4
+for i, t in enumerate(("● loja em que dá para entrar    ■ bicicletas    Linha preta: até onde dá para andar", "Bege: um objeto por lote, com letreiro legível de perto. Verde-claro: contorno do Km 18 (IBGE, simplificado); fachadas completas em malhas por setor.", "Vermelho: Avenida dos Autonomistas. Tracejado: ferrovia. Vias: OpenStreetMap (ODbL).")): o.append(f'<text x="{M}" y="{y+22*i}" fill="#1b2421">{escape(t)}</text>')
+open(f"{R}/docs/recorte.svg", "w", encoding="utf-8").write("\n".join(o) + "\n</svg>\n")
+def nivel(q): return "sem edificação mapeada" if not q["lotes"] else "contexto, fora do bairro" if not q["no_bairro"] else "núcleo" if q["detalhados"] > 25 else "setor completo" if q["no_bairro"] > .6 * q["lotes"] else "borda do bairro"
+t = ["# Cobertura por setor", "", "Gerado por `scripts/recorte.py` a partir de `art/unreal/layout.json`. Colunas A a H vão de oeste para leste; linhas 1 a 6, de sul para norte; cada setor mede 262,5 × 247,5 m.", "", "- **Núcleo**: parte dos lotes tem malha própria, letreiros legíveis e lojas com interior.", "- **Setor completo**: ruas, calçadas, postes, fachadas com vãos, portões, telhados e nomes de comércio da base; as fachadas são aproximações, não levantamento lote a lote.", "- **Borda** e **contexto**: volumes simples fora do contorno do bairro.", "", "| Setor | Lotes | No bairro | Malha própria | Com nome de comércio | Nível |", "| --- | ---: | ---: | ---: | ---: | --- |"]
+t += [f'| {q["id"]} | {q["lotes"]} | {q["no_bairro"]} | {q["detalhados"]} | {q["locais"]} | {nivel(q)} |' for q in J["setores"]]; s = lambda k: sum(q[k] for q in J["setores"]); t.append(f'| **Total** | {s("lotes")} | {s("no_bairro")} | {s("detalhados")} | {s("locais")} | |')
+open(f"{R}/docs/cobertura.md", "w", encoding="utf-8", newline="\n").write("\n".join(t) + "\n"); print(W, H, t[-1])

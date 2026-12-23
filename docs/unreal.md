@@ -1,6 +1,6 @@
 # KM 18 no Unreal Engine
 
-Estado em 22/12/2026. É um jogo de navegador que roda neste computador: o Unreal desenha o mundo e a página mostra o vídeo, com a interface por cima. Nada é publicado na internet.
+Estado em 23/12/2026. É um jogo de navegador que roda neste computador: o Unreal desenha o mundo e a página mostra o vídeo, com a interface por cima. Nada é publicado na internet.
 
 ## Quem faz o quê
 
@@ -8,7 +8,7 @@ Estado em 22/12/2026. É um jogo de navegador que roda neste computador: o Unrea
 |---|---|---|
 | Dados | catálogo único de locais e ruas, com fonte, data e estado de confirmação | `scripts/catalogo.py` → `public/data/catalogo.json` |
 | Modelos | lotes, ruas, lojas, móveis, pessoas e texturas, com arquivos `.blend` editáveis | `scripts/unreal/` (Blender) → `art/unreal/` |
-| Mundo e jogo | mapa, luz, personagem, câmera, colisão, portas, lojas por proximidade, rótulos no mundo | `unreal/KM18/Scripts/` → `Content/KM18` |
+| Mundo e jogo | mapa, luz, personagem, bicicletas, câmera, colisão, portas, lojas por proximidade, rótulos no mundo | `unreal/KM18/Scripts/` → `Content/KM18` |
 | Interface | busca, ficha, mapa pequeno, hora, qualidade, ajuda e avisos | `src/jogo/` (React) |
 | Ponte | mensagens entre página e jogo: comandos vão, estado volta | `src/jogo/ponte.ts` e `BP_Controle` |
 | Execução local | site, sinalização e Unreal, só em `127.0.0.1` | `scripts/local.mjs` |
@@ -28,87 +28,113 @@ Requisitos: Windows, Unreal Engine 5.9 e placa compatível com DirectX 12. Num c
 | Olhar ou girar a câmera | arrastar com o mouse |
 | Zoom | roda do mouse |
 | Interagir ou abrir a ficha do local | E |
+| Subir ou descer da bicicleta | E, perto dela |
+| Pedalar / acelerar / frear | WASD / Shift / Espaço |
+| Destravar a pessoa | R: volta ao último ponto livre |
 | Alternar rua e vista aérea | V, ou os botões Rua e Aérea |
 | Buscar | / (Esc fecha e limpa) |
 | Toque (sem teste em aparelho) | dedo à esquerda anda, à direita olha |
 
 A barra inferior controla rua ou aérea e a hora. A busca abre a ficha do local, com **Ir até a porta**. Enquanto se digita, as teclas não movem a pessoa. A interface fica na página: `Rodar-Jogo.ps1` abre só o mundo, para diagnóstico.
 
-## Matriz visual
+## Provas desta etapa
 
-Em `art/unreal/entrega/`: `antes-depois-dia.jpg` e `antes-depois-noite.jpg` (mesmas câmeras, antes à esquerda; em `r04` e `r05` o local escolhido mudou), `r01`–`r09` (estado atual), `lojas-no-navegador.jpg` e `passeio.mp4` (71 s contínuos, gravados na página em tempo real).
+Em `art/unreal/entrega/`, gravadas na página, com o jogo rodando de verdade:
 
-| Categoria | O que mudou nesta etapa | O que ainda falta |
+| Arquivo | Mostra |
+|---|---|
+| `video-1-caminhada-entre-setores.mp4` | 82 s contínuos por quatro ruas: Licínio de Castro, Autonomistas, Alexandre Baptistone e Comandante Sampaio |
+| `video-2-entrar-e-sair-das-lojas.mp4` | B2 Surf Shop e Drogaria Comandante Sampaio |
+| `video-3-fachadas-e-produtos.mp4` | Nova Senzala, Ferragens KM18 e The Pet |
+| `video-4-bicicleta.mp4` | subir, pedalar a 27 km/h, frear, fazer a curva e descer |
+| `video-5-bairro-de-cima.mp4` | o bairro inteiro e o entorno |
+| `video-6-noite.mp4` | do fim da tarde à noite |
+| `lojas-no-navegador.jpg` | as 11 lojas por dentro |
+| `antes-depois-dia.jpg`, `antes-depois-noite.jpg` | mesmas nove câmeras de antes, antes à esquerda |
+| `passeio.mp4` | etapa anterior, para comparação |
+
+Nas câmeras antigas, todas no núcleo, a mudança é pequena: alguns prédios trocaram de forma porque a base de contornos cresceu. O ganho desta etapa está na área nova.
+
+| Categoria | O que mudou | O que ainda falta |
 |---|---|---|
-| Edificações | cores e acabamentos por lote, vãos profundos, muros com pintura e cartazes, coberturas menos manchadas | empenas cegas lisas; o desenho das fachadas não veio de levantamento |
-| Ruas e calçadas | asfalto, calçada e sinalização refeitos; pátios de estacionamento | poucas marcas de uso |
-| Vegetação | trepadeiras, canteiros e vasos | poucas espécies |
-| Luz | noite escura com lojas e postes acesos; a mudança de hora assenta em cerca de 2 s perto da pessoa (eram cerca de 20 s) | céu noturno liso |
-| Pessoas | pedestres com roupas variadas; atendentes nas lojas | rosto e cabelo simples de perto |
-| Veículos | retoques de material | motos simples; sem interior |
-| Estação | largo de chegada livre e fachada com letreiro | volume aproximado, sem interior |
+| Edificações | bairro inteiro com fachadas, portões, telhados e comércio | fora do núcleo são geradas por regra; empenas cegas lisas |
+| Ruas e calçadas | 49 km de calçada e circulação contínua entre setores | borda irregular entre piso e grama em terrenos abertos |
+| Entorno | quadras e ruas no horizonte, no lugar de casas soltas | é ilustrativo |
+| Pessoas | pose e movimento de pedalar | rosto e cabelo simples de perto |
+| Veículos | cinco rotas novas pelo bairro | motos simples; sem interior |
+| Estação | frente da Autonomistas com largo e estacionamento | volume aproximado, sem interior |
 
 ## Lojas em que dá para entrar
 
-Legião Rock'n Beer (bar), Drogaria São Paulo, Minimercado Extra, Oxxo, Swift e Salão Ponto Chic. Cada interior é um nível separado, carregado perto da porta e descarregado longe dela. **Todos os interiores são ilustrativos**, e a ficha diz isso. Os letreiros usam o nome e cores aproximadas, sem logotipos.
+São 11: Legião Rock'n Beer, Drogaria São Paulo, Minimercado Extra, Oxxo, Swift e Salão Ponto Chic, no núcleo; Drogaria Comandante Sampaio, B2 Surf Shop Outlet, Comércio de Ferragens KM18, The Pet e Nova Senzala Restaurante, na Autonomistas e nas ruas vizinhas. Cada interior é um nível separado, carregado na primeira aproximação e depois só escondido ou mostrado: descarregar e voltar deixava a loja vazia. **Todos os interiores são ilustrativos**, e a ficha diz isso. Os letreiros usam o nome e cores aproximadas, sem logotipos e sem indicar parceria.
 
-O catálogo tem 222 locais: 9 com nome e posição em duas fontes, 212 em uma só e 1 com fontes divergentes. Isso confirma o cadastro, não que a loja esteja aberta hoje. Só 4 têm horário publicado nas fontes; os demais aparecem como não verificados. Nenhuma entrada foi conferida em campo.
+O catálogo tem 473 locais e 134 ruas: 10 locais com nome e posição em duas fontes, 462 em uma só e 1 com fontes divergentes. Isso confirma o cadastro, não que a loja esteja aberta hoje. Só 6 têm horário publicado nas fontes; os demais aparecem como não verificados. Nenhuma entrada foi conferida em campo.
 
-## Recorte
+## Bicicletas
 
-![Mapa do recorte](recorte.svg)
+Há 29, em pontos espalhados pelo bairro e marcados no mapa pequeno. São parte do jogo, não um serviço real de aluguel. A pessoa sobe, pedala com rodas e pedais ligados à velocidade, freia e desce ao lado. A bicicleta fica onde foi deixada até o jogo fechar. Montado não se entra em loja: uma barreira segura a bicicleta na porta.
 
-`python scripts/recorte.py` refaz o desenho. "Lado direito da Autonomistas" foi lido como o lado norte, no sentido Centro → Barueri: ferrovia e estação. Falta confirmar. A área bege tem fachadas e comércio detalhados; fora dela, inclusive ao norte da avenida, os volumes são mais simples.
+## Área coberta
+
+![Mapa da área](recorte.svg)
+
+O bairro inteiro, cerca de 150 ha em 48 setores com nomes fixos (A1 a H6). O nível de detalhe de cada setor está em [cobertura.md](cobertura.md): só o núcleo e a frente da estação têm lotes com malha própria; o resto tem fachadas geradas, com o comércio da base. `python scripts/recorte.py` refaz os dois.
+
+O limite é o contorno do IBGE simplificado em `src/region.json`. Não foi encontrado limite oficial da prefeitura, e listas de CEP também põem no Km 18 números da Autonomistas (5317 a 5501) que esse contorno deixa de fora. Além do limite, casas, quadras e ruas do horizonte são ilustrativas.
+
+**Estação Comandante Sampaio:** a frente mostrada é a da Av. dos Autonomistas, com o largo, o estacionamento e o caminho de pedestres até a entrada. Posições do OpenStreetMap (caminho 464231221); fachada e totem são aproximados. Contexto: [Wikipedia](https://en.wikipedia.org/wiki/Comandante_Sampaio_(CPTM)) e [ABC do ABC](https://abcdoabc.com.br/viamobilidade-realiza-obras-de-melhorias-em-sete-estacoes-das-linhas-8-e-9-2/).
 
 ## Dados e limites
 
 - Origem: lon -46.793872877353195, lat -23.530233920229968. Metros leste/norte; no Unreal, centímetros com Y invertido.
-- Trecho: Av. Olavo Bilac, R. Prof. José de Azevedo Minhoto, R. Gasparino Lunardi e Av. Hildebrando de Lima.
 - Vias e contornos: OpenStreetMap e bases já citadas em `arquitetura.md`. Comércios: Overture Maps e OSM, com data no painel.
-- **Alturas:** Google Open Buildings 2.5D Temporal, 2023 (CC BY 4.0). Mediana dos pixels dentro de cada lote, convertida em pavimentos; 787 das 826 edificações da base têm estimativa.
+- **Alturas:** Google Open Buildings 2.5D Temporal, 2023 (CC BY 4.0). Mediana dos pixels dentro de cada lote, convertida em pavimentos. Contornos que faltavam no OpenStreetMap foram estimados dessa mesma base (429, em `art/unreal/complemento.json`).
 - **Árvores:** Meta/WRI High Resolution Canopy Height v1 (CC BY 4.0). Máximos locais de copa com 3 m ou mais, com a altura estimada. Arbustos de quintal e a vegetação além de 690 m são ilustrativos.
 - **Vias:** mãos, lombadas e faixas de pedestres do OpenStreetMap, consulta de 22/12/2026. O ponto da Olavo Bilac não tem abrigo no cadastro e aparece só com a placa.
 - **Google Maps:** consultado apenas como referência visual (malha amarela do cruzamento Minhoto × Bilac, pouca arborização da Minhoto). Nenhuma imagem, textura ou malha do Google Maps ou do Google Earth foi copiada.
 - **Aproximados, não levantados em campo:** divisão dos lotes, fachadas, cores, espécies das árvores, mobiliário e entradas dos comércios.
 - Veículos e pedestres são simulação, e a tela informa isso.
-- Horários de transporte: indisponíveis, nenhum foi inventado. A Estação Comandante Sampaio usa contorno e trilhos do OpenStreetMap; fachada e ponto de acesso são aproximados.
+- Horários de transporte: indisponíveis, nenhum foi inventado. 
 - Clima: Open-Meteo, com hora do dado na tela.
 
 ## Medições
 
-RTX 3050 6 GB Laptop, i5-13450HX, 15,7 GB de RAM, em 22/12/2026.
+RTX 3050 6 GB Laptop, i5-13450HX, 15,7 GB de RAM, em 23/12/2026, com o bairro inteiro carregado.
 
-**Jogo sozinho** (`UnrealEditor -game`, sem janela, não empacotado, 1600×900, perfil Médio = 60% da resolução interna com TSR), mesmo percurso e câmeras:
+**Jogo sozinho** (`UnrealEditor -game`, sem janela, 1600×900, perfil Médio), mesmo percurso e câmeras; duas execuções da versão anterior e três desta (a terceira já com o trânsito corrigido):
 
-| Cena | Versão | Quadro médio | p95 | Máximo | GPU média | VRAM |
+| Cena | Versão | Quadro médio | p95 | Pior quadro | GPU média | VRAM |
 |---|---|---|---|---|---|---|
-| Rua, caminhando, 15 s | antes | 11,6 ms | 12,9 ms | 23,1 ms | 11,0 ms | 3,0 GB |
-| | depois, 2 execuções | 12,5 e 12,8 ms | 16,4 e 17,5 ms | 318 e 111 ms | 11,7 e 11,9 ms | 3,1 GB |
-| Aérea, 12 s | antes | 10,7 ms | 12,1 ms | 14,7 ms | 10,1 ms | 3,0 GB |
-| | depois, 2 execuções | 11,2 e 10,9 ms | 13,0 e 12,3 ms | 28,5 e 15,7 ms | 10,5 e 10,3 ms | 3,1 GB |
+| Rua, caminhando, 15 s | só o núcleo (22/12) | 12,5 e 12,8 ms | 16,4 e 17,5 ms | 318 e 111 ms | 11,7 e 11,9 ms | 3,1 GB |
+| | bairro inteiro | 12,9, 12,7 e 12,6 ms | 18,3, 17,8 e 18,3 ms | **27,7, 24,1 e 31,3 ms** | 12,2, 12,1 e 12,0 ms | 3,2 GB |
+| Aérea, 12 s | só o núcleo (22/12) | 11,2 e 10,9 ms | 13,0 e 12,3 ms | 28,5 e 15,7 ms | 10,5 e 10,3 ms | 3,1 GB |
+| | bairro inteiro | 10,6, 10,7 e 10,7 ms | 12,1, 12,2 e 12,4 ms | 18,0, 15,5 e 17,0 ms | 10,0, 10,1 e 10,0 ms | 3,2 GB |
 
-A rua ficou cerca de 10% mais cara, e há um engasgo isolado na caminhada, ainda sem causa isolada (suspeita: chegada do primeiro interior).
+O traço de execução apontou uma pausa de 81 ms na limpeza de memória, agora fatiada, e o módulo Python do editor atrasando a partida, agora desligado no jogo. As lojas também deixaram de ser descarregadas. O pior quadro caiu depois dessas mudanças; o peso de cada uma não foi medido em separado.
 
 **No navegador** (Edge sem janela, 1760×832, limite de 60 quadros):
 
-| Situação | Quadros por segundo | p95 entre quadros | Perdidos |
-|---|---|---|---|
-| Rua, andando junto às lojas, 10 s | 57 | 27,7 ms | 0 |
-| Vista aérea, 8 s | 59 | 21 ms | 0 |
-| Parado diante do bar, Leve / Médio | 59 / 60 | 21 ms | não contado |
-| Parado diante do bar, Alto | 56 | 27,5 ms | não contado |
+| Situação | Quadros por segundo | p95 | p99 | Pior intervalo | Perdidos |
+|---|---|---|---|---|---|
+| Rua, andando junto às lojas, 10 s | 59,6 | 21,2 ms | 27,9 ms | 34,7 ms | 0 |
+| Autonomistas, correndo, 12 s | 59,7 | 21 ms | 27,8 ms | 34,7 ms | 0 |
+| Aérea, bairro inteiro, 8 s | 59,6 | 21 ms | 27,8 ms | 27,8 ms | 0 |
+| Aérea em movimento, 8 s | 59,9 | 21 ms | 27,7 ms | 27,8 ms | 0 |
 
-As luzes das lojas derrubavam a rua para 41 quadros; agora só uma por loja projeta sombra e as distantes são cortadas. A primeira troca de qualidade pode travar a imagem por alguns segundos enquanto o Unreal prepara os efeitos. Abertura: 35 a 67 s; depois de mudar o cenário, a primeira pode levar 3 min. Memória de vídeo em uso na máquina: 3,5 a 3,8 GB. O atraso entre tecla e imagem não foi medido.
+- **Atraso entre comando e imagem:** mediana de 81 ms, p95 de 90 ms (30 giros de câmera; inclui desenho, vídeo e exibição na página).
+- **Abertura:** 31 a 41 s. Depois de mudar o cenário, a primeira pode levar mais.
+- **Memória de vídeo em uso na máquina:** 3,5 a 3,7 GB.
+- **Não medido nesta etapa:** os perfis Leve e Alto com o bairro inteiro, e as partes do vídeo (captura, codificação e decodificação) em separado.
 
-Repetir: `Rodar-Jogo.ps1 -Roteiro -Largura 1600 -Altura 900`, depois `python Scripts/metricas.py`.
+Repetir: `Rodar-Jogo.ps1 -Roteiro -Largura 1600 -Altura 900`, depois `python Scripts/metricas.py`. Para achar engasgos: `python Scripts/engasgo.py` sobre um traço em `Saved/Traces`.
 
 ## Testes de percurso
 
-- **Pela página, 19 de 19:** digitar na busca não move a pessoa; andar, correr e parar; entrar e sair das seis lojas; vista aérea e volta ao mesmo lugar; nenhum erro no navegador.
-- **Volta completa:** com o parâmetro `-Volta`, a pessoa caminhou os 425 m da calçada interna, pelas quatro ruas, sem nenhuma parada; os 12 veículos simulados circularam entre 1,7 e 2,2 km cada. Resumo em `Scripts/volta.py`.
-- **Calçadas:** `Scripts/varre_calcada.py` varre as duas rotas com a cápsula do pedestre (não repetido nesta etapa).
-- **Rotas simuladas:** `03_mapa.py` recarrega o mapa e falha se o traçado das rotas se perder.
-- **Celular:** só a disposição da tela foi vista, em 390×844 emulado. O toque não foi testado em aparelho.
+- **Lojas, 38 de 38:** entrar e sair das 11, com revisita; busca que não move a pessoa; andar, correr e parar; vista aérea e volta ao mesmo lugar; nenhum erro no navegador.
+- **Casos difíceis, 11 de 11:** soltar o comando ao perder o foco ou abrir a busca com tecla apertada; diagonal na mesma velocidade da reta; montar, vista aérea montado, destravar, descer e andar; montado não entra na loja.
+- **Volta a pé:** com `-Volta`, a pessoa completou os 425 m da calçada interna sem parar. Os 63 carros simulados circularam, nenhum parado por metade do tempo ou mais. Em três esquinas apertadas a rota deles passa rente a um prédio.
+- **Rotas simuladas:** `03_mapa.py` recarrega o mapa e falha se o traçado das rotas se perder; `Scripts/varre_calcada.py` lista obstáculos.
+- **Celular:** a disposição da tela é testada em 390×844 emulado. O toque não foi testado em aparelho.
 
 ## Site local com o Unreal dentro
 
@@ -129,25 +155,26 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 
 ## Pendências
 
-1. Confirmar o recorte ao norte da Autonomistas e detalhar esse lado.
-2. Levar o detalhe da área bege às outras ruas e abrir mais lojas pelo catálogo.
-3. Conferir em campo ou por fotos próprias: fachadas, entradas, comércios em atividade, alturas e árvores.
-4. Isolar o engasgo da caminhada e medir o atraso entre tecla e imagem.
-5. Testar o toque em aparelho.
+1. Conferir em campo ou por fotos próprias: limite do bairro, fachadas, entradas, comércios em atividade, alturas e árvores.
+2. Levar malha própria e lojas com interior aos setores que hoje têm fachada gerada por regra (ver `cobertura.md`).
+3. Interior e plataformas da estação.
+4. Melhorar de perto rosto, cabelo, motos e a borda entre piso e grama.
+5. Testar o toque em aparelho; medir os perfis Leve e Alto.
 6. Clima: temperatura e condição aparecem na tela, mas chuva e nuvens não alteram a cena.
 7. Gerar e medir o executável independente (bloqueado pelo Windows, ver acima).
 8. Transmissão pela internet: fase futura.
 
 ## Regerar
 
-Catálogo: `python scripts/catalogo.py`. Blender 5.3, em ordem: `scripts/unreal/texturas.py`, `kit.py`, `trecho.py` (usa `lojas.py` e `moveis.py`). As alturas e copas vêm de `art/unreal/satelite.json`; para refazê-lo, `npm i --no-save geotiff` e `node scripts/unreal/satelite.mjs`. Editor aberto com `Abrir-Editor.ps1 -Automacao`; de `unreal/KM18`:
+Catálogo: `python scripts/catalogo.py`. Blender 5.3, em ordem: `scripts/unreal/texturas.py`, `kit.py`, `trecho.py` (usa `lojas.py` e `moveis.py`; a base vem de `osm.py` e `complemento.py`). As alturas e copas vêm de `art/unreal/satelite.json`; para refazê-lo, `npm i --no-save geotiff` e `node scripts/unreal/satelite.mjs`. Editor aberto com `Abrir-Editor.ps1 -Automacao`; de `unreal/KM18`:
 
 1. `python Scripts/send.py Scripts/01_materiais.py 400` e `bash Scripts/importa_tudo.sh <nomes dos GLB>`;
 2. `python Scripts/send.py Scripts/00_exporta_corpo.py 60`, depois `scripts/unreal/pessoa.py` no Blender;
-3. `bash Scripts/monta.sh`.
+3. `python Scripts/send.py Scripts/09_ciclista.py 200` (animações de pedalar);
+4. `bash Scripts/monta.sh`.
 
 Antes de um commit, com o editor fechado: `python unreal/KM18/Scripts/limpa_caminhos.py` e `scripts/unreal/limpa_blend.py` no Blender. Eles tiram o nome do usuário do Windows dos arquivos.
 
-`monta.sh` recria o mapa: ajustes feitos à mão no editor se perdem. O solo usa 100% dos triângulos na malha de reserva do Nanite; sem isso a colisão abre furos e o pedestre trava.
+`monta.sh` recria o mapa `KM18`, mas preserva o que for feito à mão no nível `KM18_Ajustes`. Correções de lote, cor ou posição ficam em `art/unreal/ajustes.json` e entram em toda geração. O solo usa 100% dos triângulos na malha de reserva do Nanite; sem isso a colisão abre furos e o pedestre trava.
 
 A pasta do projeto está no OneDrive, que criou cópias em conflito de capturas durante os testes. Prefira pausar a sincronização ao trabalhar ou mover o repositório.

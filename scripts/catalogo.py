@@ -6,7 +6,8 @@ import json, math, os, re, sys, unicodedata, urllib.parse, urllib.request, datet
 sys.stdout.reconfigure(encoding="utf-8")
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); C = lambda *p: os.path.join(RAIZ, *p); VERSAO = "2026-11-18.0"
 LON, LAT, K = -46.793872877353195, -23.530233920229968, 111320; KX = math.cos(math.radians(LAT)) * K
-RECORTE = (-420, -200, 220, 560)                     # metros ao redor do cruzamento Olavo Bilac x Minhoto: oeste, sul, leste, norte
+RECORTE = (-1400, -540, 690, 940)                    # bairro inteiro com faixa de contexto, em metros ao redor do cruzamento Olavo Bilac x Minhoto: oeste, sul, leste, norte
+CONFIRMADO = {"Drogaria Comandante Sampaio": "Confiança 0,56 na base; mantida porque a presença de uma farmácia ao lado da B2 Surf Shop foi confirmada por quem conhece o local (22/12/2026)."}
 xy = lambda lon, lat: (round((lon - LON) * KX, 2), round((lat - LAT) * K, 2)); dentro = lambda a: RECORTE[0] < a[0] < RECORTE[2] and RECORTE[1] < a[1] < RECORTE[3]
 def baixar():
     import duckdb
@@ -48,7 +49,7 @@ def nome(s): s = " ".join(s.split()); s = ALIAS.get(s, s); return " ".join(MINUS
 L = []
 for p in OV:
     at = xy(p["lon"], p["lat"])
-    if p["cat"] not in GRUPO or p["confidence"] < .75 or not dentro(at) or p["st"] in ("permanently_closed", "temporarily_closed") or not p["nome"]: continue
+    if p["cat"] not in GRUPO or (p["confidence"] < .75 and p["nome"] not in CONFIRMADO) or not dentro(at) or p["st"] in ("permanently_closed", "temporarily_closed") or not p["nome"]: continue
     g, r = GRUPO[p["cat"]]; so = [u for u in (p["websites"] or []) + (p["socials"] or []) if url(u)]
     L.append(dict(id="overture-" + p["id"], nome=nome(p["nome"]), grupo=g, tipo=r, endereco=p["ende"], at=at, lon=p["lon"], lat=p["lat"], telefone=next((f for f in map(fone, p["phones"] or []) if f), None), site=next((u for u in so if not re.search("facebook|instagram|wa.me|linktr", u)), None), redes=[u for u in so if re.search("facebook|instagram|wa.me", u)][:2], horario=None,
         fontes=[dict(nome="Overture Maps", url=f"https://explore.overturemaps.org/?id={p['id']}", data=str(p["up"])[:10], licenca="CDLA-Permissive-2.0")]))
@@ -65,8 +66,8 @@ for e in OSM:
     if t.get("opening_hours"): m["horario"] = dict(texto=horario(t["opening_hours"]), fonte="OpenStreetMap")
 # conferencias feitas a mao em paginas publicas; divergencia fica registrada em vez de escolhida
 CONF = {"Legiao Rock'n Beer": dict(nome="Legião Rock'n Beer", fontes=[dict(nome="BaresSP", url="https://baressp.com.br/bares/legiao-rockn-beer", data="2026-12-22", licenca=None)], horario=dict(texto="Fontes divergem. BaresSP: ter. a qui. e dom. 17h às 00h, sex. e sáb. 17h às 02h. Confirme por telefone.", fonte="BaresSP")),
- "Oxxo": dict(estado="divergente", nota="O OpenStreetMap indica a Av. Olavo Bilac; o Overture, a R. Prof. José Azevedo Minhoto, 324.", outro="ff"), "Swift": dict(fontes=[dict(nome="Tiendeo", url="https://www.tiendeo.com.br/Lojas/osasco/av-prof-jose-azevedo-minhoto/240008", data="2026-12-22", licenca=None)])}
-INTERIOR = {"Legião Rock'n Beer": "bar", "Swift": "congelados", "Drogaria São Paulo": "farmacia", "Oxxo": "conveniencia", "Minimercado Extra": "mercado", "Salão Ponto Chic": "salao"}
+ "Oxxo": dict(estado="divergente", nota="O OpenStreetMap indica a Av. Olavo Bilac; o Overture, a R. Prof. José Azevedo Minhoto, 324.", outro="ff"), "Drogaria Comandante Sampaio": dict(nota=CONFIRMADO["Drogaria Comandante Sampaio"]), "Swift": dict(fontes=[dict(nome="Tiendeo", url="https://www.tiendeo.com.br/Lojas/osasco/av-prof-jose-azevedo-minhoto/240008", data="2026-12-22", licenca=None)])}
+INTERIOR = {"Legião Rock'n Beer": "bar", "Swift": "congelados", "Drogaria São Paulo": "farmacia", "Oxxo": "conveniencia", "Minimercado Extra": "mercado", "Salão Ponto Chic": "salao", "B2 Surf Shop Outlet": "surfe", "Drogaria Comandante Sampaio": "farmacia", "The Pet": "pet", "Comércio de Ferragens KM18 LTDA": "ferragens", "Nova Senzala Restaurante": "restaurante"}
 for m in L:
     c = CONF.get(m["nome"], {}); m["fontes"] += c.get("fontes", []); m["nome"] = c.get("nome", m["nome"]); m["horario"] = c.get("horario", m["horario"])
     m["estado"] = c.get("estado") or ("duas-fontes" if len({f["nome"] for f in m["fontes"]}) > 1 else "uma-fonte"); m["entrada"] = None
@@ -78,15 +79,22 @@ L += [dict(id="osm-node-4593692582", nome="Estação Comandante Sampaio", grupo=
       dict(id="osm-node-13446096248", nome="Parada de ônibus · Av. Olavo Bilac", grupo="Transporte", tipo="Ônibus", endereco="Avenida Olavo Bilac", at=(-83.4, 32.8), lon=LON - 83.4 / KX, lat=LAT + 32.8 / K, telefone=None, site=None, redes=[], horario=None, estado="uma-fonte", entrada=None, nota="Linhas e horários indisponíveis: nenhuma fonte verificada.", fontes=[dict(nome="OpenStreetMap", url="https://www.openstreetmap.org/node/13446096248", data="2026-01-10", licenca="ODbL")])]
 # ids do catalogo anterior continuam validos: o que a triagem nova deixou de fora volta com a fonte original
 ANT = json.load(open(C("art/unreal/trecho.json"), encoding="utf-8"))["places"]; tem = {m["id"] for m in L} | {i for m in L for i in m.get("outrosIds", [])}; print("ids anteriores ausentes:", [(p["name"], p["category"]) for p in ANT if p["id"] not in tem])
+def no_limite(p, q=[xy(*c) for c in json.load(open(C("src/region.json"), encoding="utf-8"))["geometry"]["coordinates"][0]]):
+    r = False; d = 1e9
+    for (ax, ay), (bx, by) in zip(q, q[1:]):
+        if (ay > p[1]) != (by > p[1]) and p[0] < (bx - ax) * (p[1] - ay) / (by - ay) + ax: r = not r
+        v = (bx - ax, by - ay); k = max(0, min(1, ((p[0] - ax) * v[0] + (p[1] - ay) * v[1]) / (v[0] ** 2 + v[1] ** 2 or 1))); d = min(d, math.hypot(p[0] - ax - k * v[0], p[1] - ay - k * v[1]))
+    return r or d < 45 or -420 < p[0] < 220 and -200 < p[1] < 560                               # margem: o contorno do IBGE e simplificado e corre pelo eixo das avenidas; a frente da estacao, ao norte dele, faz parte do recorte combinado
+fora = [m for m in L if not no_limite(m["at"])]; L = [m for m in L if no_limite(m["at"])]; print("fora do bairro, retirados:", len(fora))
 RUAS = {}
 for s in json.load(open(C("art/unreal/trecho.json"), encoding="utf-8"))["streets"]:
     P = [p for p in s["line"] if dentro(p)]
     if s["name"] and len(P) > 1 and s["kind"] not in ("footway", "path", "steps"): RUAS.setdefault(s["name"], []).append([[round(k, 1) for k in p] for p in P])
 ruas = sorted((dict(nome=n, at=min((p for l in L_ for p in l), key=lambda p: math.hypot(p[0] + 27, p[1] - 31)), linhas=L_) for n, L_ in RUAS.items() if "sem nome" not in n.lower()), key=lambda r: r["nome"])
 L.sort(key=lambda m: ch(m["nome"])); assert len({m["id"] for m in L}) == len(L), "id repetido"
-json.dump(dict(esquema=2, consulta=CONSULTA, recorte=dict(origem=dict(lon=LON, lat=LAT), metros=RECORTE), aviso="Presença numa base não comprova funcionamento. Entradas físicas não foram verificadas em campo.", ruas=ruas, locais=L), open(C("public/data/catalogo.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
+json.dump(dict(esquema=2, consulta=CONSULTA, recorte=dict(origem=dict(lon=LON, lat=LAT), metros=RECORTE, limite=[list(xy(*c)) for c in json.load(open(C("src/region.json"), encoding="utf-8"))["geometry"]["coordinates"][0]]), aviso="Presença numa base não comprova funcionamento. Entradas físicas não foram verificadas em campo.", ruas=ruas, locais=L), open(C("public/data/catalogo.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
 # ferrovia e construcoes ao norte da Autonomistas, para o gerador do cenario
-ml = lambda e: [list(xy(q["lon"], q["lat"])) for q in e["geometry"]]; perto = lambda P: any(-640 < p[0] < 640 and -640 < p[1] < 690 for p in P); T = lambda e, k, v=None: k in e.get("tags", {}) and (v is None or e["tags"][k] == v)
+ml = lambda e: [list(xy(q["lon"], q["lat"])) for q in e["geometry"]]; perto = lambda P: any(RECORTE[0] - 60 < p[0] < RECORTE[2] + 60 and RECORTE[1] < p[1] < RECORTE[3] for p in P); T = lambda e, k, v=None: k in e.get("tags", {}) and (v is None or e["tags"][k] == v)
 json.dump(dict(fonte="OpenStreetMap (ODbL)", consulta=CONSULTA, trilhos=[ml(e) for e in FERRO if e["type"] == "way" and T(e, "railway", "rail") and perto(ml(e))], plataformas=[dict(id=e["id"], linha=ml(e)) for e in FERRO if e["type"] == "way" and T(e, "railway", "platform") and e["id"] in (464231208, 464231209, 464231216, 464231217)],
     predio=next(ml(e) for e in FERRO if e["id"] == 162291270), construcoes=[dict(id=f"osm-way-{e['id']}", anel=ml(e)[:-1], pisos=e["tags"].get("building:levels")) for e in OSM if e["type"] == "way" and T(e, "building") and e["id"] != 162291270]), open(C("art/unreal/ferrovia.json"), "w", encoding="utf-8", newline="\n"))
 import collections; print(len(L), "locais", collections.Counter(m["estado"] for m in L), collections.Counter(m["grupo"] for m in L), "com telefone", sum(bool(m["telefone"]) for m in L), "site", sum(bool(m["site"]) for m in L), "horario", sum(bool(m["horario"]) for m in L), "ruas", len(ruas))

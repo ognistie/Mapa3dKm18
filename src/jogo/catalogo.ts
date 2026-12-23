@@ -19,7 +19,7 @@ export interface Rua { nome: string; at: [number, number]; linhas: [number, numb
 export interface Catalogo {
   consulta: string;
   aviso: string;
-  recorte: { metros: [number, number, number, number] };
+  recorte: { metros: [number, number, number, number]; limite: [number, number][] };
   ruas: Rua[];
   locais: Local[];
 }

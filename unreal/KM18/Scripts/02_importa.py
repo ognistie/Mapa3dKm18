@@ -27,11 +27,11 @@ for a in ARQ: importa(a, "/Game/KM18/Malhas/" + a.split("_")[0].capitalize()); u
 _S = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 for x in unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Vias", True, False):
     m = unreal.load_asset(x)
-    if isinstance(m, unreal.StaticMesh) and "Solo" in x and m.get_num_triangles(0) < 100000: n = m.get_editor_property("nanite_settings"); n.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES); n.set_editor_property("fallback_percent_triangles", 1.); _S.set_nanite_settings(m, n, True); unreal.EditorAssetLibrary.save_loaded_asset(m, False)
+    if isinstance(m, unreal.StaticMesh) and "Solo" in x and m.get_num_triangles(0) < 400000: n = m.get_editor_property("nanite_settings"); n.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES); n.set_editor_property("fallback_percent_triangles", 1.); _S.set_nanite_settings(m, n, True); unreal.EditorAssetLibrary.save_loaded_asset(m, False)
 # Letras finas somem na simplificacao do Nanite: os lotes com nome de comercio usam a malha comum.
 def letreiros():
     k = 0
-    for x in [*unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Lotes", True, False), "/Game/KM18/Malhas/Vias/SM_Estacao"]:
+    for x in [*unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Lotes", True, False), "/Game/KM18/Malhas/Vias/SM_Estacao", "/Game/KM18/Malhas/Vias/SM_EstacaoPatio"]:
         m = unreal.load_asset(x)
         if isinstance(m, unreal.StaticMesh) and any("LuzLetreiro" in (q.material_interface.get_name() if q.material_interface else "") for q in m.static_materials):
             n = m.get_editor_property("nanite_settings")

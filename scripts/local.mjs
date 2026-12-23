@@ -48,7 +48,7 @@ const site = await createServer({ server: { host: HOST, port: SITE, strictPort: 
 await site.listen();
 
 const processo = spawn(jogo, [
-  ...(empacotado ? [] : [resolve('unreal/KM18/KM18.uproject'), '-game', '-nosplash']),
+  ...(empacotado ? [] : [resolve('unreal/KM18/KM18.uproject'), '-game', '-nosplash', '-DisablePlugins=PythonScriptPlugin']),
   '-RenderOffscreen', '-Windowed', '-ForceRes', `-ResX=${opcao('largura', 1760)}`, `-ResY=${opcao('altura', 832)}`,
   `-PixelStreamingConnectionURL=ws://${HOST}:${TRANSMISSOR}`, '-PixelStreamingID=KM18', '-PixelStreamingWebRTCFps=60',
   '-ExecCmds=t.MaxFPS 60', '-Unattended',

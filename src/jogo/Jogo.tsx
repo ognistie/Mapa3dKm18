@@ -5,11 +5,13 @@ import { ruaMaisProxima, type Achado, type Catalogo } from "./catalogo";
 import { Ficha } from "./Ficha";
 import { Icone } from "./Icone";
 import { MapaLocal } from "./MapaLocal";
+import { carrega, guarda, type Preferencias } from "./preferencias";
+import { solta } from "./teclas";
 import { useJogo } from "./useJogo";
 import "./jogo.css";
 
 const NIVEIS = ["Leve", "Médio", "Alto"] as const;
-const TECLAS: [string, string][] = [["W A S D", "andar ou mover a câmera"], ["Shift", "correr"], ["Espaço", "pular"], ["Arrastar", "olhar em volta"], ["Roda do mouse", "aproximar"], ["E", "interagir com o que está perto"], ["V", "trocar entre rua e vista aérea"], ["/", "buscar"], ["Esc", "fechar painéis"]];
+const TECLAS: [string, string][] = [["W A S D", "andar ou mover a câmera"], ["Shift", "correr ou pedalar mais rápido"], ["Espaço", "pular; na bicicleta, frear"], ["Arrastar", "olhar em volta"], ["Roda do mouse", "aproximar"], ["E", "interagir, subir ou descer da bicicleta"], ["V", "trocar entre rua e vista aérea"], ["R", "voltar à calçada, se ficar preso"], ["/", "buscar"], ["Esc", "fechar painéis"]];
 const relogio = (h: number) => { const m = Math.round(h * 60) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 
 // O Unreal roda neste computador (npm run local) e chega aqui como vídeo interativo. Toda a interface é esta camada.
@@ -21,6 +23,7 @@ export default function Jogo({ servidor }: { servidor: string }) {
   const [aviso, setAviso] = useState<{ titulo: string; corpo: string } | null>(null);
   const [painel, setPainel] = useState<"ajustes" | "ajuda" | null>(null);
   const [hora, setHora] = useState<number | null>(null);
+  const [pref, setPref] = useState<Preferencias>(carrega);
   const { conexao, estado, medida, manda, reconecta } = useJogo(servidor, tela, { sel: setSel, aviso: (titulo, corpo) => setAviso({ titulo, corpo }) });
   const pronto = conexao === "pronto" && estado !== null;
 
@@ -29,6 +32,13 @@ export default function Jogo({ servidor }: { servidor: string }) {
     fetch(`${import.meta.env.BASE_URL}data/catalogo.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(setCatalogo, () => setErroCatalogo(true));
   }, []);
   useEffect(carregaCatalogo, [carregaCatalogo]);
+
+  const mudaPref = useCallback((p: Partial<Preferencias>) => setPref((a) => { const n = { ...a, ...p }; guarda(n); return n; }), []);
+  useEffect(() => { if (pronto) { manda({ t: "sens", valor: pref.sensibilidade }); manda({ t: "calma", ligada: pref.calma }); } }, [pronto, manda, pref.sensibilidade, pref.calma]);
+  // Painel aberto não move o personagem: solta o que estava apertado.
+  useEffect(() => { if (painel) { solta(); manda({ t: "solta" }); } }, [painel, manda]);
+  const andou = (estado?.velocidade ?? 0) > 3;
+  useEffect(() => { if (andou && !pref.ajudaVista) { const t = setTimeout(() => mudaPref({ ajudaVista: true }), 4000); return () => clearTimeout(t); } }, [andou, pref.ajudaVista, mudaPref]);
 
   const foca = useCallback(() => tela.current?.focus({ preventScroll: true }), []);
   const fechaTudo = useCallback(() => { setPainel(null); setAviso(null); setSel(null); manda({ t: "sel", id: null }); foca(); }, [manda, foca]);
@@ -59,7 +69,7 @@ export default function Jogo({ servidor }: { servidor: string }) {
   const perto = catalogo?.locais.find((l) => l.id === estado?.perto) ?? null;
   const rua = useMemo(() => (catalogo && estado ? ruaMaisProxima(catalogo.ruas, estado.x, estado.y) : null), [catalogo, estado?.x, estado?.y]);
   const onde = loja ? loja.nome : rua && rua.metros < 45 ? rua.nome : "Dentro da quadra";
-  const acao = !estado || estado.aereo ? "" : estado.acao || (perto && perto.id !== sel ? `Ver ${perto.nome}` : "");
+  const acao = !estado || estado.aereo || (estado.movimento === "pedalando" && estado.velocidade > 6) ? "" : estado.acao || (perto && perto.id !== sel ? `Ver ${perto.nome}` : "");
   const h = hora ?? estado?.hora ?? 12;
   const mudaHora = (v: number) => { setHora(v); manda({ t: "hora", h: v }); };
   useEffect(() => { if (hora !== null && estado && Math.abs(estado.hora - hora) < 0.02) setHora(null); }, [estado, hora]);
@@ -86,6 +96,17 @@ export default function Jogo({ servidor }: { servidor: string }) {
               </div>
             )}
             {acao && <button className="hud-acao" onClick={() => manda({ t: "inter" })}><kbd>E</kbd>{acao}</button>}
+            {!pref.ajudaVista && !painel && !estado.aereo && (
+              <div className="hud-inicio" role="note">
+                <span><kbd>W A S D</kbd>andar</span><span><kbd>arrastar</kbd>olhar</span><span><kbd>E</kbd>interagir</span><span><kbd>V</kbd>vista aérea</span>
+                <button className="hud-icone" aria-label="Fechar dica" onClick={() => mudaPref({ ajudaVista: true })}><Icone n="fechar" tam={13} /></button>
+              </div>
+            )}
+            {!estado.aereo && estado.movimento === "pedalando" && (
+              <p className="hud-bici" aria-label={`Bicicleta a ${Math.round(estado.velocidade)} quilômetros por hora`}>
+                <strong>{Math.round(estado.velocidade)}</strong> km/h<span><kbd>Espaço</kbd> freia</span><span><kbd>Shift</kbd> acelera</span>
+              </p>
+            )}
             {painel === "ajuda" && (
               <section className="hud-painel" aria-label="Controles">
                 <h2>Controles</h2>
@@ -100,6 +121,10 @@ export default function Jogo({ servidor }: { servidor: string }) {
                   {NIVEIS.map((n, i) => <button key={n} aria-pressed={estado.nivel === i} onClick={() => manda({ t: "q", nivel: i as 0 | 1 | 2 })}>{n}</button>)}
                 </div>
                 <p>{medida ? `Vídeo: ${medida.fps} quadros por segundo, ${medida.largura} × ${medida.altura}, ${medida.mbps.toFixed(0)} Mb/s` : "Medindo o vídeo…"}</p>
+                <h2 className="hud-sub">Câmera</h2>
+                <label className="hud-linha">Sensibilidade<input type="range" min="0.3" max="2.5" step="0.1" value={pref.sensibilidade} onChange={(e) => mudaPref({ sensibilidade: Number(e.target.value) })} /><output>{pref.sensibilidade.toFixed(1).replace(".", ",")}</output></label>
+                <label className="hud-linha"><input type="checkbox" checked={pref.calma} onChange={(e) => mudaPref({ calma: e.target.checked })} />Reduzir movimento da câmera</label>
+                <button className="hud-texto" onClick={() => { manda({ t: "volta" }); setPainel(null); }}>Voltar à última calçada segura</button>
                 <a href="?mapa">Abrir o mapa de alagamentos</a>
               </section>
             )}
