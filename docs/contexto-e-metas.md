@@ -4,7 +4,7 @@
 
 O objetivo é percorrer o KM 18 em terceira pessoa, reconhecer vias e destinos e investigar evidências de alagamento. A área é o recorte do projeto em Osasco. A representação mistura geometria cadastrada e arte ilustrativa. Os dados são locais sempre que possível, sem API paga. A experiência não fornece rota de emergência, laudo de risco nem previsão hidráulica.
 
-Em 15/12/2026, a referência é a versão 1.0, commit 18f3bee sincronizado em main. Há 1.868 volumes, 33 encaixes de módulos arquitetônicos, 208 trechos viários, 3.614 referências do IBGE e 205 locais. O Chrome do computador registrou 9 FPS em amostra pontual. Os resultados emulados não medem desempenho de um celular físico. A publicação de referência é [GitHub Pages](https://ognistie.github.io/Mapa3dKm18/).
+Em 15/12/2026, a referência é a versão 1.0, commit 18f3bee sincronizado em main. Há 1.868 volumes, 33 encaixes de módulos arquitetônicos, 208 trechos viários, 3.614 referências do IBGE e 205 locais. O Chrome do computador registrou 9 FPS em amostra pontual. Os resultados emulados não medem desempenho de um celular físico. Desde 22/12/2026 o produto é um jogo de navegador executado localmente ([docs/unreal.md](unreal.md)); não há publicação na internet.
 
 ## Entregas e critérios de saída
 
@@ -19,13 +19,13 @@ As linhas representam trabalho a verificar. A existência do código não encerr
 |1.4 · Navegação e acessibilidade|Grafo, HTTPS e aparelhos de teste|Conferir GPS contínuo com permissão, desligamento e recusa, localização fora do bairro, recálculo ao desviar, link de posição e restauração. Instalar PWA e reabrir mapa e passeio sem rede depois da primeira carga. Testar toque e rotação em Android e iOS.|
 |1.5 · Comunidade e operação|Servidor persistente, HTTPS e moderador designado|Testar cadastro, expiração, logout, envio de foto, duplicidade, rejeição de conteúdo inválido, moderação, remoção e isolamento de dados. Definir política de privacidade, retenção, atendimento, backup e restauração antes de abrir ao público.|
 |1.6 · Geografia e hidrologia|Fontes oficiais, licença e validação de campo|Distinguir registro histórico, relato, suscetibilidade e simulação. Verificar ambos os cruzamentos de 2011, obter rede de galerias, cotas, bocas de lobo e saídas com fonte. Validar pluviômetros, horários, ausência de dados e avisos do INMET. Comparar simulação com episódios conhecidos antes de qualquer uso operacional.|
-|2.0 · Coordenação técnica|Todos os critérios acima|Conferir publicação por GitHub Actions, instalação limpa, acesso pelo site, atribuições, documentação, teste de reversão e aprovação de riscos residuais. Não chamar o produto de réplica exata.|
+|2.0 · Coordenação técnica|Todos os critérios acima|Conferir testes no GitHub Actions, instalação limpa, acesso pelo navegador local, atribuições, documentação, teste de reversão e aprovação de riscos residuais. Não chamar o produto de réplica exata.|
 
 ## Caminho crítico e decisões
 
 1. Preservar a base de referência e medir primeiro. Geometria, física e orçamento de desenho condicionam a simulação e o teste físico. Acompanhar desempenho novamente após cada mudança gráfica.
 2. Em paralelo, validar fontes e implementar navegação local. Endereços não determinam portas. Linhas da ARTESP são intermunicipais, não abrangem todos os ônibus municipais. A posição animada é sintética.
-3. Separar publicação estática e API. A conta local e as fotos ficam no servidor operado pelo projeto. GitHub Pages não hospeda SQLite. Confirmar operador e tratamento de dados antes de habilitar o painel público. Evitar serviços pagos até existir decisão explícita de custo.
+3. Separar publicação estática e API. A conta local e as fotos ficam no servidor operado pelo projeto. O projeto não tem publicação na internet nesta fase. Confirmar operador e tratamento de dados antes de habilitar o painel público. Evitar serviços pagos até existir decisão explícita de custo.
 4. Validar as dependências externas antes de promover a versão. O fechamento exige evidências com data, responsável, versão, configuração e resultado por meta.
 
 ## Fontes e proveniência

@@ -1,4 +1,4 @@
-"""Auxiliares para criar Blueprints editaveis por texto (DSL do BlueprintToolset). Carregado por 04_jogo.py e 05_interface.py."""
+"""Auxiliares para criar Blueprints editaveis por texto (DSL do BlueprintToolset). Carregado por 04_jogo.py e 05_controle.py."""
 import unreal
 EL = unreal.EditorAssetLibrary; SO = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem); BF = unreal.SubobjectDataBlueprintFunctionLibrary
 _D = unreal.get_default_object(unreal.BlueprintDslToolset); _B = unreal.get_default_object(unreal.BlueprintToolset); JOGO = "/Game/KM18/Jogo"

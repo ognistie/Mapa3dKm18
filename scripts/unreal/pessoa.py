@@ -61,8 +61,8 @@ def faz(src, sai, fem):
         if hem: m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = hem; m.offset = -1; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="s")
         m = o.modifiers.new("d", "DECIMATE"); m.ratio = .34; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="d"); partes.append(o); return o
     # camiseta: solta na cintura, manga ate ~58% do braco; dobras de baixa frequencia
-    dob = n3(9, 0) * .0040 + n3(22, 7) * .0018; cint = ss(neck[2] - .22, 1.0, z); cam = ((tronco & (z > .905)) | (perna & (z > .905)) | (braco & (tb < .60))) & (z < neck[2] + .012) & ~(np.char.startswith(R, "neck") & (z > neck[2] + .004)); peca("Camisa", cam, np.where(braco, .010 + .008 * ss(.1, .6, tb), .009 + .013 * cint) + dob, .004)
-    cal = (perna | (R == "pelvis") | np.char.startswith(R, "spine_01") | (pe & (z > tn - .035))) & (z < 1.02) & (z > .035); d2 = .008 + .012 * ss(.60, .12, z) + dob * .8 + .004 * np.sin(z * 95 + n3(6, 3) * 6) * ss(.32, .1, z); peca("Calca", cal, d2, .004)
+    dob = n3(9, 0) * .0030 + n3(22, 7) * .0016; cint = ss(neck[2] - .22, 1.0, z); cam = ((tronco & (z > .905)) | (perna & (z > .905)) | (braco & (tb < .60))) & (z < neck[2] + .012) & ~(np.char.startswith(R, "neck") & (z > neck[2] + .004)); peca("Camisa", cam, np.where(braco, .007 + .006 * ss(.1, .6, tb), .006 + .009 * cint) + dob, .004)
+    cal = (perna | (R == "pelvis") | np.char.startswith(R, "spine_01") | (pe & (z > tn - .035))) & (z < 1.02) & (z > .035); d2 = .006 + .008 * ss(.60, .12, z) + dob * .8 + .004 * np.sin(z * 95 + n3(6, 3) * 6) * ss(.32, .1, z); peca("Calca", cal, d2, .004)
     def bota(W): W = W.copy(); W[:, 2] = np.maximum(W[:, 2], .001); return W
     sp = peca("Sapato", pe & (z < tn + .045), .007 + 0 * z, .003, bota); sp.data.materials.append(mat("Sola")); [setattr(p, "material_index", 1) for p in sp.data.polygons if p.center.z < .022]
     pel = (ant | mao | (braco & (tb > .42)) | np.char.startswith(R, "neck") | (R == "head") | (tronco & (z > neck[2] - .06))) & (z < b("head")[2] + .006)

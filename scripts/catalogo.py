@@ -1,0 +1,92 @@
+"""Catalogo unico do recorte jogavel: site e Unreal leem o mesmo public/data/catalogo.json.
+Uso: python scripts/catalogo.py            (usa os recortes guardados em .cache)
+     python scripts/catalogo.py --baixar   (consulta Overture Maps e OpenStreetMap; requer pip install duckdb)
+Presenca numa base nao comprova que o comercio esta aberto; por isso cada registro leva estado, fonte e data."""
+import json, math, os, re, sys, unicodedata, urllib.parse, urllib.request, datetime
+sys.stdout.reconfigure(encoding="utf-8")
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); C = lambda *p: os.path.join(RAIZ, *p); VERSAO = "2026-11-18.0"
+LON, LAT, K = -46.793872877353195, -23.530233920229968, 111320; KX = math.cos(math.radians(LAT)) * K
+RECORTE = (-420, -200, 220, 560)                     # metros ao redor do cruzamento Olavo Bilac x Minhoto: oeste, sul, leste, norte
+xy = lambda lon, lat: (round((lon - LON) * KX, 2), round((lat - LAT) * K, 2)); dentro = lambda a: RECORTE[0] < a[0] < RECORTE[2] and RECORTE[1] < a[1] < RECORTE[3]
+def baixar():
+    import duckdb
+    c = duckdb.connect(); c.execute("SET memory_limit='900MB'; SET threads=4; INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2'")
+    r = c.execute(f"""SELECT id, names.primary nome, (bbox.xmin+bbox.xmax)/2 lon, (bbox.ymin+bbox.ymax)/2 lat, confidence, basic_category cat, addresses[1].freeform ende, phones, websites, socials,
+        operating_status st, sources[1].dataset ds, sources[1].update_time up FROM read_parquet('s3://overturemaps-us-west-2/release/{VERSAO}/theme=places/type=place/*')
+        WHERE bbox.xmin BETWEEN -46.8067 AND -46.7882 AND bbox.ymin BETWEEN -23.5342 AND -23.5215"""); n = [d[0] for d in r.description]
+    json.dump([dict(zip(n, x)) for x in r.fetchall()], open(C(".cache/overture-locais.json"), "w", encoding="utf-8"), ensure_ascii=False, default=str)
+    A, B = "(-23.5345,-46.8067,-23.5225,-46.7882)", "(-23.5280,-46.8010,-23.5225,-46.7905)"; F = "(-23.5330,-46.8060,-23.5180,-46.7830)"
+    for arq, q in (("osm-pontos", f'way["building"]{B};way["highway"]{B};nwr["shop"]{A};nwr["amenity"]{A};'), ("osm-ferrovia", f'way["railway"]{F};nwr["public_transport"]{F};nwr["railway"="station"]{F};way["building"="train_station"]{F};')):
+        p = urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": f"[out:json][timeout:50];({q});out body geom;"}).encode(), {"User-Agent": "km18-local-build"})
+        open(C(f".cache/{arq}.json"), "wb").write(urllib.request.urlopen(p, timeout=60).read())
+if "--baixar" in sys.argv: os.makedirs(C(".cache"), exist_ok=True); baixar()
+OV = json.load(open(C(".cache/overture-locais.json"), encoding="utf-8")); OSM = json.load(open(C(".cache/osm-pontos.json"), encoding="utf-8"))["elements"]; CONSULTA = datetime.date.fromtimestamp(os.path.getmtime(C(".cache/overture-locais.json"))).isoformat()
+# rotulo e grupo por categoria da base; o que nao esta aqui nao e comercio nem servico ao publico e fica fora
+CAT = {g: dict(p.split(":") for p in t.split("|")) for g, t in {
+ "Alimentação": "restaurant:Restaurante|bar:Bar|casual_eatery:Lanches e doces|fast_food_restaurant:Lanchonete|food_and_beverage_store:Alimentos e bebidas|smoothie_juice_bar:Sucos e açaí|food_service:Serviço de alimentação|food_truck_stand:Barraca de comida|coffee_shop:Cafeteria|bakery:Padaria",
+ "Saúde": "pharmacy_and_drug_store:Farmácia|dental_clinic:Dentista|behavioral_or_mental_health_clinic:Psicologia|specialized_health_care:Clínica especializada|wellness_service:Bem-estar|fitness_studio:Estúdio de pilates|gym:Academia|sport_or_fitness_facility:Esporte|hospital:Hospital|health_care:Saúde",
+ "Beleza": "personal_or_beauty_service:Beleza e cuidados",
+ "Compras": "fashion_and_apparel_store:Roupas e acessórios|hardware_home_and_garden_store:Casa e construção|electronics_store:Eletrônicos|arts_crafts_and_hobby_store:Artesanato|specialty_store:Loja especializada|sporting_goods_store:Artigos esportivos|flowers_and_gifts_store:Presentes e papelaria|animal_and_pet_store:Loja para animais|warehouse_club_store:Atacado|shopping:Loja|shopping_mall:Galeria|musical_instrument_and_pro_audio_store:Instrumentos musicais|office_supply_store:Papelaria|toys_and_games_store:Brinquedos|convenience_store:Conveniência|grocery_store:Mercado",
+ "Veículos": "automotive_service:Serviço automotivo|vehicle_parts_store:Autopeças|auto_dealer:Venda de veículos|vehicle_dealer:Venda de veículos|gas_station:Posto de combustível",
+ "Serviços": "professional_service:Serviço profissional|real_estate_service:Imobiliária|financial_service:Serviço financeiro|event_or_party_service:Festas e eventos|animal_or_pet_service:Serviço para animais|home_service:Serviço para casa|technical_service:Assistência técnica|printing_service:Gráfica|bank_or_credit_union:Banco|laundry_service:Lavanderia|design_service:Design|attorney_or_law_firm:Advocacia|specialty_school:Curso|place_of_learning:Escola|education:Educação|travel_and_transportation:Viagem e transporte"}.items()}
+GRUPO = {k: (g, r) for g, d in CAT.items() for k, r in d.items()}; LOJA = dict(pharmacy=("Saúde", "Farmácia"), convenience=("Compras", "Conveniência"), frozen_food=("Compras", "Congelados"), beverages=("Serviços", "Festas e eventos"), events_venue=("Serviços", "Festas e eventos"), pet=("Compras", "Loja para animais"), beauty=("Beleza", "Beleza e cuidados"), bank=("Serviços", "Banco"), bar=("Alimentação", "Bar"), fuel=("Veículos", "Posto de combustível"), restaurant=("Alimentação", "Restaurante"), supermarket=("Compras", "Mercado"))
+ch = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", (s or "").lower())); DIA = dict(Mo="seg.", Tu="ter.", We="qua.", Th="qui.", Fr="sex.", Sa="sáb.", Su="dom.", PH="feriados")
+def horario(h):                                       # opening_hours do OSM em portugues; so formatos simples, o resto fica como esta na fonte
+    if not h: return None
+    if h == "24/7": return "24 horas, todos os dias"
+    if not re.fullmatch(r"[A-Za-z0-9:,;\- ]+", h): return h
+    h = re.sub(r"\b(PH) off\b", "fechado em feriados", h); h = re.sub(r"\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b", lambda m: DIA[m[1]], h); h = re.sub(r"(\.|feriados)-(?=[a-zá])", r"\1 a ", h); h = re.sub(r"(\d\d):00", r"\1h", h); h = re.sub(r"(\d\d):(\d\d)", r"\1h\2", h); return re.sub(r"(h\d*)-(\d)", r"\1 às \2", h).replace(",", ", ").replace("; ", " · ").replace("  ", " ")
+def fone(t):
+    d = re.sub(r"\D", "", t or ""); d = d[2:] if d.startswith("55") and len(d) > 11 else d
+    if d.startswith("0800") or d.startswith("800"): d = d if d[0] == "0" else "0" + d; return f"{d[:4]} {d[4:7]} {d[7:]}"
+    if d[:4] in ("4002", "4003", "4004", "3003") and len(d) == 8: return f"{d[:4]}-{d[4:]}"
+    return f"({d[:2]}) {d[2:-4]}-{d[-4:]}" if len(d) in (10, 11) else None
+url = lambda u: u if u and re.match(r"https?://[^/]+\.[a-z]{2,}", u) and not re.search(r"//(www\.)?(hotmail|gmail|outlook|yahoo)\.", u) else None
+ALIAS = {"Mini Extra": "Minimercado Extra", "Bank of Brazil": "Banco do Brasil"}
+MINUS = {"Ii": "II", "Iii": "III", "Km": "KM", "Dr": "Dr.", "E": "e", "Da": "da", "Do": "do", "De": "de", "Na": "na", "Dos": "dos"}
+def nome(s): s = " ".join(s.split()); s = ALIAS.get(s, s); return " ".join(MINUS.get(w.capitalize(), w.capitalize()) for w in s.split()) if s.isupper() and len(s) > 6 or re.search(r"[a-zà-ú][A-ZÀ-Ú]{2}|[A-ZÀ-Ú]Í", s) else s
+L = []
+for p in OV:
+    at = xy(p["lon"], p["lat"])
+    if p["cat"] not in GRUPO or p["confidence"] < .75 or not dentro(at) or p["st"] in ("permanently_closed", "temporarily_closed") or not p["nome"]: continue
+    g, r = GRUPO[p["cat"]]; so = [u for u in (p["websites"] or []) + (p["socials"] or []) if url(u)]
+    L.append(dict(id="overture-" + p["id"], nome=nome(p["nome"]), grupo=g, tipo=r, endereco=p["ende"], at=at, lon=p["lon"], lat=p["lat"], telefone=next((f for f in map(fone, p["phones"] or []) if f), None), site=next((u for u in so if not re.search("facebook|instagram|wa.me|linktr", u)), None), redes=[u for u in so if re.search("facebook|instagram|wa.me", u)][:2], horario=None,
+        fontes=[dict(nome="Overture Maps", url=f"https://explore.overturemaps.org/?id={p['id']}", data=str(p["up"])[:10], licenca="CDLA-Permissive-2.0")]))
+par = lambda a, b: ch(a)[:7] == ch(b)[:7] or (min(len(ch(a)), len(ch(b))) > 3 and (ch(a) in ch(b) or ch(b) in ch(a)))
+for e in OSM:
+    t = e.get("tags", {}); k = t.get("shop") or t.get("amenity")
+    if "name" not in t or k not in LOJA: continue
+    G = e.get("geometry") or [e]; lon, lat = sum(q["lon"] for q in G) / len(G), sum(q["lat"] for q in G) / len(G); at = xy(lon, lat)
+    if not dentro(at): continue
+    f = dict(nome="OpenStreetMap", url=f"https://www.openstreetmap.org/{e['type']}/{e['id']}", data=t.get("check_date"), licenca="ODbL"); ide = f"osm-{e['type']}-{e['id']}"; m = next((x for x in L if par(x["nome"], t["name"]) and math.dist(x["at"], at) < 90), None); g, r = LOJA[k]
+    if m: m["outrosIds"] = [m["id"]]; m["id"] = ide; m["fontes"].append(f); m.update(nome=t["name"], at=at, lon=lon, lat=lat, grupo=g, tipo=r)
+    else: m = dict(id=ide, nome=t["name"], grupo=g, tipo=r, endereco=" ".join(filter(None, (t.get("addr:street"), t.get("addr:housenumber")))) or None, at=at, lon=lon, lat=lat, telefone=None, site=None, redes=[], horario=None, fontes=[f]); L.append(m)
+    m["telefone"] = m["telefone"] or fone(t.get("phone")); m["site"] = m["site"] or url(t.get("website"))
+    if t.get("opening_hours"): m["horario"] = dict(texto=horario(t["opening_hours"]), fonte="OpenStreetMap")
+# conferencias feitas a mao em paginas publicas; divergencia fica registrada em vez de escolhida
+CONF = {"Legiao Rock'n Beer": dict(nome="Legião Rock'n Beer", fontes=[dict(nome="BaresSP", url="https://baressp.com.br/bares/legiao-rockn-beer", data="2026-12-22", licenca=None)], horario=dict(texto="Fontes divergem. BaresSP: ter. a qui. e dom. 17h às 00h, sex. e sáb. 17h às 02h. Confirme por telefone.", fonte="BaresSP")),
+ "Oxxo": dict(estado="divergente", nota="O OpenStreetMap indica a Av. Olavo Bilac; o Overture, a R. Prof. José Azevedo Minhoto, 324.", outro="ff"), "Swift": dict(fontes=[dict(nome="Tiendeo", url="https://www.tiendeo.com.br/Lojas/osasco/av-prof-jose-azevedo-minhoto/240008", data="2026-12-22", licenca=None)])}
+INTERIOR = {"Legião Rock'n Beer": "bar", "Swift": "congelados", "Drogaria São Paulo": "farmacia", "Oxxo": "conveniencia", "Minimercado Extra": "mercado", "Salão Ponto Chic": "salao"}
+for m in L:
+    c = CONF.get(m["nome"], {}); m["fontes"] += c.get("fontes", []); m["nome"] = c.get("nome", m["nome"]); m["horario"] = c.get("horario", m["horario"])
+    m["estado"] = c.get("estado") or ("duas-fontes" if len({f["nome"] for f in m["fontes"]}) > 1 else "uma-fonte"); m["entrada"] = None
+    if c.get("nota"): m["nota"] = c["nota"]
+    if m["nome"] in INTERIOR: m["interior"] = INTERIOR[m["nome"]]      # lojas em que se entra no jogo; arranjo interno ilustrativo
+FERRO = json.load(open(C(".cache/osm-ferrovia.json"), encoding="utf-8"))["elements"]; est = next(e for e in FERRO if e["id"] == 4593692582)
+L += [dict(id="osm-node-4593692582", nome="Estação Comandante Sampaio", grupo="Transporte", tipo="Trem · Linha 8-Diamante", endereco="Av. dos Autonomistas, 5100", at=xy(est["lon"], est["lat"]), lon=est["lon"], lat=est["lat"], telefone=None, site="https://trilhos.motiva.com.br/viamobilidade8e9/linha-8---diamante/comandante-sampaio/", redes=[], horario=None, estado="duas-fontes", entrada=None,
+      nota="Próximas partidas: consulte o site da operadora. O jogo não mostra horários.", fontes=[dict(nome="OpenStreetMap", url="https://www.openstreetmap.org/node/4593692582", data=None, licenca="ODbL"), dict(nome="ViaMobilidade", url="https://trilhos.motiva.com.br/viamobilidade8e9/linha-8---diamante/comandante-sampaio/", data="2026-12-14", licenca=None)]),
+      dict(id="osm-node-13446096248", nome="Parada de ônibus · Av. Olavo Bilac", grupo="Transporte", tipo="Ônibus", endereco="Avenida Olavo Bilac", at=(-83.4, 32.8), lon=LON - 83.4 / KX, lat=LAT + 32.8 / K, telefone=None, site=None, redes=[], horario=None, estado="uma-fonte", entrada=None, nota="Linhas e horários indisponíveis: nenhuma fonte verificada.", fontes=[dict(nome="OpenStreetMap", url="https://www.openstreetmap.org/node/13446096248", data="2026-01-10", licenca="ODbL")])]
+# ids do catalogo anterior continuam validos: o que a triagem nova deixou de fora volta com a fonte original
+ANT = json.load(open(C("art/unreal/trecho.json"), encoding="utf-8"))["places"]; tem = {m["id"] for m in L} | {i for m in L for i in m.get("outrosIds", [])}; print("ids anteriores ausentes:", [(p["name"], p["category"]) for p in ANT if p["id"] not in tem])
+RUAS = {}
+for s in json.load(open(C("art/unreal/trecho.json"), encoding="utf-8"))["streets"]:
+    P = [p for p in s["line"] if dentro(p)]
+    if s["name"] and len(P) > 1 and s["kind"] not in ("footway", "path", "steps"): RUAS.setdefault(s["name"], []).append([[round(k, 1) for k in p] for p in P])
+ruas = sorted((dict(nome=n, at=min((p for l in L_ for p in l), key=lambda p: math.hypot(p[0] + 27, p[1] - 31)), linhas=L_) for n, L_ in RUAS.items() if "sem nome" not in n.lower()), key=lambda r: r["nome"])
+L.sort(key=lambda m: ch(m["nome"])); assert len({m["id"] for m in L}) == len(L), "id repetido"
+json.dump(dict(esquema=2, consulta=CONSULTA, recorte=dict(origem=dict(lon=LON, lat=LAT), metros=RECORTE), aviso="Presença numa base não comprova funcionamento. Entradas físicas não foram verificadas em campo.", ruas=ruas, locais=L), open(C("public/data/catalogo.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
+# ferrovia e construcoes ao norte da Autonomistas, para o gerador do cenario
+ml = lambda e: [list(xy(q["lon"], q["lat"])) for q in e["geometry"]]; perto = lambda P: any(-640 < p[0] < 640 and -640 < p[1] < 690 for p in P); T = lambda e, k, v=None: k in e.get("tags", {}) and (v is None or e["tags"][k] == v)
+json.dump(dict(fonte="OpenStreetMap (ODbL)", consulta=CONSULTA, trilhos=[ml(e) for e in FERRO if e["type"] == "way" and T(e, "railway", "rail") and perto(ml(e))], plataformas=[dict(id=e["id"], linha=ml(e)) for e in FERRO if e["type"] == "way" and T(e, "railway", "platform") and e["id"] in (464231208, 464231209, 464231216, 464231217)],
+    predio=next(ml(e) for e in FERRO if e["id"] == 162291270), construcoes=[dict(id=f"osm-way-{e['id']}", anel=ml(e)[:-1], pisos=e["tags"].get("building:levels")) for e in OSM if e["type"] == "way" and T(e, "building") and e["id"] != 162291270]), open(C("art/unreal/ferrovia.json"), "w", encoding="utf-8", newline="\n"))
+import collections; print(len(L), "locais", collections.Counter(m["estado"] for m in L), collections.Counter(m["grupo"] for m in L), "com telefone", sum(bool(m["telefone"]) for m in L), "site", sum(bool(m["site"]) for m in L), "horario", sum(bool(m["horario"]) for m in L), "ruas", len(ruas))

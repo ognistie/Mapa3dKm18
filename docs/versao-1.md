@@ -7,7 +7,7 @@ A entrega reúne os incrementos do roteiro em uma versão integrada.
 - 0.5 — Em Ajustes, selecione dia, noite, chuva, tempo regional ou ciclo de dois minutos. O modo regional usa a estimativa Open-Meteo ao selecionar. Em falha, mantém luz diurna. Os veículos percorrem trechos retos amostrados e aguardam quando o avatar está à frente. O modelo não representa tráfego real, semáforos sincronizados ou rotas completas.
 - 0.6 — Em Mudar local, busque rua e número, por exemplo Rua Antônio Zanco 41. O GPS requer permissão e HTTPS ou localhost. A posição é usada uma vez, sem rastreamento. O ponto de chegada e as rotas virtuais usam a malha viária. A estrela grava o destino localmente. Um toque no minimapa abre a via mais próxima.
 - 0.7 — No passeio, abra Ajustes para registrar a posição virtual com a data atual. Em Alagamentos, consulte ou exclua os relatos. Os dados ficam no armazenamento local da origem e podem desaparecer ao limpar o navegador. Não há denúncia oficial, envio a terceiros ou verificação independente.
-- 1.0 — Para GitHub Pages, compile com `npm run build -- --base=/Mapa3dKm18/`. Publique o conteúdo de dist na raiz de gh-pages. A compilação local padrão continua disponível com `npm run build`.
+- 1.0 — A publicação no GitHub Pages foi retirada em 22/12/2026 a pedido. O conteúdo que estava no ar ficou guardado na ramificação `arquivo/site-v1.0`. A compilação local continua com `npm run build`.
 
 ## Fontes e reprodução
 

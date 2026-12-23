@@ -1,5 +1,5 @@
 // Site local com o Unreal dentro: abre o site, o servidor de sinalizacao e o jogo sem janela. Tudo escuta so em 127.0.0.1.
-// Uso: npm run local [-- --sem-abrir] [--largura 1792 --altura 816]. Usa o pacote de Empacotar.ps1, se existir;
+// Uso: npm run local [-- --sem-abrir] [--largura 1760 --altura 832]. Usa o pacote de Empacotar.ps1, se existir;
 // senao, o Unreal instalado (KM18_UNREAL muda a pasta).
 import { spawn } from 'node:child_process';
 import { createServer as http } from 'node:http';
@@ -49,7 +49,7 @@ await site.listen();
 
 const processo = spawn(jogo, [
   ...(empacotado ? [] : [resolve('unreal/KM18/KM18.uproject'), '-game', '-nosplash']),
-  '-RenderOffscreen', '-Windowed', '-ForceRes', `-ResX=${opcao('largura', 1792)}`, `-ResY=${opcao('altura', 816)}`,
+  '-RenderOffscreen', '-Windowed', '-ForceRes', `-ResX=${opcao('largura', 1760)}`, `-ResY=${opcao('altura', 832)}`,
   `-PixelStreamingConnectionURL=ws://${HOST}:${TRANSMISSOR}`, '-PixelStreamingID=KM18', '-PixelStreamingWebRTCFps=60',
   '-ExecCmds=t.MaxFPS 60', '-Unattended',
 ], { stdio: 'ignore' });

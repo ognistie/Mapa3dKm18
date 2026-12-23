@@ -1,0 +1,130 @@
+/* O cenário ocupa a tela inteira; a interface é uma camada fina, com um só material (tinta translúcida) e um só destaque (âmbar). */
+.jogo { --vidro: #101816e0; --linha: #ffffff1a; --leve: #ffffff12; --fraco: #a9b6b1; position: fixed; inset: 0; background: #0b1110; color: var(--papel); font: 400 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-feature-settings: "tnum"; }
+.jogo-tela { position: absolute; inset: 0; outline: none; overflow: hidden; }
+.jogo-tela video { width: 100%; height: 100%; }
+/* O mapa de alagamentos tem estilos por elemento; aqui eles voltam ao zero com a menor força possível. */
+.jogo :where(h1, h2, p, dl, dt, dd, ul, header) { margin: 0; padding: 0; border: 0; color: inherit; font-size: inherit; }
+.jogo :where(ul) { list-style: none; }
+.jogo :where(dl) { display: block; }
+.jogo :where(button) { font: inherit; color: inherit; background: none; border: 0; border-radius: 7px; padding: 0; cursor: pointer; min-height: 0; box-shadow: none; }
+.jogo a { color: var(--papel); text-decoration: underline; text-decoration-color: #ffffff55; text-underline-offset: 3px; }
+.jogo a:hover { text-decoration-color: var(--ambar); }
+.jogo :is(button, a, input, summary):focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; }
+.jogo kbd { font: 500 11px/18px inherit; font-family: inherit; min-width: 18px; padding: 0 5px; text-align: center; border: 1px solid #ffffff2e; border-radius: 5px; color: var(--fraco); display: inline-block; }
+
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud::before { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(#0009, transparent); }
+.hud > *, .hud-topo > *, .hud-base > * { pointer-events: auto; }
+.hud > .hud-topo, .hud > .hud-base { pointer-events: none; }
+.hud :is(.hud-campo, .hud-achados, .hud-ficha, .hud-painel, .hud-aviso, .hud-barra, .hud-mapa, .hud-tempo) { background: var(--vidro); border: 1px solid var(--linha); backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 10px 34px #0005; }
+.hud-icone { display: grid; place-content: center; width: 32px; height: 32px; color: var(--fraco); flex: none; }
+.hud-icone:hover, .hud-icone[aria-expanded="true"] { background: var(--leve); color: var(--papel); }
+
+.hud-topo { position: absolute; inset: 16px 16px auto; display: flex; align-items: flex-start; gap: 16px; z-index: 3; }
+.hud-marca { font-size: 19px; font-weight: 680; letter-spacing: -.03em; line-height: 40px; white-space: nowrap; text-shadow: 0 1px 8px #000a; }
+.hud-marca span { margin-left: 8px; font-size: 14px; font-weight: 400; letter-spacing: 0; opacity: .85; }
+.hud-busca { position: relative; width: min(380px, 40vw); }
+.hud-campo { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 13px; border-radius: 10px; color: var(--fraco); }
+.jogo .hud-campo:focus-within { border-color: var(--ambar); }
+.jogo .hud-campo input:focus-visible { outline: none; }
+.hud-campo input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--papel); font: inherit; padding: 0; }
+.hud-campo input::placeholder { color: var(--fraco); opacity: 1; }
+.hud-campo kbd { margin-right: 6px; }
+.hud-achados { position: absolute; top: 46px; left: 0; right: 0; border-radius: 12px; overflow: hidden; }
+.hud-grupos { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; border-bottom: 1px solid var(--linha); }
+.hud-grupos button { font-size: 12px; padding: 3px 9px; color: var(--fraco); background: var(--leve); }
+.hud-grupos button:hover { color: var(--papel); }
+.hud-grupos button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); }
+.hud-achados ul { max-height: min(46vh, 420px); overflow: auto; padding: 6px; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; }
+.hud-achados li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+.hud-achados li[aria-selected="true"] { background: #ffffff17; }
+.hud-achados li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-achados li small { color: var(--fraco); font-size: 12px; white-space: nowrap; }
+.hud-nada { padding: 14px 16px 18px; color: var(--fraco); }
+.hud-rodape { padding: 8px 16px; border-top: 1px solid var(--linha); font-size: 12px; color: var(--fraco); }
+.hud-tempo { margin-left: auto; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 10px; white-space: nowrap; }
+.hud-tempo span { color: var(--fraco); font-size: 13px; }
+.hud-erro { height: 40px; padding: 0 14px; background: #4a1f17; border-radius: 10px; }
+
+.hud-ficha { position: absolute; top: 72px; left: 16px; width: 332px; max-height: calc(100% - 72px - 220px); overflow: auto; border-radius: 14px; padding: 18px; z-index: 2; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; animation: hud-entra .18s ease-out; }
+@keyframes hud-entra { from { opacity: 0; transform: translateY(6px); } }
+.hud-ficha header { display: flex; justify-content: space-between; gap: 10px; }
+.hud-ficha header p { color: var(--fraco); font-size: 13px; }
+.hud-ficha h2 { font-size: 20px; font-weight: 640; letter-spacing: -.02em; line-height: 1.25; margin-top: 2px; color: var(--papel); overflow-wrap: anywhere; }
+.hud-ficha header .hud-icone { margin: -6px -8px 0 0; }
+.hud-principal { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 38px; margin-top: 14px; background: var(--ambar); color: var(--tinta); font-weight: 600; border-radius: 9px; }
+.hud-principal:hover { background: #f2c46c; }
+.hud-ficha dl { display: grid; grid-template-columns: 78px 1fr; gap: 9px 12px; margin-top: 16px; }
+.hud-ficha dt { color: var(--fraco); }
+.hud-ficha :is(dt, dd) { font-size: 13px; line-height: 1.45; min-width: 0; }
+.hud-ficha dd small { display: block; color: var(--fraco); font-size: 12px; margin-top: 2px; }
+.hud-fone { display: flex; align-items: center; gap: 4px; }
+.hud-fone .hud-icone { width: 26px; height: 26px; margin: -4px 0; }
+.hud-fone [role="status"] { font-size: 12px; color: var(--ambar); }
+.hud-links { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.hud-nota { margin-top: 14px; padding: 10px 12px; background: var(--leve); border-radius: 9px; font-size: 13px; color: #d3dbd7; }
+.hud-ficha details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--linha); font-size: 13px; }
+.hud-ficha summary { cursor: pointer; display: flex; align-items: center; gap: 8px; color: #d3dbd7; border-radius: 5px; }
+.hud-ficha details :is(ul, p) { margin-top: 10px; color: var(--fraco); }
+.hud-ficha details li { display: flex; justify-content: space-between; padding: 2px 0; }
+.hud-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--fraco); flex: none; }
+.hud-ponto.duas-fontes { background: #6cc08b; }
+.hud-ponto.divergente { background: var(--ambar); }
+
+.hud-base { position: absolute; inset: auto 16px 16px; display: flex; align-items: flex-end; gap: 12px; }
+.hud-mapa { width: 172px; height: 172px; border-radius: 14px; overflow: hidden; flex: none; }
+.hud-mapa svg { width: 100%; height: 100%; display: block; }
+.mapa-rua { fill: none; stroke: #ffffff52; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.mapa-borda { fill: none; stroke: #ffffff30; stroke-width: 1.5; stroke-dasharray: 6 6; }
+.mapa-loja { fill: var(--ambar); }
+.mapa-trem { fill: #7fb6e6; }
+.mapa-alvo { fill: none; stroke: var(--ambar); stroke-width: 3; }
+.mapa-eu { fill: var(--papel); stroke: #0b1110; stroke-width: 1.4; }
+.hud-barra { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 8px 0 16px; border-radius: 12px; margin: 0 auto; max-width: 100%; }
+.hud-onde { min-width: 150px; max-width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
+.hud-opcoes { display: flex; padding: 2px; background: var(--leve); border-radius: 9px; }
+.hud-opcoes button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; color: var(--fraco); flex: 1; }
+.hud-opcoes button:hover { color: var(--papel); }
+.hud-opcoes button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); font-weight: 550; }
+.hud-hora { display: flex; align-items: center; gap: 9px; padding: 0 10px; color: var(--fraco); }
+.hud-hora input { width: 128px; accent-color: var(--papel); cursor: pointer; }
+.hud-hora output { color: var(--papel); min-width: 40px; }
+.hud-base::after { content: ""; width: 172px; flex: 0 1 172px; }
+
+.hud-acao { position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 10px; background: var(--papel); color: var(--tinta); border-radius: 10px; font-weight: 550; box-shadow: 0 8px 26px #0006; max-width: 80vw; white-space: nowrap; }
+.hud-acao kbd { background: var(--tinta); color: var(--papel); border-color: transparent; line-height: 20px; min-width: 20px; }
+.hud-aviso { position: absolute; bottom: 136px; left: 50%; transform: translateX(-50%); width: min(420px, 86vw); padding: 14px 44px 14px 16px; border-radius: 12px; }
+.hud-aviso p { color: #d3dbd7; margin-top: 3px; }
+.hud-aviso .hud-icone { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; }
+.hud-painel { position: absolute; right: 16px; bottom: 76px; width: 320px; padding: 18px; border-radius: 14px; animation: hud-entra .18s ease-out; }
+.hud-painel h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--papel); }
+.hud-painel > p { margin-top: 12px; color: var(--fraco); font-size: 13px; }
+.hud-painel > a { display: inline-block; margin-top: 12px; font-size: 13px; }
+.hud-teclas > div { display: grid; grid-template-columns: 118px 1fr; padding: 4px 0; }
+.hud-teclas dd { color: #d3dbd7; }
+
+.jogo-espera { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; background: #0b1110; padding: 24px; }
+.jogo-espera p { font-size: 18px; font-weight: 560; letter-spacing: -.01em; }
+.jogo-espera small { color: var(--fraco); font-size: 14px; max-width: 42ch; }
+.jogo-espera button { margin-top: 14px; height: 38px; padding: 0 18px; background: var(--ambar); color: var(--tinta); font-weight: 600; border-radius: 9px; }
+.jogo-fio { width: 160px; height: 2px; margin-bottom: 18px; background: linear-gradient(90deg, transparent, var(--ambar), transparent) 0 0 / 60% 100% no-repeat #ffffff14; animation: jogo-fio 1.5s ease-in-out infinite; }
+@keyframes jogo-fio { from { background-position: -160px 0; } to { background-position: 220px 0; } }
+@media (prefers-reduced-motion: reduce) { .jogo * { animation: none; } }
+
+@media (max-width: 1000px) {
+  .hud-base::after, .hud-tempo span { display: none; }
+  .hud-onde { min-width: 0; }
+}
+@media (max-width: 760px) {
+  .hud-topo { inset: 10px 10px auto; gap: 10px; }
+  .hud-marca span, .hud-campo kbd, .hud-hora input, .hud-onde { display: none; }
+  .hud-busca { width: auto; flex: 1; }
+  .jogo .hud-mapa { width: 104px; height: 104px; }
+  .hud-base { inset: auto 10px 10px; }
+  .hud-barra { padding: 0 4px; gap: 0; }
+  .hud-base { gap: 6px; }
+  .hud-hora { padding: 0 6px; gap: 5px; }
+  .hud-acao { bottom: 126px; }
+  .hud-ficha { top: auto; bottom: 126px; left: 10px; width: auto; right: 10px; max-height: 44%; }
+  .hud-painel { right: 10px; left: 10px; width: auto; }
+}

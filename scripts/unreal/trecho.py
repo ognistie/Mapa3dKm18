@@ -1,11 +1,12 @@
 """Monta o trecho Olavo Bilac / Azevedo Minhoto / Gasparino Lunardi / Hildebrando de Lima e o entorno.
 blender -b --factory-startup --python scripts/unreal/trecho.py
 Fontes: art/unreal/trecho.json (pegadas, eixos e relevo) e satelite.json (alturas, copas, maos, lombadas e faixas). Divisao de lotes, fachadas, cores e recuos sao aproximacao visual."""
-import sys, os, math, json, random, time, glob
+import sys, os, math, json, random, time, glob, hashlib, pickle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
 from malha import Malha, exporta
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/unreal"); T = json.load(open(ROOT + "/trecho.json", encoding="utf-8")); T0 = time.time(); SAT = json.load(open(ROOT + "/satelite.json", encoding="utf-8"))
+import lojas
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/unreal"); T = json.load(open(ROOT + "/trecho.json", encoding="utf-8")); T0 = time.time(); SAT = json.load(open(ROOT + "/satelite.json", encoding="utf-8")); FER = json.load(open(ROOT + "/ferrovia.json", encoding="utf-8")); CATALOGO = json.load(open(ROOT + "/../../public/data/catalogo.json", encoding="utf-8"))
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 HX, HY0, HY1 = 165, -150, 185                     # retangulo de detalhe
 S = 2.6                                          # calcada
@@ -132,6 +133,11 @@ def parcela(q, nivel, hero):
             f = dir_[0]
         if f: LOTES.append(dict(q=f, fundo=not faces_rua(f), hero=hero))
     for k in res: parcela(k, nivel + 1, hero)
+for c in FER["construcoes"]:                                           # norte da Autonomistas, OpenStreetMap; no fim da lista para nao mudar os lotes anteriores
+    q = [tuple(p) for p in c["anel"]]; q = q if area(q) > 0 else q[::-1]; m = (sum(p[0] for p in q) / len(q), sum(p[1] for p in q) / len(q))
+    if area(q) > 20 and max(abs(m[0]), abs(m[1])) < 640 and not any(dentro(m, b["ring"]) or math.dist(m, b["center"]) < 9 for b in T["buildings"]): T["buildings"].append(dict(id=c["id"], ring=q, center=m, area=area(q)))
+LARGO = (-179., 453., -140., 481.)                                       # frente da estacao: o cadastro tem um telhado de cobertura aqui; fica livre para a chegada a pe
+T["buildings"] = [b for b in T["buildings"] if not any(LARGO[0] < x < LARGO[2] and LARGO[1] < y < LARGO[3] for x, y in (*b["ring"], b["center"]))]
 for b in T["buildings"]:
     q = limpa(b["ring"]); cx, cy = b["center"]; hero = abs(cx) < HX and HY0 < cy < HY1
     d, _, _ = sdf(q, True); q = [tuple(leva(p, S + .05)) if k < S + .05 else p for p, k in zip(q, d)]; q = limpa(q)
@@ -158,8 +164,12 @@ for p in LOC:
         i, ln, d, n = max(l["fr"], key=lambda f: f[1]); a, b = l["q"][i], l["q"][(i + 1) % len(l["q"])]; m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); k = math.dist(m, p["at"]) + (0 if l.get("marco") != p["name"] else -200) + (200 if l.get("marco") and l["marco"] != p["name"] else 0)
         if best is None or k < best[0]: best = (k, l, m, n)
     if best and best[0] < 32: usados[best[1]["id"]] = p; best[1]["local"] = p; p["fachada"] = [best[2][0] + best[3][0] * .3, best[2][1] + best[3][1] * .3]; p["associacao"] = f"lote mais proximo, {max(0, best[0]):.0f} m; aproximada"
+for l in LOTES:
+    if "local" in l and l["local"]["name"] in lojas.TIPOS:
+        l["explora"] = lojas.TIPOS[l["local"]["name"]]; l["sala"] = lojas.sala(l, dentro)
+        if not l["sala"]: del l["sala"], l["explora"]
 # ---------------------------------------------------------------- construcao
-INST = []; RAMPAS = []; OBST = []
+INST = []; RAMPAS = []; OBST = []; INTERIORES = []; CHAO_BAIXO = []; TREPA = []; VASOS = []
 def inst(n, x, y, z, yaw=0, s=1., c=(1, 1, 1)): INST.append([n, round(x, 3), round(y, 3), round(z, 3), round(math.degrees(yaw), 2), round(s, 3), *[round(k, 3) for k in c]])
 _AL = SAT["altura"]; _AD = np.array(_AL["dm"], float).reshape(_AL["n"], _AL["n"]) / 10
 def altura_sat(q):
@@ -172,7 +182,7 @@ FORTE = [hx(h) for h in "B5382A 1F4E79 E0A526 2F6B4F 6B2737 D9622B 27313A F2F0EA
 BASE = [hx(h) for h in "7B6A58 5F6468 8A4B36 A39A8A 4A4F52 6E5A48".split()]; FERRO = [hx(h) for h in "F2F2EE 2B2E31 6A4A35 8C9094 F2F2EE 3B4A3F".split()]
 class Parede:
     """Plano de fachada com vaos reais; u ao longo da aresta, z vertical, d para fora."""
-    def __init__(s, m, a, b, z0): s.m = m; s.a = a; s.l = math.dist(a, b); s.t = ((b[0] - a[0]) / s.l, (b[1] - a[1]) / s.l); s.n = (s.t[1], -s.t[0]); s.z = z0; s.yaw = math.atan2(s.t[1], s.t[0]); s.v = []
+    def __init__(s, m, a, b, z0): s.m = m; s.a = a; s.l = math.dist(a, b); s.t = ((b[0] - a[0]) / s.l, (b[1] - a[1]) / s.l); s.n = (s.t[1], -s.t[0]); s.z = z0; s.yaw = math.atan2(s.t[1], s.t[0]); s.v = []; s.abertos = []
     def P(s, u, z, d=0): return (s.a[0] + s.t[0] * u + s.n[0] * d, s.a[1] + s.t[1] * u + s.n[1] * d, s.z + z)
     def vao(s, u, z, w, h, mod=None, c=(1, 1, 1)):
         s.v.append((u - w / 2, u + w / 2, z, z + h))
@@ -190,6 +200,7 @@ class Parede:
             if run is not None: s.q(run, s.l, z0, z1, mat, tint, su)
         for x0, x1, z0, z1 in s.v:
             for q in ([(x0, z0, 0), (x0, z0, -prof), (x0, z1, -prof), (x0, z1, 0)], [(x1, z0, -prof), (x1, z0, 0), (x1, z1, 0), (x1, z1, -prof)], [(x0, z1, 0), (x0, z1, -prof), (x1, z1, -prof), (x1, z1, 0)], [(x0, z0, -prof), (x0, z0, 0), (x1, z0, 0), (x1, z0, -prof)], [(x0, z0, -prof), (x1, z0, -prof), (x1, z1, -prof), (x0, z1, -prof)]):
+                if prof == 0 or ((x0, x1, z0, z1) in s.abertos and q[0][2] == q[1][2] == q[2][2] == -prof): continue
                 s.m.face([s.P(u, z, d) for u, z, d in q], mat if q[2][2] != -prof or q[1][2] != -prof or q[0][2] != -prof else "Escuro", tint)
     def q(s, u0, u1, z0, z1, mat, tint, su, d=0): s.m.face([s.P(u0, z0, d), s.P(u1, z0, d), s.P(u1, z1, d), s.P(u0, z1, d)], mat, tint, dirt=[su(z0), su(z0), su(z1), su(z1)] if callable(su) else su)
     def caixa(s, u0, u1, z0, z1, d0, d1, mat, tint=(1, 1, 1), dirt=0., furos=False):
@@ -207,10 +218,14 @@ def fachada(l, W, H, pisos, tipo, est, det):
     """Composicao da frente. Retorna altura do terreo."""
     r = l["r"]; L = W.l; cor, base, ferro, forte = est["cor"], est["base"], est["ferro"], est["forte"]; jan = est["jan"]; terreo = pisos[0]; loja = tipo in ("comercio", "mercado")
     if loja:
-        n = max(1, int((L - .5) / 3.35)); lw = 3.0 if L >= 3.5 else 2.4
+        n = max(1, int((L - .5) / 3.35)); lw = 3.0 if L >= 3.5 else 2.4; expl = "sala" in l and l["sala"]["face"] == l["_face"]
+        if expl:                                                      # loja em que se entra: vaos reais, com sobra fechada por porta de rolo
+            lojas.frente(l, W, inst); s_ = l["sala"]
+            for a, b in ((0, s_["u0"]), (s_["u1"], L)):
+                for i in range(int((b - a - .3) / 3.3)): W.vao(a + (b - a) * (i + .5) / int((b - a - .3) / 3.3), .02, 3.0, 2.8, "SM_PortaRolo_300x280", est["rolo"])
         if L >= 2.9:
             passo = (L - .3) / n; esc = r.randrange(n) if n > 2 and len(pisos) > 1 else -1; aberto = "local" in l or r.random() < .45
-            for i in range(n):
+            for i in range(0 if expl else n):
                 u = .15 + passo * (i + .5)
                 if i == esc: W.vao(u, .02, .95, 2.35, "SM_Portao_Lambril_095", ferro); continue
                 w = lw if passo > 3.1 else 2.4; mod = (r.choice(["SM_Vitrine_Porta_300x280", "SM_Vitrine_300x280", "SM_Vitrine_Branca_300x280", "SM_PortaRolo_Meia_300x280"]) if aberto else "SM_PortaRolo_300x280") if w > 2.9 else ("SM_Vitrine_240x280" if aberto else "SM_PortaRolo_240x280")
@@ -220,8 +235,9 @@ def fachada(l, W, H, pisos, tipo, est, det):
                 if det > 1 and not aberto and r.random() < .3: inst("SM_Toldo_300", *W.P(u, 2.9, .02), W.yaw, 1, forte)
             if "local" in l or r.random() < .55:
                 u0, u1 = .25, L - .25; W.caixa(u0, u1, terreo - .62, terreo + .18, 0, .2, "Letreiro", forte); W.caixa(u0 - .02, u1 + .02, terreo + .18, terreo + .22, 0, .23, "Aluminio", (.2, .2, .2))
+                if det > 1 and L > 4 and r.random() < .4: inst("SM_PlacaLateral", *W.P(r.choice((.3, L - .3)), terreo + .95, .03), W.yaw, 1, forte)
                 if "local" in l and det > 1:
-                    nome = l["local"]["name"].replace("Unidade KM18", "KM 18"); claro = sum(forte) < 1.1; W.m.text(nome.upper() if r.random() < .5 else nome, (u1 - u0) * .86, .42, W.P(L / 2, terreo - .22, .2), W.yaw, "LuzLetreiro", (.95, .94, .9) if claro else (.04, .05, .07), .025)
+                    nome = l["local"]["name"].replace("Unidade KM18", "KM 18").replace("Legiao", "Legião"); claro = sum(forte) < 1.1; W.m.text(nome.upper() if r.random() < .5 else nome, (u1 - u0) * .86, .42, W.P(L / 2, terreo - .22, .2), W.yaw, "LuzLetreiro", (.95, .94, .9) if claro else (.04, .05, .07), .025)
     elif tipo == "galpao":
         n = max(1, round(L / 6)); passo = L / n
         for i in range(n):
@@ -292,14 +308,23 @@ def predio(l, m, det):
     est = dict(cor=r.choice(CORES), base=r.choice(BASE), forte=forte, ferro=ferro, friso=r.choice(CORES[:4]), balcao=r.random() < (.8 if tipo == "predio" else .36), muretado=r.random() < .4, vidro=r.random() < .35, jan=r.choice(["SM_Janela_Alum_%s"] * 3 + ["SM_Janela_Preta_%s", "SM_Janela_Veneziana_%s", "SM_Janela_Veneziana_%s", "SM_Janela_Grade_%s"]), entrada=r.choice(["SM_Vitrine_Porta_300x280", "SM_Vitrine_Branca_300x280"]), rolo=r.choice([hx("9AA0A3"), hx("C9CCCB"), forte, hx("6E7F86")]), telha=tuple(k * r.uniform(.8, 1.12) for k in (1, 1, 1)))
     if tipo == "mercado": est.update(cor=hx("F0EDE6"), forte=hx("B5282A"))
     if r.random() < .12 and tipo in ("comercio", "casa"): est["cor"] = r.choice(FORTE)
-    fr = {f[0]: f for f in l["fr"]}; zs = [G(*((np.array(q[i]) + q[(i + 1) % len(q)]) / 2)) for i in fr] or [G(*l["c"])]; z0 = max(zs) + (.17 if l["fr"] else .1); zmin = min(G(*p) for p in q) - z0 - .6; l["z0"] = z0; l["H"] = H; l["tipo"] = tipo; l["est"] = est; l["pisos"] = np_
+    if "sala" in l: est["forte"] = hx(lojas.COR[l["explora"]][0]); est["cor"] = hx("EFEBE1") if l["explora"] != "bar" else hx("C9A15A")
+    fr = {f[0]: f for f in l["fr"]}; zs = [G(*((np.array(q[i]) + q[(i + 1) % len(q)]) / 2)) for i in fr] or [G(*l["c"])]; z0 = max(zs) + (.17 if l["fr"] else .1); zmin = min(G(*p) for p in q) - z0 - .6; 
+    if "sala" in l:                                                  # piso da sala acima do terreno na faixa da entrada; o fundo e escavado no solo
+        s_ = l["sala"]; a, b = np.array(q[s_["face"]]), np.array(q[(s_["face"] + 1) % len(q)]); t = (b - a) / np.hypot(*(b - a)); nf = np.array((t[1], -t[0])); z0 = max(G(*(a + t * u - nf * v)) for u in np.linspace(s_["u0"], s_["u1"], 9) for v in (-.6, 0, .9)) + .13; zmin = min(G(*p) for p in q) - z0 - .6; CHAO_BAIXO.append((a, t, nf, s_["u0"] + .1, s_["u1"] - .1, .9, s_["p"] + .2, z0 - .12))
+    l["z0"] = z0; l["H"] = H; l["tipo"] = tipo; l["est"] = est; l["pisos"] = np_
     mat = r.choices(("Pintura", "Pastilha", "Azulejo"), (.86, .07, .07))[0] if tipo in ("comercio", "predio") else "Pintura"; lat = r.choices(("Pintura", "Reboco", "Tijolo"), (.55, .27, .18))[0] if tipo != "mercado" else "Pintura"
     ceram = tipo == "casa" and l["a"] / max(1, retangulo(q)[0]) > .84 and r.random() < .72; plat = 0 if ceram else r.uniform(.5, 1.0) if tipo != "galpao" else 1.1
     for i, (a, b) in enumerate(zip(q, q[1:] + q[:1])):
         if math.dist(a, b) < .12: continue
         W = Parede(m, a, b, z0); mid = W.P(W.l / 2, 0, .45); viz = dono(mid[:2], l) is not None
         if i in fr and not viz:
-            fachada(l, W, H, pisos, tipo, est, det); W.muro(zmin, H + plat, mat, est["cor"])
+            l["_face"] = i; W.forte = est["forte"]; fachada(l, W, H, pisos, tipo, est, det); W.muro(zmin, H + plat, mat, est["cor"])
+            if "sala" in l and l["sala"]["face"] == i:
+                lojas.casca(m, l, W, Parede); d_ = lojas.mobilia(l, W, G); INTERIORES.append(d_); u = lojas.vaos(l["sala"])[lojas.porta(l["sala"])]; dg = z0 + .03 - (G(*W.P(u, 0, .5)[:2]) + .14); print("sala", d_["nome"], l["sala"], "degrau", round(dg, 2), len(d_["moveis"]), "moveis")
+                k = 1
+                while dg - .17 * k > .02: W.caixa(u - 1.7, u + 1.7, -1.0, .03 - .17 * k, 0, .34 * k + .3, "Concreto", dirt=.2); k += 1   # degraus ate a calcada
+                for e in (-1, 1): x = W.P(u + e * 1.85, 0, .35); VASOS.append([round(x[0], 3), round(x[1], 3), round(G(*x[:2]) + .14, 3)]); OBST.append((*x[:2], .4))
             if det:
                 if tipo != "mercado" and r.random() < .75: h = r.choice((.45, .9, 1.15)); W.caixa(0, W.l, zmin, h, 0, .025, r.choice(("Azulejo", "Pintura", "Pintura", "Granito")), est["base"], .45, furos=True)
                 if plat: W.caixa(-.03, W.l + .03, H + plat, H + plat + .07, -.2, .06, "Concreto", (1, 1, 1), .35); r.random() < .5 and W.caixa(0, W.l, H - .1, H + .05, 0, .09, "Pintura", est["friso"], .2)
@@ -362,6 +387,9 @@ def frente(l, m):
         nseg = max(1, int(math.dist(a2, b2) / 9)); h = r.choice((2.1, 2.35, 2.6)); baixo = r.random() < .25; cor = est["cor"] if r.random() < .6 else r.choice(CORES); mt = r.choices(("Pintura", "Reboco", "Tijolo"), (.75, .17, .08))[0]; estilo = r.choice(("Lambril", "Ripado", "Grade", "Lambril")); fc = est["ferro"]
         def bloco(P0, P1, portoes):
             W = Parede(m, tuple(P0), tuple(P1), G(*((np.array(P0) + P1) / 2)) + .15); hh = 1.0 if baixo and not portoes else h; zb = -1.1
+            if l["hero"] and l["id"] % 3 == 0 and gap > 2.5:
+                for u in np.arange(.4, W.l, .8):
+                    if not any(abs(u - k[0]) < k[1] / 2 + .3 for k in portoes): x = W.P(u, hh - .25, -.5); TREPA.append([round(k, 2) for k in x] + [round(.35 + .25 * ((l["id"] * 7 + int(u * 10)) % 10) / 10, 2)])
             for u, w, mod in portoes: W.v.append((u - w / 2, u + w / 2, .02, 9)); inst(mod, *W.P(u, .02, -.02), W.yaw, 1, fc)
             x = 0
             for u, w, _ in sorted(portoes) + [(W.l + .5, 1, 0)]:
@@ -515,12 +543,20 @@ def solo(nome, x0, y0, x1, y1, h, furo=None):
         z = grade(Q[:, 0], Q[:, 1])
         if k >= 2: dd = sdf(Q); z = z + rampa(Q, dd) - (.02 if k == 4 else 0)
         elif k == 1: z = z + .004
+        for a_, t_, n_, ua, ub, va, vb, zm in CHAO_BAIXO: du = (Q[:, 0] - a_[0]) * t_[0] + (Q[:, 1] - a_[1]) * t_[1]; dv = -((Q[:, 0] - a_[0]) * n_[0] + (Q[:, 1] - a_[1]) * n_[1]); z = np.where((du > ua) & (du < ub) & (dv > va) & (dv < vb), np.minimum(z, zm), z)
         n = len(Q); i0 = len(m.v); m.v.extend(map(tuple, np.column_stack([Q, z]))); m.f.extend((i0 + i, i0 + i + 1, i0 + i + 2) for i in range(0, n, 3)); sl = m.slot(MT[k]); m.m.extend([sl] * (n // 3) if k < 4 else np.where(dd.reshape(-1, 3).mean(1) < S + 14, m.slot("Concreto"), sl).tolist()); m.sm.extend([True] * (n // 3)); m.uv.extend(map(tuple, Q)); m.c.extend([(1, 1, 1, 1)] * n)
     if guia:
         E = np.array(guia).reshape(-1, 2); za = grade(E[:, 0], E[:, 1]); zb = za + rampa(E, np.zeros(len(E)))
         for i in range(0, len(E), 2): p, q = E[i], E[i + 1]; m.face([(*q, za[i + 1] - .02), (*p, za[i] - .02), (*p, zb[i]), (*q, zb[i + 1])], "Guia", dirt=.3)
     print(f"{time.time()-T0:.0f}s solo", nome, len(m.f)); return m, cont
-SOLO, CONT = solo("trecho", -HX, HY0, HX, HY1, 1.0); ENT, _ = solo("entorno", -HX - 480, HY0 - 480, HX + 480, HY1 + 480, 5.0, (-HX, HY0, HX, HY1))
+def solo_guardado(*a):
+    """O chao depende so de ruas, relevo, rampas e pisos de loja; reaproveita o resultado quando nada disso (nem este codigo) mudou."""
+    fonte = open(__file__, encoding="utf-8").read(); chave = hashlib.sha1(repr((a, SEG, Hh.tolist(), RAMPAS, CHAO_BAIXO, fonte[fonte.index("def grade("):fonte.index("def area(")], fonte[fonte.index("def rampa("):fonte.index("def solo_guardado(")])).encode()).hexdigest()[:16]; arq = os.path.join(ROOT, "../../.cache", f"solo-{a[0]}.pkl")
+    if os.path.exists(arq):
+        k, r = pickle.load(open(arq, "rb"))
+        if k == chave: print("solo", a[0], "reaproveitado"); return r
+    r = solo(*a); os.makedirs(os.path.dirname(arq), exist_ok=True); pickle.dump((chave, r), open(arq, "wb"), 4); return r
+SOLO, CONT = solo_guardado("trecho", -HX, HY0, HX, HY1, 1.0); ENT, _ = solo_guardado("entorno", -HX - 480, HY0 - 480, HX + 480, HY1 + 480, 5.0, (-HX, HY0, HX, HY1))
 def cadeia_seg(seg):
     nx = {(round(a[0], 2), round(a[1], 2)): (round(b[0], 2), round(b[1], 2)) for a, b in seg}; ent = set(nx.values()); vis = set(); ch = []
     for k in [k for k in nx if k not in ent] + list(nx):
@@ -553,7 +589,13 @@ for Q in QUADRAS:
                     if math.dist(A2, B2) > 2:
                         W = Parede(VAZIO, tuple(A2), tuple(B2), G(*((A2 + B2) / 2)) + .15);
                         if D(*W.P(W.l / 2, 0, .5)[:2]) > D(*W.P(W.l / 2, 0, -.5)[:2]): W = Parede(VAZIO, tuple(B2), tuple(A2), W.z)
-                        mt = R.choice(("Pintura", "Reboco", "Tijolo", "Pintura")); c = R.choice(CORES) if mt == "Pintura" else (1, 1, 1); h = R.choice((2.2, 2.5, 2.7)); W.muro(-1, h, mt, c); W.caixa(0, W.l, h, h + .05, -.18, .03, "Concreto", (1, 1, 1), .4); VAZIO.face([W.P(W.l, -1, -.15), W.P(0, -1, -.15), W.P(0, h, -.15), W.P(W.l, h, -.15)], mt, c)
+                        mt = R.choice(("Pintura", "Reboco", "Tijolo", "Pintura")); c = R.choice(CORES) if mt == "Pintura" else (1, 1, 1); h = R.choice((2.2, 2.5, 2.7)); W.muro(-1, h, mt, c); rv = random.Random(int(A2[0] * 31 + A2[1] * 17))
+                        if mt == "Pintura" and rv.random() < .7: W.caixa(0, W.l, -1, rv.choice((.7, .95, 1.2)), 0, .012, "Pintura", rv.choice(FORTE + BASE), .5)
+                        for u in np.arange(2.2, W.l - 1.6, 3.4):
+                            if rv.random() < .5: inst("SM_Cartazes", *W.P(u, 0, .014), W.yaw)
+                        for u in np.arange(.5, W.l, .85):
+                            if rv.random() < .72: x = W.P(u, h - .15, -.35); TREPA.append([round(k, 2) for k in x] + [round(rv.uniform(.30, .62), 2)])
+                        W.v = W.v; W.caixa(0, W.l, h, h + .05, -.18, .03, "Concreto", (1, 1, 1), .4); VAZIO.face([W.P(W.l, -1, -.15), W.P(0, -1, -.15), W.P(0, h, -.15), W.P(W.l, h, -.15)], mt, c)
                         if R.random() < .6: gg = grad(*((A2 + B2) / 2)); VERDE.append(tuple((A2 + B2) / 2 + gg * R.uniform(3, 5)))
                     a = b
             run = []
@@ -596,7 +638,7 @@ for Q in QUADRAS:
         if abs(p[0]) > HX - 3 or not HY0 + 3 < p[1] < HY1 - 3: continue
         x = leva(p, .5); g = grad(*x); y = math.atan2(-g[1], -g[0]) + math.pi / 2; z = G(*x) + .15; k = R.random()
         if not livre(x, .7) or na_garagem(x, .3): continue
-        o = "SM_Lixeira" if k < .010 else "SM_SacosLixo" if k < .035 else "SM_Hidrante" if k < .038 else "SM_Banco" if k < .043 else "SM_Floreira" if k < .052 else None
+        o = "SM_Lixeira" if k < .010 else "SM_SacosLixo" if k < .035 else "SM_Hidrante" if k < .038 else "SM_Vaso" if k < .040 else "SM_Banco" if k < .043 else "SM_Floreira" if k < .052 else None
         if k > .985: b = leva(p, 0); inst("SM_BocaDeLobo", *b, G(*b), y); OBST.append((*b, 1.2)); continue
         if o: inst(o, *x, z, y + (math.pi if o == "SM_Banco" else 0)); OBST.append((*x, .8))
     u = R.uniform(2, 8)                                               # veiculos estacionados, mao direita
@@ -607,6 +649,23 @@ for Q in QUADRAS:
         ang = math.atan2(-g[0], g[1]); nz = (G(*(x + np.array([math.cos(ang), math.sin(ang)]) * 1.2)) - G(*(x - np.array([math.cos(ang), math.sin(ang)]) * 1.2))) / 2.4
         if R.random() < .12: [inst("SM_Moto", *(x + np.array([-g[1], g[0]]) * j * .95), G(*x) + .005, ang + 1.2, 1, R.choice(CARROS)) for j in range(R.choice((1, 2, 3)))]; u = i * .5 + 5; continue
         inst(R.choices(("SM_Carro_Hatch", "SM_Carro_Sedan", "SM_Carro_SUV", "SM_Carro_Furgao"), (.45, .25, .22, .08))[0], *x, G(*x) + .005, ang, 1, R.choice(CARROS)); INST[-1].append(round(math.degrees(math.atan(nz)), 2)); u = i * .5 + R.choice((5.6, 5.9, 6.4, 8, 12, 18, 26))
+nv = 0
+for l in LOTES:                                                       # recuo comercial fundo vira estacionamento de frente
+    if not (l["hero"] and "local" in l and l["tipo"] in ("comercio", "mercado")): continue
+    for i, ln, d, n in l["fr"]:
+        if not 7.2 < d < 17 or ln < 6: continue
+        a, b = l["q"][i], l["q"][(i + 1) % len(l["q"])]; W = Parede(None, a, b, 0); s_ = l.get("sala"); ud = lojas.vaos(s_)[lojas.porta(s_)] if s_ and s_["face"] == i else -99; fundo = min(6.2, d - S - .1); rv = random.Random(l["id"]); k = .4
+        while k + 2.4 < ln:
+            c = W.P(k + 1.2, 0, 1.5 + (fundo - 1.5) / 2); ok = abs(k + 1.2 - ud) > 2.4 and not dono(c[:2]) and D(*W.P(k + 1.2, 0, fundo)[:2]) > S - .2 and livre(c[:2], 1.0)
+            if ok:
+                for e in (0, 2.4): fita(W.P(k + e, 0, 1.6)[:2], W.P(k + e, 0, fundo)[:2], .1, "Faixa", BRc, .165)
+                if rv.random() < .5 and fundo > 5.4: x = W.P(k + 1.2, 0, 3.75); inst(rv.choice(("SM_Carro_Hatch", "SM_Carro_Sedan", "SM_Carro_SUV")), *x[:2], G(*x[:2]) + .15, W.yaw + rv.choice((1, -1)) * math.pi / 2, 1, rv.choice(CARROS)); nv += 1
+            k += 2.4
+print("vagas ocupadas em recuo", nv)
+for l in LOTES:                                                       # cavalete na porta de comercio identificado
+    if l["hero"] and "local" in l and l["id"] % 3 != 1:
+        i, ln, d, n = max(l["fr"], key=lambda f: f[1]); a, b = np.array(l["q"][i]), np.array(l["q"][(i + 1) % len(l["q"])]); x = a + (b - a) * .82 + np.array(n) * .7
+        if D(*x) > .9 and livre(x, .5) and not dono(x): inst("SM_Cavalete", *x, G(*x) + .15, math.atan2(-n[0], n[1]) + math.pi + .15); OBST.append((*x, .5))
 for l in LOTES:                                                       # mesas de bar no recuo
     if l["hero"] and "local" in l and any(k in l["local"]["name"].lower() for k in ("beer", "pub", "cerveja", "pastel", "sushi", "hamburg")):
         i, ln, d, n = max(l["fr"], key=lambda f: f[1]); a, b = l["q"][i], l["q"][(i + 1) % len(l["q"])]
@@ -618,6 +677,61 @@ for _ in range(1500):                                                 # arbustos
     p = (R.uniform(-HX - 330, HX + 330), R.uniform(HY0 - 330, HY1 + 330)); perto = abs(p[0]) < HX and HY0 < p[1] < HY1
     if R.random() < (.55 if perto else .8) and D(*p) > S + 1.6 and not any(dono((p[0] + a, p[1] + b)) for a in (-1.6, 0, 1.6) for b in (-1.6, 0, 1.6)) and all(math.dist(p, q[:2]) > 4.5 for q in ARV[-260:]): ARV.append((*p, "arbusto", 1.5))
 print(f"{time.time()-T0:.0f}s instancias", len(INST), "arvores", len(ARV))
+# ---------------------------------------------------------------- ferrovia e Estacao Comandante Sampaio (implantacao OSM; alturas, cobertura e fachada aproximadas)
+VIA = Malha(); EST = Malha(); _tr = [[tuple(p) for p in t] for t in FER["trilhos"]]
+def passos(L, d):
+    out = [L[0]]; r_ = d
+    for a, b in zip(L, L[1:]):
+        l = math.dist(a, b); k = r_
+        while k < l: out.append((a[0] + (b[0] - a[0]) * k / l, a[1] + (b[1] - a[1]) * k / l)); k += d
+        r_ = k - l
+    return out + [L[-1]]
+def zt(x, y): return max(float(np.mean([G(x + k, y) for k in (-40, -20, 0, 20, 40)])), G(x, y)) + .32    # greide suave do leito
+def faixa3(m, P, w0, w1, z0, z1, mat, c=(1, 1, 1), dirt=0.):
+    """Prisma ao longo de uma linha: topo e laterais entre os afastamentos w0 e w1."""
+    N = []
+    for i, p in enumerate(P): a, b = P[max(0, i - 1)], P[min(len(P) - 1, i + 1)]; l = math.dist(a, b) or 1; N.append((-(b[1] - a[1]) / l, (b[0] - a[0]) / l))
+    f = lambda i, w, z: (P[i][0] + N[i][0] * w, P[i][1] + N[i][1] * w, zt(*P[i]) + z)
+    for i in range(len(P) - 1):
+        m.face([f(i, w0, z1), f(i + 1, w0, z1), f(i + 1, w1, z1), f(i, w1, z1)], mat, c, dirt=dirt); m.face([f(i, w0, z0), f(i + 1, w0, z0), f(i + 1, w0, z1), f(i, w0, z1)], mat, c, dirt=dirt); m.face([f(i + 1, w1, z0), f(i, w1, z0), f(i, w1, z1), f(i + 1, w1, z1)], mat, c, dirt=dirt)
+for t in _tr:
+    P = [p for p in passos(t, 6.) if abs(p[0]) < 640 and abs(p[1]) < 690]
+    if len(P) < 2: continue
+    faixa3(VIA, P, -1.9, 1.9, -1.2, 0, "Terra", (.72, .70, .68)); [faixa3(VIA, P, s - .035, s + .035, .02, .2, "Galvanizado", (.55, .42, .34)) for s in (-.8, .8)]
+    for a, b in zip(P, P[1:]):
+        l = math.dist(a, b); y = math.atan2(b[1] - a[1], b[0] - a[0]); k = Malha(); k.box(-.12, -1.3, -.04, .12, 1.3, .06, "Concreto", (.8, .78, .74), skip="b"); [VIA.add(k, (a[0] + (b[0] - a[0]) * u / l, a[1] + (b[1] - a[1]) * u / l, zt(*a) * (1 - u / l) + zt(*b) * u / l), y) for u in np.arange(.3, l, .75)]
+    VIA.tube([(*p, zt(*p) + 5.6) for p in P], .009, "Plastico", (.02, .02, .02), 5, False)
+def poste_via(x, y): z = zt(x, y); VIA.cyl(x, y, z - 1, z + 7.2, .11, "Galvanizado", (.6, .6, .6), 8); VIA.box(x - .05, y - 5.5, z + 6.4, x + .05, y + 5.5, z + 6.55, "Galvanizado", (.6, .6, .6))
+_eixo = passos(sorted([p for t in _tr for p in t if -640 < p[0] < 640 and 440 < p[1] < 600], key=lambda p: p[0])[::3], 48.); [poste_via(p[0], p[1] + 5.6) for p in _eixo if not -362 < p[0] < -110]
+PLAT = {p["id"]: [tuple(q) for q in p["linha"]] for p in FER["plataformas"]}; ilhas = [(PLAT[464231208], PLAT[464231209]), (PLAT[464231216], PLAT[464231217])]
+def em(L, x): L = sorted(L); return float(np.interp(x, [p[0] for p in L], [p[1] for p in L]))
+Xp = np.arange(-354., -115.9, 7.); zp = max(zt(x, 505) for x in Xp) + 1.05
+for s_, n_ in ilhas:
+    for a, b in zip(Xp, Xp[1:]):
+        q = [(a, em(s_, a) + .35), (b, em(s_, b) + .35), (b, em(n_, b) - .35), (a, em(n_, a) - .35)]; EST.face([(*p, zp) for p in q], "Calcada", (1.05, 1.05, 1.05))
+        for i, j in ((0, 1), (2, 3)): EST.face([(*q[i], zp - 1.8), (*q[j], zp - 1.8), (*q[j], zp), (*q[i], zp)], "Concreto", dirt=.4)
+        for i, j, e in ((0, 1, 1), (3, 2, -1)): p0, p1 = q[i], q[j]; w = [(p0[0], p0[1] + e * .55), (p1[0], p1[1] + e * .55), (p1[0], p1[1] + e * .95), (p0[0], p0[1] + e * .95)]; EST.face([(*p, zp + .006) for p in (w if e > 0 else w[::-1])], "Faixa", AM)
+        if -320 < a < -130: c = (a, (em(s_, a) + em(n_, a)) / 2); EST.cyl(*c, zp, zp + 3.7, .14, "MetalPintado", (.10, .12, .13), 12); [EST.face(f, "Fibro", (1.1, 1.1, 1.1)) for f in ([(a, em(s_, a) - .1, zp + 4.1), (b, em(s_, b) - .1, zp + 4.1), (b, (em(s_, b) + em(n_, b)) / 2, zp + 3.75), (a, c[1], zp + 3.75)], [(a, c[1], zp + 3.75), (b, (em(s_, b) + em(n_, b)) / 2, zp + 3.75), (b, em(n_, b) + .1, zp + 4.1), (a, em(n_, a) + .1, zp + 4.1)])]; [EST.face(f[::-1], "MetalPintado", (.75, .76, .76)) for f in ([(a, em(s_, a) - .1, zp + 4.04), (b, em(s_, b) - .1, zp + 4.04), (b, em(n_, b) + .1, zp + 4.04), (a, em(n_, a) + .1, zp + 4.04)],)]; EST.box(c[0] - .8, c[1] - .22, zp, c[0] + .8, c[1] + .22, zp + .45, "Concreto", b=.02)
+    for x in (-120., -350.):
+        for e in (0, math.pi): c = (x, (em(s_, x) + em(n_, x)) / 2); EST.box(c[0] - 1.6, c[1] - .04, zp + 2.3, c[0] + 1.6, c[1] + .04, zp + 2.9, "Placa", (.05, .06, .07)) if not e else None; EST.text("COMANDANTE SAMPAIO", 2.9, .26, (c[0], c[1] - (.045 if not e else -.045), zp + 2.6), e, "LuzLetreiro", (.92, .92, .9), .004)
+Rg = [tuple(p) for p in FER["predio"][:-1]]; Rg = Rg if area(Rg) > 0 else Rg[::-1]; z1, z2 = zp + 4.6, zp + 9.2; CONCR = (.93, .91, .87)
+for a, b in zip(Rg, Rg[1:] + Rg[:1]):                                 # saguao elevado sobre as plataformas
+    W = Parede(EST, a, b, 0); sul = max(a[1], b[1]) < 484; zb_ = min(G(*a), G(*b)) - .5 if sul else z1
+    n = max(1, int(W.l / 3.2)); p_ = W.l / n
+    for i in range(n):
+        u = p_ * (i + .5)
+        if W.l > 3: W.v.append((u - p_ * .38, u + p_ * .38, z1 + 1.1, z2 - 1.2)); W.q(u - p_ * .38, u + p_ * .38, z1 + 1.1, z2 - 1.2, "Vidro", (1, 1, 1), 0., -.3)
+        if sul and W.l > 12 and i % 2: W.v.append((u - 1.1, u + 1.1, zb_ + 3.2, z1 - .8)); W.q(u - 1.1, u + 1.1, zb_ + 3.2, z1 - .8, "Vidro", (1, 1, 1), 0., -.3)
+    if sul and abs(b[1] - a[1]) < 6 and W.l > 15: zg = G(*W.P(W.l / 2, 0)[:2]) + .1; W.v.append((W.l / 2 - 4, W.l / 2 + 4, zg, zg + 3.0)); W.q(W.l / 2 - 4, W.l / 2 + 4, zg, zg + 3.0, "Escuro", (1, 1, 1), 0., -1.4); W.caixa(W.l / 2 - 5.2, W.l / 2 + 5.2, zg + 3.2, zg + 3.5, 0, 3.2, "Concreto", CONCR, .2); W.caixa(W.l / 2 - 5., W.l / 2 + 5., zg + 3.62, zg + 4.5, 0, .16, "Letreiro", hx("7C8388")); EST.text("Estação Comandante Sampaio", 9., .5, W.P(W.l / 2, zg + 4.06, .16), W.yaw, "LuzLetreiro", (.96, .96, .94), .02); [W.caixa(W.l / 2 + k - .06, W.l / 2 + k + .06, zg, zg + 1.1, -.9, -.2, "Galvanizado") for k in (-3, -2, -1, 0, 1, 2, 3)]; ACESSO = W.P(W.l / 2, 0, 4.5)
+    W.muro(zb_, z2, "Concreto", CONCR, .5, .3); W.caixa(-.1, W.l + .1, z2, z2 + .5, -.3, .25, "Concreto", CONCR, .3); W.caixa(0, W.l, z1 - .1, z1 + .25, 0, .12, "Concreto", CONCR, .3)
+for x in np.arange(LARGO[0], LARGO[2] - .1, 3.):                      # piso do largo, acompanhando o terreno
+    for y in np.arange(LARGO[1], LARGO[3] - .1, 3.):
+        q = [(x, y), (x + 3, y), (x + 3, y + 3), (x, y + 3)]
+        if not dentro((x + 1.5, y + 1.5), Rg): EST.face([(*p, G(*p) + .26) for p in q], "Calcada", (1, 1, 1))
+EST.poly(Rg, z2 + .1, "Concreto", (.8, .8, .78), dirt=.4); EST.poly(Rg, z1, "Concreto", (.8, .8, .78), up=False)
+for x in np.arange(-240, -145, 12.):
+    for s_, n_ in ilhas: EST.box(x - .35, (em(s_, x) + em(n_, x)) / 2 - .35, zp - 1, x + .35, (em(s_, x) + em(n_, x)) / 2 + .35, z1, "Concreto", CONCR, .03)
+print(f"{time.time()-T0:.0f}s ferrovia", len(VIA.f), "estacao", len(EST.f), "acesso", [round(k, 1) for k in ACESSO])
 # ---------------------------------------------------------------- casas genericas para o horizonte (ilustrativas)
 GEN = []
 for i in range(10):
@@ -640,13 +754,15 @@ for l, m in HEROIS:
     if not m.f: continue
     o = m.objeto(f"SM_Lote_{l['id']:04d}", cols["Lotes"], False); o["tipo"] = l["tipo"]; o["local"] = l.get("local", {}).get("name", ""); obs["Lotes"].append(o)
 for (a, b), m in TILES.items(): obs["Entorno"].append(m.objeto(f"SM_Entorno_{a+9}_{b+9}", cols["Entorno"], False))
-for n, m in (("SM_Solo_Trecho", SOLO), ("SM_Solo_Entorno", ENT), ("SM_Sinalizacao", MK), ("SM_Fiacao", CAB), ("SM_MurosDivisa", VAZIO)): obs["Vias"].append(m.objeto(n, cols["Vias"], n.startswith("SM_Solo")))
+for n, m in (("SM_Solo_Trecho", SOLO), ("SM_Solo_Entorno", ENT), ("SM_Sinalizacao", MK), ("SM_Fiacao", CAB), ("SM_MurosDivisa", VAZIO), ("SM_Ferrovia", VIA), ("SM_Estacao", EST)): obs["Vias"].append(m.objeto(n, cols["Vias"], n.startswith("SM_Solo")))
 for i, m in enumerate(GEN): obs["Horizonte"].append(m.objeto(f"SM_Casa_Horizonte_{i}", cols["Horizonte"], False))
 for i, m in enumerate(TOR): obs["Horizonte"].append(m.objeto(f"SM_Torre_Horizonte_{i}", cols["Horizonte"], False))
 for v in glob.glob(ROOT + "/glb/*.glb"): "kit" in v or os.remove(v)
+LJ = {f"SM_Lote_{l['id']:04d}" for l, _ in HEROIS if l.get("explora")}; exporta([o for o in obs["Lotes"] if o.name in LJ], f"{ROOT}/glb/lotes_lojas.glb"); obs["Lotes"] = [o for o in obs["Lotes"] if o.name not in LJ]
 for k, o in obs.items():                                              # partes de ate 60 malhas para importar com pouca memoria
     for i in range(0, len(o), 60 if k == "Lotes" else 12): exporta(o[i:i + (60 if k == "Lotes" else 12)], f"{ROOT}/glb/{k.lower()}_{i // (60 if k == 'Lotes' else 12):02d}.glb")
 for i, o in enumerate(obs["Horizonte"]): o.location = (i * 30, -900, 0)
+TRILHO = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for t in FER["trilhos"] for a, b in zip(t, t[1:]) for n in [max(1, int(math.dist(a, b) // 10))] for i in range(n + 1)]; TRILHO = [p for p in TRILHO if abs(p[0]) < 700]
 CASAS = []                                                           # semeadura do horizonte
 for gx in range(-1500, 1501, 13):
     for gy in range(-1500, 1501, 17):
@@ -654,8 +770,21 @@ for gx in range(-1500, 1501, 13):
         x, y = gx + R.uniform(-1, 1), gy + R.uniform(-2, 2); rr = math.hypot(x, y)
         if rr > 1500 or R.random() < .12 or (rr > 900 and R.random() < .3): continue
         if abs(x) < 640 and abs(y) < 660 and (D(x, y) < S + 7 or any(dono((x + a, y + b)) for a in (-7, 0, 7) for b in (-8, 0, 8))): continue
+        if LARGO[0] - 10 < x < LARGO[2] + 10 and LARGO[1] - 12 < y < LARGO[3] + 10 or any(dentro((x + a, y + b), Rg) for a in (-7, 0, 7) for b in (-8, 0, 8)) or any(math.hypot(x - p[0], y - p[1]) < 13 for p in TRILHO): continue
         CASAS.append([round(x, 1), round(y, 1), R.randrange(10), R.choice((0, 180, 90))])
-marcos = [dict(id=p["id"], x=p.get("fachada", p["at"])[0], y=p.get("fachada", p["at"])[1], z=round(G(*p.get("fachada", p["at"])), 2), associacao=p.get("associacao", "coordenada do catalogo")) for p in T["places"]]
-json.dump(dict(unidade="m, X leste, Y norte", instancias=INST, arvores=[[round(a[0], 2), round(a[1], 2), round(G(*a[:2]) + (.13 if a[2] == "rua" else .1), 2), a[2], a[3]] for a in ARV], casas=CASAS, locais=marcos, postes=[[round(float(x[0]), 2), round(float(x[1]), 2), round(G(*x), 2), round(math.degrees(y), 1)] for ps in POSTES.values() for x, y in ps], relevo=dict(x0=-700, passo=10, z=np.round(Hh, 2).tolist()), lotes=[dict(id=l["id"], tipo=l["tipo"], pisos=l["pisos"], area=round(l["a"]), altura_satelite=round(l["hs"], 1) if l.get("hs") else None, local=l.get("local", {}).get("name")) for l, _ in HEROIS]), open(ROOT + "/layout.json", "w", encoding="utf-8"), ensure_ascii=False)
+FACH = {p["id"]: p for p in T["places"] if "fachada" in p}
+def marco(p):
+    """Posicao do rotulo na fachada associada (ou na coordenada da fonte) e ponto de chegada na calcada."""
+    f = next((FACH[i] for i in (p["id"], *p.get("outrosIds", [])) if i in FACH), None); at = f["fachada"] if f else p["at"]; lj = next((x for x in INTERIORES if f and x["id"] == f["id"]), None)
+    if p["nome"].startswith("Estação"): at = ACESSO[:2]; c = np.array(ACESSO[:2]) + (0, -9)
+    elif lj: at = lj["entrada"][:2]; y = math.radians(lj["yaw"]); c = np.array(at) + np.array((math.sin(y), -math.cos(y))) * 2.2
+    else:
+        c = leva(at, 1.3) if D(*at) > 1.3 else np.array(at)
+        for _ in range(8):
+            if not dono(c) and livre(c, .35): break
+            g = grad(*c); c = leva(c + np.array([-g[1], g[0]]) * .9, 1.3)
+    return dict(id=p["id"], x=round(float(at[0]), 2), y=round(float(at[1]), 2), z=round(G(*at), 2), cx=round(float(c[0]), 2), cy=round(float(c[1]), 2), cz=round(G(*c) + .15, 2), associacao=f.get("associacao", "fachada do levantamento anterior") if f else "coordenada da fonte")
+marcos = [marco(p) for p in CATALOGO["locais"]]; [x.update(id=next(p["id"] for p in CATALOGO["locais"] if x["id"] in (p["id"], *p.get("outrosIds", [])))) for x in INTERIORES]
+json.dump(dict(unidade="m, X leste, Y norte", instancias=INST, arvores=[[round(a[0], 2), round(a[1], 2), round(G(*a[:2]) + (.13 if a[2] == "rua" else .1), 2), a[2], a[3]] for a in ARV], casas=CASAS, locais=marcos, interiores=INTERIORES, trepadeiras=TREPA, vasos=VASOS, postes=[[round(float(x[0]), 2), round(float(x[1]), 2), round(G(*x), 2), round(math.degrees(y), 1)] for ps in POSTES.values() for x, y in ps], relevo=dict(x0=-700, passo=10, z=np.round(Hh, 2).tolist()), lotes=[dict(id=l["id"], tipo=l["tipo"], pisos=l["pisos"], area=round(l["a"]), altura_satelite=round(l["hs"], 1) if l.get("hs") else None, local=l.get("local", {}).get("name")) for l, _ in HEROIS]), open(ROOT + "/layout.json", "w", encoding="utf-8"), ensure_ascii=False)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(ROOT + "/KM18_Trecho.blend"), compress=True)
 print(f"{time.time()-T0:.0f}s FIM lotes", len(HEROIS), "tris", sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for v in obs.values() for o in v), "inst", len(INST), "arv", len(ARV), "casas", len(CASAS), "cruz", len(CRUZ), "locais associados", len(usados))

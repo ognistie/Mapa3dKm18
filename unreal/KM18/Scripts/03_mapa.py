@@ -29,7 +29,7 @@ def malha(nome, pasta):
 for n in MALHAS:
     if n.startswith("SM_Lote_"): malha(n, "KM18/Lotes")
     elif n.startswith("SM_Entorno_"): c = malha(n, "KM18/Entorno")
-    elif n in ("SM_Solo_Trecho", "SM_Solo_Entorno", "SM_Sinalizacao", "SM_Fiacao", "SM_MurosDivisa"): malha(n, "KM18/Vias")
+    elif n in ("SM_Solo_Trecho", "SM_Solo_Entorno", "SM_Sinalizacao", "SM_Fiacao", "SM_MurosDivisa", "SM_Ferrovia", "SM_Estacao"): malha(n, "KM18/Vias")
 def comp(host, cls, nome):
     h = SO.k2_gather_subobject_data_for_instance(host)[0]; p = unreal.AddNewSubobjectParams(); p.set_editor_property("parent_handle", h); p.set_editor_property("new_class", cls); nh, err = SO.add_new_subobject(p); c = BF.get_object(BF.get_data(nh)); SO.rename_subobject(nh, unreal.Text(nome)); return c
 def ism(nome, mesh, xfs, cores=None, pasta="KM18/Instancias", colide=True, dist=0, sombra=True):
@@ -40,12 +40,15 @@ def ism(nome, mesh, xfs, cores=None, pasta="KM18/Instancias", colide=True, dist=
     if not colide: c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     if dist: c.set_cull_distances(int(dist * .85), dist)
     c.set_editor_property("cast_shadow", sombra); return c
+PORTAS = [q["entrada"] for q in J["interiores"]]                       # nada de mesa, vaso ou cavalete na passagem da porta
+J["instancias"] = [e for e in J["instancias"] if e[0] not in ("SM_MesaBar", "SM_Cavalete") or all(math.dist(e[1:3], p[:2]) > 2.1 for p in PORTAS)]
 grupos = collections.defaultdict(list)
 for e in J["instancias"]: grupos[e[0]].append(e)
-rua = ("Poste", "Semaforo", "Placa", "Abrigo", "Lixeira", "Hidrante", "Banco", "Floreira", "MesaBar", "Carro", "Moto", "Portao", "Vitrine", "Porta")
+rua = ("Poste", "Semaforo", "Placa", "Abrigo", "Lixeira", "Hidrante", "Banco", "Floreira", "MesaBar", "Carro", "Moto", "Portao", "Vitrine", "Porta", "Loja", "Vaso", "Cavalete")
+J["instancias"] += [["SM_Vaso", *v, 0, 1., 1, 1, 1] for v in J["vasos"]]; grupos["SM_Vaso"] = [e for e in J["instancias"] if e[0] == "SM_Vaso"]
 for n, L in grupos.items():
     fase = lambda e: (.5 if abs(math.cos(math.radians(e[4]))) > .7 else 0.) if "Semaforo" in n else 0.
-    ism(n.replace("SM_", "Kit_"), EL.load_asset(MALHAS[n]), [XF(*e[1:4], e[4], e[5], e[9] if len(e) > 9 else 0) for e in L], [[*e[6:9], fase(e)] for e in L], colide=any(k in n for k in rua), dist=30000 if any(k in n for k in ("Medidor", "ArCond", "Sacos", "Basculante", "BocaDe", "Poco")) else 0)
+    ism(n.replace("SM_", "Kit_"), EL.load_asset(MALHAS[n]), [XF(*e[1:4], e[4], e[5], e[9] if len(e) > 9 else 0) for e in L], [[*e[6:9], fase(e)] for e in L], colide=any(k in n for k in rua), dist=30000 if any(k in n for k in ("Medidor", "ArCond", "Sacos", "Basculante", "BocaDe", "Poco")) else 12000 if "_Transp" in n else 0, sombra="_Transp" not in n)
 r = random.Random(5); rel = J["relevo"]
 def alt(x, y): i = min(139, max(0, int((x + 700) / 10))); j = min(139, max(0, int((y + 700) / 10))); return rel["z"][j][i]
 def altf(x, y):                                                      # colinas suaves alem da base de relevo (ilustrativas)
@@ -87,15 +90,16 @@ pl = []
 for x, y, z, k, h in A:
     if k == "rua": pl += [XF(x + r.uniform(-.35, .35), y + r.uniform(-.35, .35), z, r.uniform(0, 360), r.uniform(.6, 1.3)) for _ in range(4)]
 for e in grupos["SM_Floreira"]: c, s = math.cos(math.radians(e[4])), math.sin(math.radians(e[4])); pl += [XF(e[1] + c * t, e[2] + s * t, e[3] + .38, r.uniform(0, 360), r.uniform(.8, 1.4)) for t in (-.42, -.2, 0, .22, .44)]
-veg("Folhagem", "Plant_01/PVE_Plant_01", pl)
+pl += [XF(x + r.uniform(-.06, .06), y + r.uniform(-.06, .06), z + .38, r.uniform(0, 360), r.uniform(1., 1.5)) for x, y, z in ([*v[:3]] for v in (e[1:4] for e in grupos["SM_Vaso"])) for _ in range(3)]
+veg("Folhagem", "Plant_01/PVE_Plant_01", pl); veg("Trepadeiras", "Deciduous_Shrub_01/PVE_Deciduous_Shrub_01", [XF(x, y, z - .25, r.uniform(0, 360), k) for x, y, z, k in J["trepadeiras"]])
 # ambiente
-sol = ator(unreal.DirectionalLight, rot=unreal.Rotator(0, -47, -128), nome="Sol", pasta="KM18/Ambiente"); d = sol.light_component; d.set_mobility(unreal.ComponentMobility.MOVABLE); d.set_intensity(75000.); d.set_editor_property("atmosphere_sun_light", True); d.set_editor_property("light_source_angle", .54); d.set_editor_property("use_temperature", True); d.set_editor_property("temperature", 5600.)
+sol = ator(unreal.DirectionalLight, rot=unreal.Rotator(0, -47, -128), nome="Sol", pasta="KM18/Ambiente"); d = sol.light_component; d.set_mobility(unreal.ComponentMobility.MOVABLE); d.set_intensity(75000.); d.set_editor_property("atmosphere_sun_light", True); d.set_editor_property("light_source_angle", .54); d.set_editor_property("use_temperature", True); d.set_editor_property("temperature", 5900.)
 lua = ator(unreal.DirectionalLight, rot=unreal.Rotator(0, -52, 40), nome="Lua", pasta="KM18/Ambiente"); ld = lua.light_component; ld.set_mobility(unreal.ComponentMobility.MOVABLE); ld.set_intensity(0.); ld.set_editor_property("atmosphere_sun_light", False); ld.set_editor_property("light_color", unreal.Color(r=150, g=180, b=255)); ld.set_editor_property("forward_shading_priority", -1)
 ceu = ator(unreal.SkyAtmosphere, nome="Atmosfera", pasta="KM18/Ambiente"); sk = ator(unreal.SkyLight, nome="LuzCeu", pasta="KM18/Ambiente").light_component; sk.set_mobility(unreal.ComponentMobility.MOVABLE); sk.set_editor_property("real_time_capture", True); sk.set_editor_property("lower_hemisphere_is_black", False)
 fog = ator(unreal.ExponentialHeightFog, unreal.Vector(0, 0, -500), nome="Neblina", pasta="KM18/Ambiente"); FA = fog; fog = fog.component; fog.set_editor_property("fog_density", .0022); fog.set_editor_property("fog_height_falloff", .12); fog.set_editor_property("start_distance", 9000.)
 nuv = ator(unreal.VolumetricCloud, unreal.Vector(0, 0, 0), nome="Nuvens", pasta="KM18/Ambiente")
 pp = ator(unreal.PostProcessVolume, nome="Pos", pasta="KM18/Ambiente"); pp.set_editor_property("unbound", True); s = pp.get_editor_property("settings")
-for k, v in dict(color_saturation=unreal.Vector4(1.1, 1.1, 1.1, 1), color_contrast=unreal.Vector4(1.07, 1.07, 1.07, 1), auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_bias=-.1, auto_exposure_min_brightness=1.1, auto_exposure_max_brightness=15., auto_exposure_speed_up=3., auto_exposure_speed_down=2., bloom_intensity=.35, vignette_intensity=.22, motion_blur_amount=.15, film_slope=.86, film_toe=.52, white_temp=6350., lumen_scene_detail=1., lumen_final_gather_quality=1., lumen_max_trace_distance=20000., local_exposure_highlight_contrast_scale=.85, local_exposure_shadow_contrast_scale=.72).items(): s.set_editor_property("override_" + k, True); s.set_editor_property(k, v)
+for k, v in dict(color_saturation=unreal.Vector4(1.1, 1.1, 1.1, 1), color_contrast=unreal.Vector4(1.05, 1.05, 1.05, 1), auto_exposure_method=unreal.AutoExposureMethod.AEM_HISTOGRAM, auto_exposure_bias=-.2, auto_exposure_min_brightness=1.8, auto_exposure_max_brightness=15., auto_exposure_speed_up=3., auto_exposure_speed_down=7., bloom_intensity=.35, vignette_intensity=.12, motion_blur_amount=.15, film_slope=.86, film_toe=.52, white_temp=6500., lumen_scene_detail=1., lumen_final_gather_quality=1., lumen_max_trace_distance=20000., local_exposure_highlight_contrast_scale=.85, local_exposure_shadow_contrast_scale=.72).items(): s.set_editor_property("override_" + k, True); s.set_editor_property(k, v)
 pp.set_editor_property("settings", s)
 chao = AS.spawn_actor_from_object(EL.load_asset("/Engine/BasicShapes/Plane"), unreal.Vector(0, 0, -1800)); chao.set_actor_scale3d(unreal.Vector(9000, 9000, 1)); chao.set_actor_label("ChaoDistante"); chao.set_folder_path("KM18/Horizonte"); chao.static_mesh_component.set_material(0, EL.load_asset("/Game/KM18/Materiais/MI_Grama"))
 for i, (x, y, z, yaw) in enumerate(J["postes"]):                      # luminarias publicas; acendem com o ciclo do dia
@@ -105,12 +109,37 @@ def bil(x, y):
     u, v = max(0, min(138.99, (x + 700) / 10)), max(0, min(138.99, (y + 700) / 10)); i, j = int(u), int(v); f, g = u - i, v - j; z = rel["z"]; return (z[j][i] * (1 - f) + z[j][i + 1] * f) * (1 - g) + (z[j + 1][i] * (1 - f) + z[j + 1][i + 1] * f) * g
 K = lambda n: unreal.load_class(None, f"/Game/KM18/Jogo/{n}.{n}_C")
 if JOGO:
-    am = ator(K("BP_Ambiente"), nome="Ambiente", pasta="KM18/Jogo"); am.set_editor_property("Sol", sol); am.set_editor_property("Lua", lua); am.set_editor_property("Neblina", FA); am.set_editor_property("Hora", 15.6)
+    am = ator(K("BP_Ambiente"), nome="Ambiente", pasta="KM18/Jogo"); am.set_editor_property("Sol", sol); am.set_editor_property("Lua", lua); am.set_editor_property("Neblina", FA); am.set_editor_property("Ceu", sk.get_owner()); am.set_editor_property("Hora", 15.6)
     ator(K("BP_CameraAerea"), V(35, -20, 4), nome="CameraAerea", pasta="KM18/Jogo")
-    D = {q["id"]: q for q in json.load(open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), "Data/locais.json"), encoding="utf-8"))["places"]}; CAT = dict(comercio="Comércio", servico="Serviço", placa="Placa de sinalização", semaforo="Semáforo", onibus="Ônibus")
-    for q in J["locais"]:
-        p = D[q["id"]]; _, px, py = perto(q["x"], q["y"]); w = ator(K("BP_Local"), V(q["x"], q["y"], q["z"]), unreal.Rotator(0, 0, math.degrees(math.atan2(-(py - q["y"]), px - q["x"]))), "Local_" + p["name"][:40], "KM18/Locais")
-        for k, x in dict(Id=p["id"], Nome=p["name"], Categoria=CAT.get(p["category"], p["category"]), Tipo=(p.get("subtype") or "").replace("_", " "), Endereco=p.get("address") or p.get("street") or "Endereço não informado", Fonte=p.get("source") or "", Atualizado="/".join(reversed((p.get("sourceUpdatedAt") or p.get("accessedAt") or "sem data")[:10].split("-"))), Acesso=p.get("accessedAt") or "", Entrada="Não verificada em campo. Posição aproximada pelo catálogo.", Associacao=q["associacao"]).items(): w.set_editor_property(k, x)
+    CAT = json.load(open(RAIZ + "/../../public/data/catalogo.json", encoding="utf-8")); D = {q["id"]: q for q in CAT["locais"]}; LJ = {q["id"]: q for q in J["interiores"]}; prio = lambda q: (q["id"] not in LJ, D[q["id"]]["grupo"] != "Transporte", q["associacao"] == "coordenada da fonte", D[q["id"]]["estado"] == "uma-fonte")
+    for q in sorted(J["locais"], key=prio):                            # a ordem define quem ganha o espaco quando rotulos disputam a tela
+        w = ator(K("BP_Local"), V(q["x"], q["y"], q["z"]), nome="Local_" + D[q["id"]]["nome"][:40], pasta="KM18/Locais"); w.set_editor_property("Id", q["id"]); w.set_editor_property("Nome", D[q["id"]]["nome"][:34]); w.set_editor_property("Destaque", q["id"] in LJ or D[q["id"]]["grupo"] == "Transporte"); w.set_editor_property("Chegada", V(q["cx"], q["cy"], q["cz"]))
+    # lojas: cada interior e um subnivel carregado por proximidade (BP_Loja); a casca da sala faz parte do lote e fica sempre
+    MUNDO = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(); ELU = unreal.EditorLevelUtils
+    # os moveis sao modelos compartilhados: uma copia oculta de cada um evita a travada ao chegar perto da primeira loja
+    for n in sorted({e[0] for q in J["interiores"] for e in q["moveis"]}): ism("Acervo_" + n[3:], EL.load_asset(MALHAS[n]), [XF(0, 0, -40)], pasta="KM18/Acervo", colide=False, sombra=False).get_owner().set_actor_hidden_in_game(True)
+    for q in J["interiores"]:
+        nv = f"KM18_Loja_{q['tipo']}"; cam = f"/Game/KM18/Maps/Lojas/{nv}"; ls = unreal.GameplayStatics.get_streaming_level(MUNDO, nv) or (ELU.add_level_to_world(MUNDO, cam, unreal.LevelStreamingDynamic) if EL.does_asset_exist(cam) else ELU.create_new_streaming_level(unreal.LevelStreamingDynamic, cam, False)); ls.set_editor_property("initially_loaded", False); ls.set_editor_property("initially_visible", False); LS.set_current_level_by_name("KM18")
+        antes = set(AS.get_all_level_actors()); mv = collections.defaultdict(list); [mv[e[0]].append(e) for e in q["moveis"]]; pasta = f"Loja {q['tipo']}"
+        for n, L in mv.items(): ism("Loja_" + n[3:], EL.load_asset(MALHAS[n]), [XF(*e[1:4], e[4], e[5]) for e in L], pasta=pasta, colide=not any(k in n for k in ("Painel", "Pendente", "Quadro")), sombra="_Transp" not in n)
+        for i, (x, y, z) in enumerate(q["luzes"]):
+            l = ator(unreal.SpotLight, V(x, y, z), unreal.Rotator(0, -90, 0), f"LuzLoja_{q['tipo']}_{i}", pasta); c = l.light_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_editor_property("intensity_units", unreal.LightUnits.LUMENS); c.set_intensity(14000.); c.set_outer_cone_angle(79); c.set_inner_cone_angle(50); c.set_attenuation_radius(560); c.set_editor_property("cast_shadows", i == len(q["luzes"]) // 2); c.set_editor_property("max_draw_distance", 2600.); c.set_editor_property("max_distance_fade_range", 500.); c.set_editor_property("use_temperature", True); c.set_editor_property("temperature", float(q["temperatura"])); l.tags = ["LuzLoja"]
+        for i, e in enumerate(q["pessoas"]):
+            a = ator(unreal.SkeletalMeshActor, V(e["x"], e["y"], e["z"]), unreal.Rotator(0, 0, -e["yaw"]), f"Pessoa_{q['tipo']}_{i}", pasta); k = a.skeletal_mesh_component; k.set_skinned_asset_and_update(EL.load_asset("/Game/KM18/Pessoas/SKM_Pessoa_" + "AB"[i % 2])); k.override_animation_data(EL.load_asset("/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle"), True, True, float(i) * .7, 1.)
+        for i, e in enumerate(q["pontos"]):
+            a = ator(K("BP_Interacao"), V(e["x"], e["y"], e["z"]), unreal.Rotator(0, 0, -e.get("yaw", 0)), f"Interacao_{q['tipo']}_{i}", pasta); [a.set_editor_property(k, x) for k, x in dict(Tipo=e["tipo"], Texto=e["texto"], Titulo=e["titulo"], Corpo=e["corpo"], IdLocal=q["id"]).items()]
+            if e["tipo"] == "porta": [k.set_static_mesh(EL.load_asset(MALHAS["SM_Movel_GeladeiraPorta_Transp"])) for k in a.get_components_by_class(unreal.StaticMeshComponent)]
+        # A sala faz parte da malha do lote e o Lumen nao a enxerga por dentro: estas caixas ocultas dao a ele piso, paredes e teto, e barram o ceu.
+        ya = math.radians(q["yaw"]); ex, ey = (math.cos(ya), math.sin(ya)), (math.sin(ya), -math.cos(ya)); mw, mp = q["meio"]; zc = q["entrada"][2]
+        for i, (lx, ly, lz, sx, sy, sz, mt) in enumerate(((0, 0, zc - .23, 2 * mw, 2 * mp, .5, "Porcelanato"), (0, 0, zc + 3.22, 2 * mw + .3, 2 * mp + .2, .5, "Forro"), (-mw - .08, 0, zc + 1.5, .2, 2 * mp, 3, "PinturaInterna"), (mw + .08, 0, zc + 1.5, .2, 2 * mp, 3, "PinturaInterna"), (0, -mp - .08, zc + 1.5, 2 * mw, .2, 3, "PinturaInterna"))):
+            a = AS.spawn_actor_from_object(EL.load_asset("/Engine/BasicShapes/Cube"), V(q["centro"][0] + ex[0] * lx + ey[0] * ly, q["centro"][1] + ex[1] * lx + ey[1] * ly, lz), unreal.Rotator(0, 0, -q["yaw"])); a.set_actor_scale3d(unreal.Vector(sx, sy, sz)); a.set_actor_label(f"LuzInterna_{q['tipo']}_{i}"); a.set_folder_path(pasta); a.set_actor_hidden_in_game(True)
+            k = a.static_mesh_component; k.set_material(0, EL.load_asset(f"/Game/KM18/Materiais/MI_{mt}")); k.set_visibility(False); k.set_editor_property("cast_shadow", False); k.set_editor_property("affect_indirect_lighting_while_hidden", True); k.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        novos = [a for a in AS.get_all_level_actors() if a not in antes]; print(nv, "movidos", ELU.move_actors_to_level(novos, ls, False, False), "de", len(novos)); LS.set_current_level_by_name("KM18")
+        b = ator(K("BP_Loja"), V(*q["entrada"]), unreal.Rotator(0, 0, -q["yaw"]), "Loja_" + q["nome"][:30], "KM18/Locais"); cl = unreal.MathLibrary.inverse_transform_location(b.get_actor_transform(), V(*q["centro"])); [b.set_editor_property(k, x) for k, x in dict(IdLocal=q["id"], Nome=q["nome"], Nivel=nv, Automatica=q["automatica"], Meio=unreal.Vector(q["meio"][0] * 100, q["meio"][1] * 100, 0), Centro=cl).items()]
+        for k, lado in zip(sorted(b.get_components_by_class(unreal.StaticMeshComponent), key=lambda k: k.get_name()), (-1, 1)): k.set_editor_property("relative_location", unreal.Vector(lado * 50., 0, 0)); k.set_editor_property("visible", q["automatica"]); k.set_collision_enabled(unreal.CollisionEnabled.QUERY_AND_PHYSICS if q["automatica"] else unreal.CollisionEnabled.NO_COLLISION)
+    R0 = CAT["recorte"]["metros"]                                       # limite navegavel do recorte: paredes invisiveis que nao afetam a camera
+    for i, (x, y, a, b) in enumerate((((R0[0] + R0[2]) / 2, R0[1], R0[2] - R0[0], 1), ((R0[0] + R0[2]) / 2, R0[3], R0[2] - R0[0], 1), (R0[0], (R0[1] + R0[3]) / 2, 1, R0[3] - R0[1]), (R0[2], (R0[1] + R0[3]) / 2, 1, R0[3] - R0[1]))):
+        p = AS.spawn_actor_from_object(EL.load_asset("/Engine/BasicShapes/Cube"), V(x, y, 20)); p.set_actor_scale3d(unreal.Vector(a, b, 90)); p.set_actor_label(f"Limite_{i}"); p.set_folder_path("KM18/Jogo"); p.set_actor_hidden_in_game(True); m = p.static_mesh_component; m.set_visibility(False); m.set_editor_property("cast_shadow", False); m.set_collision_profile_name("InvisibleWall"); m.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE); m.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_IGNORE)
     def rota(nome, off, inv, tipo, corte, base=base):
         n = len(base); L = []
         def folga(a, b): return off + (math.copysign(2., off) if tipo == "calcada" and max(a[1], b[1]) < -75 else 0)   # Hildebrando: meia pista de 6,4 m, contra 4,4 m nas demais
@@ -134,8 +163,8 @@ if JOGO:
         for i in range(n):
             e = ator(K("BP_PedestreSimulado"), unreal.Vector(0, 300, 100 * i), nome=f"Pedestre_{z}{i}", pasta="KM18/Simulacao"); e.set_editor_property("Rota", R[0]); e.set_editor_property("Dist", R[1] * (i + r.random() * .7) / n); e.set_editor_property("Cruzeiro", r.uniform(105, 150)); e.set_editor_property("Lado", r.uniform(-45, 45))
     unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_world_settings().set_editor_property("default_game_mode", K("BP_Modo"))
-sx, sy = -42.5, 24.3; ps = ator(unreal.PlayerStart, V(sx, sy, alt(sx, sy) + 1.6), unreal.Rotator(0, 0, 176), "Inicio", "KM18")
-LS.save_current_level(); print("atores", len(AS.get_all_level_actors()), "grupos", len(grupos), "arvores", len(arv), len(arb), len(pl))
+sx, sy = -42.5, 24.3; ps = ator(unreal.PlayerStart, V(sx, sy, alt(sx, sy) + 1.6), unreal.Rotator(0, 0, -5), "Inicio", "KM18")
+LS.save_all_dirty_levels(); LS.save_current_level(); print("atores", len(AS.get_all_level_actors()), "grupos", len(grupos), "arvores", len(arv), len(arb), len(pl))
 # As splines so sobrevivem ao recarregamento com "Override Construction Script"; sem isso a simulacao fica parada na origem, sem erro.
 LS.load_level("/Game/KM18/Maps/KM18"); _r = {a.get_actor_label(): round(a.get_component_by_class(unreal.SplineComponent).get_spline_length() / 100) for a in AS.get_all_level_actors() if a.get_class().get_name() == "BP_Rota_C"}
 print("rotas apos recarregar (m)", _r); assert len(_r) == 4 and min(_r.values()) > 100, "rotas perdidas"

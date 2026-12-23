@@ -2,8 +2,8 @@
 import unreal
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Scripts/bp.py", encoding="utf-8").read())
 b = novo("BP_Roteiro", unreal.Actor); var(b, "Andando", "Boolean"); var(b, "Inicio", "Vector Structure"); var(b, "Volta", "Boolean"); var(b, "Trilha", cls("BP_Rota")); CT = "/Game/KM18/Jogo/BP_Controle"; var(b, "Ct", cls("BP_Controle")); compila(b)
-D = lambda s: f"(`KismetSystemLibrary.Delay` {float(s)})"; X = lambda c: f'(`KismetSystemLibrary.ExecuteConsoleCommand` "{c}")'; FOTO = lambda n: X(f"shot showui filename={n}") + D(1.5); K = "(`self.Ct`)"
-AMB = "/Game/KM18/Jogo/BP_Ambiente"; H = lambda h: f"(`{AMB}.AplicaHora` (`{CT}.Ambiente` {K}) {h}) (`/Game/KM18/Jogo/WBP_Painel.HoraTexto` (`{CT}.Painel` {K}) {h})"
+D = lambda s: f"(`KismetSystemLibrary.Delay` {float(s)})"; X = lambda c: f'(`KismetSystemLibrary.ExecuteConsoleCommand` "{c}")'; FOTO = lambda n: X(f"shot filename={n}") + D(1.5); K = "(`self.Ct`)"
+AMB = "/Game/KM18/Jogo/BP_Ambiente"; H = lambda h: f"(`{AMB}.AplicaHora` (`{CT}.Ambiente` {K}) {h})"
 VIRA = lambda p, y: f"(`Controller.SetControlRotation` {K} (`KismetMathLibrary.MakeRotator` 0.0 {float(p)} {float(y)}))"
 dsl(b, f"""(event `self.ReceiveBeginPlay`
   (bind Linha (`KismetSystemLibrary.GetCommandLine`))
@@ -13,9 +13,8 @@ dsl(b, f"""(event `self.ReceiveBeginPlay`
     (set `self.Inicio` (`Actor.K2_GetActorLocation` (`{CT}.Rua` {K}))) {D(30)} {VIRA(-5, -6)} {D(2)} {FOTO('r01_rua_parada')}
     {X('csvprofile start')} (set `self.Andando` true) {D(15)} {X('csvprofile stop')} {FOTO('r02_rua_andando')} (set `self.Andando` false) {D(1)}
     (`{CT}.Alterna` {K}) {D(9)} {FOTO('r03_aerea')} {X('csvprofile start')} {D(12)} {X('csvprofile stop')}
-    (`{CT}.Seleciona` {K} (cast `/Game/KM18/Jogo/BP_Local` (`GameplayStatics.GetActorOfClass` "/Game/KM18/Jogo/BP_Local.BP_Local_C") :!pure true)) {D(5)} {FOTO('r04_aerea_local')}
+    (`{CT}.Seleciona` {K} (cast `/Game/KM18/Jogo/BP_Local` (`KismetArrayLibrary.Array_Get` (`{CT}.Locais` {K}) 0) :!pure true)) {D(5)} {FOTO('r04_aerea_local')}
     (`{CT}.IrAte` {K}) {D(6)} {FOTO('r05_rua_local')} (`{CT}.Seleciona` {K} null)
-    (`EditableTextBox.SetText` (`/Game/KM18/Jogo/WBP_Painel.Busca` (`{CT}.Painel` {K})) (`KismetTextLibrary.Conv_StringToText` "drog")) (`/Game/KM18/Jogo/WBP_Painel.Lista_Atualiza` (`{CT}.Painel` {K})) {D(1)} {FOTO('r10_busca')} (`EditableTextBox.SetText` (`/Game/KM18/Jogo/WBP_Painel.Busca` (`{CT}.Painel` {K})) (`KismetTextLibrary.Conv_StringToText` "")) (`/Game/KM18/Jogo/WBP_Painel.Lista_Atualiza` (`{CT}.Painel` {K}))
     (`Actor.K2_SetActorLocation` (`{CT}.Rua` {K}) (`self.Inicio`) false true) {VIRA(-3, -6)}
     {H('18.35')} {D(7)} {FOTO('r06_entardecer')} {H('20.5')} {D(7)} {FOTO('r07_noite')}
     (`{CT}.Alterna` {K}) {D(8)} {FOTO('r08_noite_aerea')} {H('18.45')} {D(7)} {FOTO('r09_entardecer_aerea')} {X('quit')})
@@ -26,7 +25,7 @@ dsl(b, f"""(event `self.ReceiveBeginPlay`
     (`Actor.K2_SetActorLocation` (`{CT}.Rua` {K}) (+ (`SplineComponent.GetLocationAtDistanceAlongSpline` (`/Game/KM18/Jogo/BP_Rota.Trajeto` (`self.Trilha`)) 0.0 "World") (`KismetMathLibrary.MakeVector` 0.0 0.0 110.0)) false true)
     {D(15)} {X('slomo 3')} (set `self.Volta` true) {D(255)} (set `self.Volta` false) {X('quit')})
   (if (`KismetSystemLibrary.ParseParam` Linha "Passeio")
-    {D(1)} (set `self.Ct` (cast `{CT}` (`GameplayStatics.GetPlayerController` 0) :!pure true)) (`Widget.SetVisibility` (`{CT}.Painel` {K}) "Collapsed")
+    {D(1)} (set `self.Ct` (cast `{CT}` (`GameplayStatics.GetPlayerController` 0) :!pure true))
     {D(9)} {VIRA(-4, -6)} {D(1)} (set `self.Andando` true) {D(14)} (set `/Game/KM18/Jogo/BP_Pedestre.Correndo` (`{CT}.Rua` {K}) true) {D(5)} (set `self.Andando` false) {D(1)} (`{CT}.Alterna` {K}) {D(5)} {H('18.45')} {D(4)} {H('20.5')} {D(4)} (`{CT}.Alterna` {K}) {D(5)} {X('quit')}))
 (event `self.ReceiveTick` (params (DeltaSeconds))
   (if (`self.Volta`)                                                  

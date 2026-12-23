@@ -1,0 +1,59 @@
+/** Contrato entre o site e o jogo no Unreal (unreal/KM18/Scripts/05_controle.py). Texto simples separado por "|". */
+export type Comando =
+  | { t: "sel"; id: string | null }
+  | { t: "ir"; id: string }
+  | { t: "ver"; x: number; y: number }
+  | { t: "modo"; aereo: boolean }
+  | { t: "hora"; h: number }
+  | { t: "q"; nivel: 0 | 1 | 2 }
+  | { t: "zoom"; passo: number }
+  | { t: "inter" };
+
+export interface Estado {
+  /** metros a leste e ao norte do cruzamento Olavo Bilac × Minhoto */
+  x: number;
+  y: number;
+  /** graus no sentido horário a partir do leste */
+  giro: number;
+  aereo: boolean;
+  /** hora do dia, 0 a 24 */
+  hora: number;
+  nivel: number;
+  /** id da loja em que o jogador está, ou "" */
+  loja: string;
+  /** texto da interação ao alcance, ou "" */
+  acao: string;
+  /** id do local ao alcance na calçada, ou "" */
+  perto: string;
+}
+export type Mensagem =
+  | { t: "estado"; estado: Estado }
+  | { t: "sel"; id: string | null }
+  | { t: "aviso"; titulo: string; corpo: string };
+
+export function escreve(c: Comando): string {
+  switch (c.t) {
+    case "sel": return `sel|${c.id ?? ""}`;
+    case "ir": return `ir|${c.id}`;
+    case "ver": return `ver|${c.x.toFixed(1)}|${c.y.toFixed(1)}`;
+    case "modo": return `modo|${c.aereo ? "aereo" : "rua"}`;
+    case "hora": return `hora|${c.h.toFixed(3)}`;
+    case "q": return `q|${c.nivel}`;
+    case "zoom": return `zoom|${c.passo}`;
+    case "inter": return "inter";
+  }
+}
+
+/** Devolve null para mensagem desconhecida ou incompleta: o site ignora e mantém o último estado válido. */
+export function le(texto: string): Mensagem | null {
+  const p = texto.split("|");
+  if (p[0] === "sel") return { t: "sel", id: p[1] || null };
+  if (p[0] === "aviso" && p[1]) return { t: "aviso", titulo: p[1], corpo: p[2] ?? "" };
+  if (p[0] !== "e" || p.length < 10) return null;
+  const n = [p[1], p[2], p[3], p[5], p[6]].map(Number);
+  if (p.slice(1, 7).some((v) => v === "") || n.some((v) => !Number.isFinite(v))) return null;
+  return {
+    t: "estado",
+    estado: { x: n[0] / 100, y: n[1] / 100, giro: n[2], aereo: p[4] === "1", hora: n[3] / 60, nivel: n[4], loja: p[7], acao: p[8], perto: p[9] },
+  };
+}

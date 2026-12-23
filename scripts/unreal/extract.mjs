@@ -1,5 +1,5 @@
 // Extrai o trecho piloto para metros locais (X leste, Y norte, Z cima).
-// Uso: node scripts/unreal/extract.mjs  ->  art/unreal/trecho.json + unreal/KM18/Content/Data/locais.json
+// Uso: node scripts/unreal/extract.mjs  ->  art/unreal/trecho.json
 import fs from 'node:fs';
 const read = (f) => JSON.parse(fs.readFileSync(f)).features;
 const K = 111320;
@@ -48,7 +48,7 @@ const places = [...read('src/business.json'), ...read('public/data/places.geojso
 });
 const lines = JSON.parse(fs.readFileSync('src/transit.json'));
 const transit = (Array.isArray(lines) ? lines : Object.values(lines)).filter((l) => l.path?.some((p) => { const q = xy(p); return Math.hypot(q[0] + 83.4, q[1] - 32.8) < 45; })).map((l) => l.line);
-fs.mkdirSync('art/unreal', { recursive: true }); fs.mkdirSync('unreal/KM18/Content/Data', { recursive: true });
+fs.mkdirSync('art/unreal', { recursive: true });
 fs.writeFileSync('art/unreal/trecho.json', JSON.stringify({ origin, units: 'm; X leste, Y norte, Z cima', z0: +z0.toFixed(3), relief: { x0: -R, y0: -R, step: STEP, heights }, streets, buildings, places }));
-fs.writeFileSync('unreal/KM18/Content/Data/locais.json', JSON.stringify({ schema: 1, origin, note: 'Pontos de catálogo; a entrada física não foi verificada.', transitLinesNearStop: [...new Set(transit)], places }, null, 1));
+// O catalogo que o site e o jogo mostram vem de scripts/catalogo.py; aqui os locais so orientam as fachadas.
 console.log({ z0, ruas: streets.length, edificios: buildings.length, trecho: buildings.filter((b) => Math.abs(b.center[0]) < 150 && Math.abs(b.center[1]) < 150).length, locais: places.length, linhas: [...new Set(transit)], cotas: [heights.flat().reduce((a, b) => Math.min(a, b)), heights.flat().reduce((a, b) => Math.max(a, b))] });

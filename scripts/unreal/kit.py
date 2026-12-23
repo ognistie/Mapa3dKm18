@@ -235,6 +235,7 @@ def _(m): placa(m, 3.1); [(m.box(-.45, y - .008, z, .45, y + .008, z + .22, "Pla
 # ---------- veiculos: secoes transversais com cabine separada
 import carro as _carros
 for _n, _f in _carros.MODELOS.items(): KIT[_n] = _f()
+import moveis; KIT.update(moveis.MOVEIS)
 @kit("SM_Onibus")
 def _(m):
     L, W, H = 11.8, 2.5, 3.15; C1, C2 = (.80, .81, .80), (.03, .20, .42); w = W / 2; rod = (3.2 - L / 2 - .4, L / 2 - 3.1); ks = sorted({-L / 2 + .12, L / 2 - .12} | {r + s * .56 for r in rod for s in (-1, 1)})
