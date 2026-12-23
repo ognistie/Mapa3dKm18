@@ -12,6 +12,11 @@ export type Comando =
   | { t: "sens"; valor: number }
   /** reduz inclinação, abertura de campo e borrão */
   | { t: "calma"; ligada: boolean }
+  /** aparência do personagem; o texto vem de visual.ts */
+  | { t: "roupa"; texto: string }
+  /** câmera de frente para o personagem, para escolher a roupa */
+  | { t: "espelho"; ligado: boolean }
+  | { t: "gira"; graus: number }
   /** limpa comandos presos ao perder o foco */
   | { t: "solta" }
   /** volta ao último ponto seguro da calçada */
@@ -58,6 +63,9 @@ export function escreve(c: Comando): string {
     case "zoom": return `zoom|${c.passo}`;
     case "inter": case "solta": case "volta": case "vivo": return c.t;
     case "sens": return `sens|${c.valor.toFixed(2)}`;
+    case "roupa": return `roupa|${c.texto}`;
+    case "espelho": return `espelho|${c.ligado ? 1 : 0}`;
+    case "gira": return `gira|${c.graus}`;
     case "calma": return `calma|${c.ligada ? 1 : 0}`;
   }
 }

@@ -19,7 +19,12 @@ def comp(bp, classe, nome, pai=None):
     for h in hs:
         o = BF.get_object_for_blueprint(BF.get_data(h), bp)
         if o: ob[str(BF.get_variable_name(BF.get_data(h)))] = (h, o)
-    if nome in ob: return ob[nome][1]
+    if nome in ob:
+        if pai:                                                        # ja existia: se esta sob outro pai (versao antiga do Blueprint), muda de lugar
+            irmao = lambda: {str(BF.get_variable_name(BF.get_data(h))): BF.get_parent_handle(BF.get_data(h)) if hasattr(BF, "get_parent_handle") else None for h in SO.k2_gather_subobject_data_for_blueprint(bp)}
+            ph = irmao()[nome]; atual = str(BF.get_variable_name(BF.get_data(ph))) if ph else None
+            if atual != pai: print("reposiciona", bp.get_name(), nome, atual, "->", pai, SO.attach_subobject(ob[pai][0], ob[nome][0]))
+        return ob[nome][1]
     p = unreal.AddNewSubobjectParams(); p.set_editor_property("parent_handle", ob[pai][0] if pai else hs[0]); p.set_editor_property("new_class", classe); p.set_editor_property("blueprint_context", bp); h, err = SO.add_new_subobject(p); SO.rename_subobject(h, unreal.Text(nome)); return BF.get_object_for_blueprint(BF.get_data(h), bp)
 def funcao(bp, *nomes):
     for n in nomes:

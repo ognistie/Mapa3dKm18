@@ -60,15 +60,37 @@ Nas câmeras antigas, todas no núcleo, a mudança é pequena: alguns prédios t
 | Edificações | bairro inteiro com fachadas, portões, telhados e comércio | fora do núcleo são geradas por regra; empenas cegas lisas |
 | Ruas e calçadas | 49 km de calçada e circulação contínua entre setores | borda irregular entre piso e grama em terrenos abertos |
 | Entorno | quadras e ruas no horizonte, no lugar de casas soltas | é ilustrativo |
-| Pessoas | pose e movimento de pedalar | rosto e cabelo simples de perto |
-| Veículos | cinco rotas novas pelo bairro | motos simples; sem interior |
+| Pessoas | quatro corpos, rosto, roupas trocáveis e pedalada com mãos e pés presos | cabelo simples de perto |
+| Veículos | 14 carros e 6 motos, com rodas, freio e piloto | carros sem interior nem motorista |
 | Estação | frente da Autonomistas com largo e estacionamento | volume aproximado, sem interior |
 
 ## Lojas em que dá para entrar
 
 São 11: Legião Rock'n Beer, Drogaria São Paulo, Minimercado Extra, Oxxo, Swift e Salão Ponto Chic, no núcleo; Drogaria Comandante Sampaio, B2 Surf Shop Outlet, Comércio de Ferragens KM18, The Pet e Nova Senzala Restaurante, na Autonomistas e nas ruas vizinhas. Cada interior é um nível separado, carregado na primeira aproximação e depois só escondido ou mostrado: descarregar e voltar deixava a loja vazia. **Todos os interiores são ilustrativos**, e a ficha diz isso. Os letreiros usam o nome e cores aproximadas, sem logotipos e sem indicar parceria.
 
-O catálogo tem 473 locais e 134 ruas: 10 locais com nome e posição em duas fontes, 462 em uma só e 1 com fontes divergentes. Isso confirma o cadastro, não que a loja esteja aberta hoje. Só 6 têm horário publicado nas fontes; os demais aparecem como não verificados. Nenhuma entrada foi conferida em campo.
+O catálogo tem 773 locais e 134 ruas: 5 confirmados, 370 prováveis, 397 a verificar e 1 com fontes divergentes. As mudanças estão em `docs/estabelecimentos-mudancas.json`. Isso confirma o cadastro, não que a loja esteja aberta hoje. Só 6 têm horário publicado nas fontes; os demais aparecem como não verificados. Nenhuma entrada foi conferida em campo.
+
+## Quadra-piloto
+
+![Quadra-piloto no navegador](imagens/quadra-piloto.jpg)
+
+A frente da estação, na Av. dos Autonomistas, e as ruas que chegam nela receberam desenho próprio por lote (`scripts/unreal/desenhos.py`): 25 fachadas de comércio por tipo de loja, 6 de ponto sem nome e 10 de casa ou sobrado. Vizinhos não repetem o mesmo desenho. O resto do bairro segue com as fachadas geradas por regra até a aprovação deste piloto.
+
+As cores das agências bancárias são aproximadas; não há logotipos. Interiores vistos pela vitrine são ilustrativos.
+
+## Personagem e pessoas
+
+Quatro corpos, rosto que pisca e guarda-roupa de cima, baixo, calçado, cabelo e acessórios, trocados em **Personagem** na barra de baixo. As pessoas da rua usam as mesmas peças (`scripts/unreal/corpos.py`, `roupa.py`, `cabelo.py`). Quem pilota moto usa capacete fechado. As barras das blusas e saias são conferidas com as pernas em seis posições, para a coxa não furar o tecido ao andar. Pedalando de vestido ou saia, a coxa levantada ainda atravessa o pano.
+
+## Veículos
+
+14 carros e 6 motos genéricos, sem marca (`carro.py`, `moto.py`). Estacionados não repetem modelo nem cor com o vizinho, e as motos ficam no descanso. Nos 63 que circulam, as rodas giram com a velocidade e as da frente esterçam, a luz de freio acende, há redução na curva e a moto inclina com o piloto.
+
+## Varredura de falhas
+
+`falhas.py` percorre todos os lotes do bairro. No começo da etapa contava 1.458 falhas; agora são 35 (detalhe em `docs/falhas.json`). Dez delas são carros e motos expostos dentro de revendas e oficinas, de propósito. Sobram 25: 17 portas altas demais em ladeiras fora do piloto, 3 paredes estreitas sem vão, 3 carros encostados em prédio e 2 na calçada.
+
+A primeira versão da varredura olhava só os cantos dos lotes e não via 164 construções que atravessavam o asfalto. Elas foram cortadas na guia ou retiradas, e a varredura passou a conferir o contorno inteiro. Por isso o número inicial estava subestimado.
 
 ## Bicicletas
 
@@ -100,6 +122,20 @@ O limite é o contorno do IBGE simplificado em `src/region.json`. Não foi encon
 ## Medições
 
 RTX 3050 6 GB Laptop, i5-13450HX, 15,7 GB de RAM, em 23/12/2026, com o bairro inteiro carregado.
+
+**Medida atual, com personagens, veículos e fachadas novos** (as tabelas seguintes são da etapa anterior, para comparar):
+
+| Cena | Quadros/s no navegador | p95 | Pior quadro |
+|---|---|---|---|
+| Rua, junto às lojas | 56,2 | 27,7 ms | 41,7 ms |
+| Autonomistas, correndo | 56,4 | 21,1 ms | 34,8 ms |
+| Aérea perto | 57,7 | 20,9 ms | 27,9 ms |
+| Aérea, bairro inteiro | 54,9 | 21,0 ms | 34,7 ms |
+| Aérea em movimento | 56,6 | 27,6 ms | 41,7 ms |
+
+- Atraso entre comando e imagem: mediana de 95 ms, p95 de 118 ms. Memória de vídeo em uso na máquina: 4,0 GB.
+- Jogo sozinho em 1600×900: rua 14,2 ms (pior 27,5) e aérea 14,0 ms (pior 23,2), 3,3 GB de vídeo. O limite agora é o processador: a lógica do jogo subiu de cerca de 7 para 14 ms na aérea, com as pessoas em várias peças e os veículos com rodas.
+- Testes: 54 de código, 44 no navegador, lojas exploráveis e 11 casos difíceis. Medir com outro jogo aberto derruba os números para cerca de 42 quadros/s.
 
 **Jogo sozinho** (`UnrealEditor -game`, sem janela, 1600×900, perfil Médio), mesmo percurso e câmeras; duas execuções da versão anterior e três desta (a terceira já com o trânsito corrigido):
 
@@ -158,7 +194,7 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 1. Conferir em campo ou por fotos próprias: limite do bairro, fachadas, entradas, comércios em atividade, alturas e árvores.
 2. Levar malha própria e lojas com interior aos setores que hoje têm fachada gerada por regra (ver `cobertura.md`).
 3. Interior e plataformas da estação.
-4. Melhorar de perto rosto, cabelo, motos e a borda entre piso e grama.
+4. Levar os desenhos da quadra-piloto ao bairro todo, depois da aprovação; ampliar para cerca de 60 tipos de comércio, 30 casas, 10 prédios e 8 galpões. Melhorar cabelo e a borda entre piso e grama.
 5. Testar o toque em aparelho; medir os perfis Leve e Alto.
 6. Clima: temperatura e condição aparecem na tela, mas chuva e nuvens não alteram a cena.
 7. Gerar e medir o executável independente (bloqueado pelo Windows, ver acima).
@@ -166,10 +202,10 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 
 ## Regerar
 
-Catálogo: `python scripts/catalogo.py`. Blender 5.3, em ordem: `scripts/unreal/texturas.py`, `kit.py`, `trecho.py` (usa `lojas.py` e `moveis.py`; a base vem de `osm.py` e `complemento.py`). As alturas e copas vêm de `art/unreal/satelite.json`; para refazê-lo, `npm i --no-save geotiff` e `node scripts/unreal/satelite.mjs`. Editor aberto com `Abrir-Editor.ps1 -Automacao`; de `unreal/KM18`:
+Catálogo: `python scripts/catalogo.py`. Blender 5.3, em ordem: `scripts/unreal/texturas.py`, `kit.py`, `trecho.py` (usa `lojas.py`, `moveis.py` e `desenhos.py`; a base vem de `osm.py` e `complemento.py`). As alturas e copas vêm de `art/unreal/satelite.json`; para refazê-lo, `npm i --no-save geotiff` e `node scripts/unreal/satelite.mjs`. Editor aberto com `Abrir-Editor.ps1 -Automacao`; de `unreal/KM18`:
 
-1. `python Scripts/send.py Scripts/01_materiais.py 400` e `bash Scripts/importa_tudo.sh <nomes dos GLB>`;
-2. `python Scripts/send.py Scripts/00_exporta_corpo.py 60`, depois `scripts/unreal/pessoa.py` no Blender;
+1. `python Scripts/send.py Scripts/01_materiais.py 400` e `bash Scripts/importa_tudo.sh <nomes dos GLB>`. Para importar só o que mudou: `assinatura_glb.py` antes e depois de gerar, e `mudou_glb.py`;
+2. `python Scripts/send.py Scripts/00_exporta_corpo.py 60`, depois `scripts/unreal/pessoas_todas.sh` e `Scripts/08_pessoas.py`;
 3. `python Scripts/send.py Scripts/09_ciclista.py 200` (animações de pedalar);
 4. `bash Scripts/monta.sh`.
 

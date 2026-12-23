@@ -25,7 +25,8 @@ def importa(arq, pasta):
 for a in ARQ: importa(a, "/Game/KM18/Malhas/" + a.split("_")[0].capitalize()); unreal.SystemLibrary.collect_garbage()
 # O chao colide pela malha de reserva do Nanite: sem 100% dos triangulos ela abre furos e o pedestre trava.
 _S = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
-for x in unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Vias", True, False):
+LOTE = globals().get("EM_LOTE", False)                                # importa_tudo.sh faz as duas revisoes uma vez so, no fim (ARQ = [])
+for x in ([] if LOTE else unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Vias", True, False)):
     m = unreal.load_asset(x)
     if isinstance(m, unreal.StaticMesh) and "Solo" in x and m.get_num_triangles(0) < 400000: n = m.get_editor_property("nanite_settings"); n.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES); n.set_editor_property("fallback_percent_triangles", 1.); _S.set_nanite_settings(m, n, True); unreal.EditorAssetLibrary.save_loaded_asset(m, False)
 # Letras finas somem na simplificacao do Nanite: os lotes com nome de comercio usam a malha comum.
@@ -37,4 +38,4 @@ def letreiros():
             n = m.get_editor_property("nanite_settings")
             if n.get_editor_property("enabled"): n.set_editor_property("enabled", False); _S.set_nanite_settings(m, n, True); unreal.EditorAssetLibrary.save_loaded_asset(m, False); k += 1
     print("letreiros sem Nanite", k)
-if any(a.startswith(("lotes", "vias")) for a in ARQ) or not ARQ: letreiros()
+if not LOTE and (any(a.startswith(("lotes", "vias")) for a in ARQ) or not ARQ): letreiros()

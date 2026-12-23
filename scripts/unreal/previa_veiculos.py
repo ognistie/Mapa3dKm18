@@ -1,0 +1,12 @@
+"""Mostruario de veiculos. blender -b --factory-startup --python previa_veiculos.py -- carros|motos saida.png"""
+import sys, os, math; A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
+import bpy
+[bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
+q, saida = sys.argv[sys.argv.index("--") + 1:][:2]
+CORES = [(.75, .76, .78), (.02, .02, .025), (.30, .31, .33), (.45, .02, .02), (.02, .07, .28), (.8, .8, .78), (.05, .16, .10), (.42, .34, .22)]
+if q == "carros": import carro; D = {k: f() for k, f in carro.MODELOS.items()}; n, dx, dy = 5, 6.6, 5.2
+else: import moto; D = {k: f() for k, f in moto.MOTOS.items()} | {k + "_parada": moto.parada(k) for k in moto.MOTOS}; n, dx, dy = 4, 2.7, 2.0
+for i, (k, m) in enumerate(D.items()): o = m.objeto(k); o.location = ((i % n) * dx, (i // n) * dy, 0); o.rotation_euler = (0, 0, math.radians(28)); o.color = (*CORES[i % len(CORES)], 1); print(k, "tris", sum(len(f) - 2 for f in m.f), m.info if hasattr(m, "info") else "")
+L = -(-len(D) // n); cx, cy = (n - 1) * dx / 2, (L - 1) * dy / 2; f = 1 if q == "carros" else .42
+sys.argv = sys.argv[:sys.argv.index("--") + 1] + [saida, *map(str, (cx, cy - 27 * f, 15 * f, cx, cy - .6 * f, .4, 36))]
+exec(open(A + "/previa.py", encoding="utf-8").read().replace("__file__", repr(A + "/previa.py")))

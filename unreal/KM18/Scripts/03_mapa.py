@@ -1,6 +1,7 @@
 """Monta /Game/KM18/Maps/KM18 a partir de art/unreal/layout.json. Metros (X leste, Y norte) -> cm (X, -Y, Z)."""
 import unreal, json, os, math, random, collections, shutil, time
 # Tres camadas: art/unreal/*.json (geografia), o que este script gera (apagado e refeito) e o subnivel KM18_Ajustes (feito a mao, nunca tocado aqui).
+exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Scripts/pessoas_guarda.py", encoding="utf-8").read())
 RAIZ = os.path.abspath(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "../../art/unreal")); J = json.load(open(RAIZ + "/layout.json", encoding="utf-8"))
 base = [(-27.4, 30.7), (30, 36.4), (89.7, 42.4), (97.05, -29.3), (101.7, -76.9), (63.6, -81.4), (-12, -90.5), (-19.8, -28)]
 # segundo circuito: Minhoto (sul), Hildebrando (oeste), Horacio Lafer (norte), Tafarello (leste); maos conforme OpenStreetMap
@@ -147,7 +148,7 @@ if JOGO:
         for i, (x, y, z) in enumerate(q["luzes"]):
             l = ator(unreal.SpotLight, V(x, y, z), unreal.Rotator(0, -90, 0), f"LuzLoja_{ch}_{i}", pasta); c = l.light_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_editor_property("intensity_units", unreal.LightUnits.LUMENS); c.set_intensity(14000.); c.set_outer_cone_angle(79); c.set_inner_cone_angle(50); c.set_attenuation_radius(560); c.set_editor_property("cast_shadows", i == len(q["luzes"]) // 2); c.set_editor_property("max_draw_distance", 2600.); c.set_editor_property("max_distance_fade_range", 500.); c.set_editor_property("use_temperature", True); c.set_editor_property("temperature", float(q["temperatura"])); l.tags = ["LuzLoja"]
         for i, e in enumerate(q["pessoas"]):
-            a = ator(unreal.SkeletalMeshActor, V(e["x"], e["y"], e["z"]), unreal.Rotator(0, 0, -e["yaw"]), f"Pessoa_{ch}_{i}", pasta); k = a.skeletal_mesh_component; k.set_skinned_asset_and_update(EL.load_asset("/Game/KM18/Pessoas/SKM_Pessoa_" + "AB"[i % 2])); k.override_animation_data(EL.load_asset("/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle"), True, True, float(i) * .7, 1.)
+            a = ator(K("BP_PedestreSimulado"), V(e["x"], e["y"], e["z"]), unreal.Rotator(0, 0, -e["yaw"]), f"Pessoa_{ch}_{i}", pasta); rp = _rd.Random(f"{ch}{i}"); a.set_editor_property("Traje", traje(rp, TINTAS[(3, 5, 9, 11, 6)[sum(map(ord, ch)) % 5]] if i == 0 else None)); a.set_editor_property("Dist", float(i) * .7)
         for i, e in enumerate(q["pontos"]):
             a = ator(K("BP_Interacao"), V(e["x"], e["y"], e["z"]), unreal.Rotator(0, 0, -e.get("yaw", 0)), f"Interacao_{ch}_{i}", pasta); [a.set_editor_property(k, x) for k, x in dict(Tipo=e["tipo"], Texto=e["texto"], Titulo=e["titulo"], Corpo=e["corpo"], IdLocal=q["id"]).items()]
             if e["tipo"] == "porta": [k.set_static_mesh(EL.load_asset(MALHAS["SM_Movel_GeladeiraPorta_Transp"])) for k in a.get_components_by_class(unreal.StaticMeshComponent)]
@@ -186,13 +187,27 @@ if JOGO:
         a = ator(K("BP_Rota"), nome=nome, pasta="KM18/Simulacao"); a.tags = [nome]; a.set_editor_property("Tipo", tipo); sp = a.get_component_by_class(unreal.SplineComponent); sp.set_spline_points([V(*p) for p in P], unreal.SplineCoordinateSpace.WORLD, True); sp.set_closed_loop(True, True); [sp.set_spline_point_type(q, unreal.SplinePointType.LINEAR, False) for q in range(len(P))]; sp.update_spline(); sp.set_editor_property("spline_has_been_edited", True); return a, a.get_component_by_class(unreal.SplineComponent).get_spline_length()
     J["calcadas"] = [q for q in J["calcadas"] if sum(math.dist(a[:2], b[:2]) for a, b in zip(q["pontos"], q["pontos"][1:])) > 120]   # contorno curto demais vira vaivem
     RN = [(trilha("Rota_" + q["nome"], "via", q["pontos"]), q["carros"]) for q in J["rotas"]]; CN = [(trilha("Passeio_" + q["nome"], "calcada", q["pontos"]), q["pessoas"]) for q in J["calcadas"]]
-    CORES = [(.62, .62, .6), (.05, .05, .055), (.35, .36, .38), (.32, .03, .03), (.75, .75, .73), (.04, .09, .2)]
+    CORES = [(.75, .75, .73), (.05, .05, .055), (.42, .43, .44), (.20, .205, .215), (.75, .75, .73), (.32, .03, .03), (.04, .09, .2), (.05, .05, .055), (.38, .33, .26), (.10, .16, .11), (.42, .43, .44), (.22, .07, .03)]; TV = [(.40, .02, .02), (.02, .02, .024), (.04, .10, .30), (.70, .70, .68), (.55, .16, .02), (.12, .12, .13)]
+    VD = json.load(open(os.path.join(RAIZ, "veiculos.json"), encoding="utf-8")); CA, MO = list(VD["carros"]), list(VD["motos"]); r9 = _rd.Random(18); fila = {"c": [], "m": [], "t": [], "u": []}
+    def tira(k, base, ult=[None]):                                     # esgota o baralho antes de repetir modelo ou cor
+        if not fila[k]: fila[k] = r9.sample(list(range(len(base))), len(base))
+        return base[fila[k].pop()]
     for z, (R, n) in enumerate(((R1, 6), (R2, 6), *RN)):
         for i in range(n):
-            mod = ["SM_Carro_Hatch", "SM_Carro_Sedan", "SM_Carro_SUV", "SM_Carro_Hatch", "SM_Carro_Furgao", "SM_Moto"][(i + z * 2) % 6]; e = ator(K("BP_VeiculoSimulado"), unreal.Vector(0, 0, 100 * i), nome=f"Veiculo_{z}{i}", pasta="KM18/Simulacao"); e.set_editor_property("Rota", R[0]); e.set_editor_property("Dist", R[1] * (i + .3) / n); e.set_editor_property("Cruzeiro", (700. if z < 2 else 980. if z == 2 else 760.) + 40 * (i % 6)); m = e.get_component_by_class(unreal.InstancedStaticMeshComponent); m.set_static_mesh(EL.load_asset(MALHAS[mod])); m.set_mobility(unreal.ComponentMobility.MOVABLE); m.set_editor_property("num_custom_data_floats", 4); m.add_instance(unreal.Transform()); [m.set_custom_data_value(0, q, x, True) for q, x in enumerate(CORES[(i * 2 + z) % 6])]
+            moto = (i + z) % 4 == 3; nm = tira("m" if moto else "c", MO if moto else CA); d = VD["motos" if moto else "carros"][nm]; cor = tira("u" if moto else "t", TV if moto else CORES)
+            e = ator(K("BP_VeiculoSimulado"), unreal.Vector(0, 0, 100 * i), nome=f"Veiculo_{z}{i}", pasta="KM18/Simulacao")
+            for k, v in (("Rota", R[0]), ("Dist", R[1] * (i + .3) / n), ("Cruzeiro", (700. if z < 2 else 980. if z == 2 else 760.) + 40 * (i % 6)), ("Raio", (d["r"][0] if moto else d["r"]) * 100), ("Moto", moto)): e.set_editor_property(k, v)
+            if moto: g = ator(K("BP_PedestreSimulado"), unreal.Vector(0, 0, 100 * i), nome=f"Piloto_{z}{i}", pasta="KM18/Simulacao"); g.set_editor_property("Traje", piloto(_rd.Random(f"m{z}{i}"))); g.set_editor_property("Assento", EL.load_asset("/Game/KM18/Pessoas/AS_Moto_" + nm)); e.set_editor_property("Piloto", g)
+            pega = lambda n, e=e: next(c for c in e.get_components_by_class(unreal.StaticMeshComponent) if c.get_name() == n)      # buscar sempre de novo: cada propriedade alterada recria os componentes
+            pega("Malha").set_editor_property("num_custom_data_floats", 4); pega("Malha").set_editor_property("static_mesh", EL.load_asset(MALHAS[("SM_MotoM_" if moto else "SM_CarroM_") + nm])); pega("Malha").add_instance(unreal.Transform()); [pega("Malha").set_custom_data_value(0, q, x, True) for q, x in enumerate(cor)]
+            pega("Freio").set_editor_property("static_mesh", EL.load_asset(MALHAS["SM_Freio_" + ("Moto" if moto else "") + nm]))
+            for q, (x, lado) in {"RodaDE": (0, 1), "RodaDD": (0, -1), "RodaTE": (1, 1), "RodaTD": (1, -1)}.items():
+                if moto and lado < 0: continue
+                rr = d["r"][x] if moto else d["r"]; pega(q).set_editor_property("static_mesh", EL.load_asset(MALHAS[f"SM_Roda_Moto_{int(d['liga'])}" if moto else f"SM_Roda_Carro_{d['aro']}_{'E' if lado > 0 else 'D'}"]))
+                pega(q).set_editor_property("relative_location", unreal.Vector(d["x"][x] * 100, 0 if moto else -lado * d["y"] * 100, rr * 100)); pega(q).set_editor_property("relative_scale3d", unreal.Vector(*[rr / (.30 if moto else .33)] * 3))
     for z, (R, n) in enumerate(((C1, 9), (C2, 9), *CN)):
         for i in range(n):
-            e = ator(K("BP_PedestreSimulado"), unreal.Vector(0, 300, 100 * i), nome=f"Pedestre_{z}{i}", pasta="KM18/Simulacao"); e.set_editor_property("Rota", R[0]); e.set_editor_property("Dist", R[1] * (i + r.random() * .7) / n); e.set_editor_property("Cruzeiro", r.uniform(105, 150)); e.set_editor_property("Lado", r.uniform(-45, 45))
+            e = ator(K("BP_PedestreSimulado"), unreal.Vector(0, 300, 100 * i), nome=f"Pedestre_{z}{i}", pasta="KM18/Simulacao"); e.set_editor_property("Rota", R[0]); e.set_editor_property("Dist", R[1] * (i + r.random() * .7) / n); e.set_editor_property("Cruzeiro", r.uniform(105, 150)); e.set_editor_property("Lado", r.uniform(-45, 45)); e.set_editor_property("Traje", traje(_rd.Random(f"p{z}{i}")))
     TINTA = [(.42, .03, .025), (.02, .10, .24), (.03, .16, .11), (.62, .60, .55)]
     for q in J["bicicletas"]:                                          # cada bicicleta e um ator: fica onde for deixada ate o jogo fechar
         e = ator(K("BP_Bicicleta"), V(q["x"], q["y"], q["z"]), unreal.Rotator(0, 0, -q["yaw"]), "Bicicleta_" + q["id"], "KM18/Bicicletas"); e.set_editor_property("Id", q["id"]); e.set_editor_property("Cor", unreal.Vector(*TINTA[q["cor"]]))
@@ -205,4 +220,5 @@ print("ajustes manuais preservados", sum(MANUAL(a) and not isinstance(a, unreal.
 LS.save_all_dirty_levels(); LS.save_current_level(); print("atores", len(AS.get_all_level_actors()), "grupos", len(grupos), "arvores", len(arv), len(arb), len(pl))
 # As splines so sobrevivem ao recarregamento com "Override Construction Script"; sem isso a simulacao fica parada na origem, sem erro.
 LS.load_level("/Game/KM18/Maps/KM18"); _r = {a.get_actor_label(): round(a.get_component_by_class(unreal.SplineComponent).get_spline_length() / 100) for a in AS.get_all_level_actors() if a.get_class().get_name() == "BP_Rota_C"}
+_v = [a for a in AS.get_all_level_actors() if a.get_class().get_name() == "BP_VeiculoSimulado_C"]; _s = [a.get_actor_label() for a in _v for c in a.get_components_by_class(unreal.StaticMeshComponent) if not c.static_mesh and not (a.get_editor_property("Moto") and c.get_name() in ("RodaDD", "RodaTD")) or c.get_name() == "Malha" and c.get_instance_count() != 1]; print("veiculos", len(_v), "sem malha", len(_s), _s[:6]); assert not _s, "veiculo invisivel"
 print("rotas apos recarregar (m)", _r); assert len(_r) == 4 + len(J["rotas"]) + len(J["calcadas"]) and min(_r.values()) > 100, "rotas perdidas"

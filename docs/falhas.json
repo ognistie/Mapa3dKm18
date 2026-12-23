@@ -1,0 +1,1168 @@
+{
+ "antes": {
+  "total": 1458,
+  "por_tipo": {
+   "porta alta demais para a calcada": 510,
+   "porta enterrada": 348,
+   "construcao de rua sem nenhuma porta": 215,
+   "construcao sobre a calcada": 120,
+   "construcoes sobrepostas": 118,
+   "veiculo dentro de construcao": 82,
+   "construcao estreita demais": 32,
+   "aparencia repetida na quadra": 25,
+   "fachada sem porta nem janela": 4,
+   "veiculo sobre a calcada": 4
+  },
+  "por_setor": {
+   "A2": 20,
+   "A3": 22,
+   "A4": 66,
+   "A5": 54,
+   "A6": 6,
+   "B2": 64,
+   "B3": 143,
+   "B4": 135,
+   "B5": 82,
+   "B6": 1,
+   "C2": 45,
+   "C3": 92,
+   "C4": 116,
+   "C5": 47,
+   "D1": 17,
+   "D2": 94,
+   "D3": 36,
+   "D4": 19,
+   "D5": 7,
+   "E1": 13,
+   "E2": 66,
+   "E3": 36,
+   "E4": 28,
+   "F2": 83,
+   "F3": 43,
+   "F4": 47,
+   "G2": 59,
+   "G3": 12,
+   "G4": 1,
+   "H1": 2,
+   "H2": 2
+  },
+  "exemplos": {
+   "porta alta demais para a calcada": [
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -631.3,
+     "y": -33.7,
+     "setor": "C3",
+     "lote": "C3--633_-23",
+     "degrau": 0.81
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": 179.4,
+     "y": -194.0,
+     "setor": "G2",
+     "lote": "G2-183_-197",
+     "degrau": 0.92
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": 185.3,
+     "y": -191.2,
+     "setor": "G2",
+     "lote": "G2-183_-197",
+     "degrau": 1.84
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -13.9,
+     "y": -212.9,
+     "setor": "F2",
+     "lote": "F2--13_-221",
+     "degrau": 0.69
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -18.3,
+     "y": -213.3,
+     "setor": "F2",
+     "lote": "F2--13_-221",
+     "degrau": 0.63
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": 95.8,
+     "y": -201.2,
+     "setor": "F2",
+     "lote": "F2-93_-215",
+     "degrau": 1.87
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": 246.9,
+     "y": -184.0,
+     "setor": "G2",
+     "lote": "G2-245_-189",
+     "degrau": 1.38
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -454.8,
+     "y": -260.5,
+     "setor": "D2",
+     "lote": "D2--452_-268",
+     "degrau": 2.03
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -444.1,
+     "y": -259.4,
+     "setor": "D2",
+     "lote": "D2--445_-267",
+     "degrau": 1.63
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -447.9,
+     "y": -259.8,
+     "setor": "D2",
+     "lote": "D2--445_-267",
+     "degrau": 2.13
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -439.6,
+     "y": -257.6,
+     "setor": "D2",
+     "lote": "D2--438_-264",
+     "degrau": 2.1
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -424.4,
+     "y": -255.9,
+     "setor": "D2",
+     "lote": "D2--427_-266",
+     "degrau": 1.39
+    }
+   ],
+   "porta enterrada": [
+    {
+     "tipo": "porta enterrada",
+     "x": -619.5,
+     "y": -34.9,
+     "setor": "C3",
+     "lote": "C3--614_-25",
+     "degrau": -0.21
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 1.7,
+     "y": 261.2,
+     "setor": "F4",
+     "lote": "F4-8_251",
+     "degrau": -0.39
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 183.8,
+     "y": -234.6,
+     "setor": "G2",
+     "lote": "G2-192_-232",
+     "degrau": -0.29
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": -6.1,
+     "y": -229.7,
+     "setor": "F2",
+     "lote": "F2--13_-221",
+     "degrau": -0.23
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 271.8,
+     "y": -254.5,
+     "setor": "G2",
+     "lote": "G2-271_-241",
+     "degrau": -0.29
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 14.7,
+     "y": 317.3,
+     "setor": "F4",
+     "lote": "F4-21_314",
+     "degrau": -0.25
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 172.1,
+     "y": -174.8,
+     "setor": "F2",
+     "lote": "G2-176_-163",
+     "degrau": -0.24
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": -309.8,
+     "y": 360.8,
+     "setor": "E4",
+     "lote": "E4--301_364",
+     "degrau": -0.15
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": -272.6,
+     "y": 381.7,
+     "setor": "E4",
+     "lote": "E4--262_374",
+     "degrau": -0.31
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 302.5,
+     "y": -251.7,
+     "setor": "G2",
+     "lote": "G2-305_-243",
+     "degrau": -0.21
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 309.5,
+     "y": -251.1,
+     "setor": "G2",
+     "lote": "G2-315_-244",
+     "degrau": -0.13
+    },
+    {
+     "tipo": "porta enterrada",
+     "x": 182.4,
+     "y": -243.2,
+     "setor": "G2",
+     "lote": "G2-188_-241",
+     "degrau": -0.15
+    }
+   ],
+   "fachada sem porta nem janela": [
+    {
+     "tipo": "fachada sem porta nem janela",
+     "x": -19.5,
+     "y": 101.3,
+     "setor": "F3",
+     "lote": "F3--19_100",
+     "largura": 2.7
+    },
+    {
+     "tipo": "fachada sem porta nem janela",
+     "x": 96.1,
+     "y": -274.3,
+     "setor": "F2",
+     "lote": "F2-88_-268",
+     "largura": 3.4
+    },
+    {
+     "tipo": "fachada sem porta nem janela",
+     "x": -354.0,
+     "y": -212.8,
+     "setor": "D2",
+     "lote": "E2--346_-212",
+     "largura": 2.7
+    },
+    {
+     "tipo": "fachada sem porta nem janela",
+     "x": -391.5,
+     "y": 337.8,
+     "setor": "D4",
+     "lote": "D4--393_334",
+     "largura": 2.6
+    }
+   ],
+   "construcao de rua sem nenhuma porta": [
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": -116.6,
+     "y": -0.6,
+     "setor": "E3",
+     "lote": "E3--117_-1",
+     "area": 106
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": -189.0,
+     "y": 250.0,
+     "setor": "E4",
+     "lote": "E4--189_250",
+     "area": 37
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 119.8,
+     "y": 19.0,
+     "setor": "F3",
+     "lote": "F3-120_19",
+     "area": 83
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 120.5,
+     "y": 11.9,
+     "setor": "F3",
+     "lote": "F3-120_12",
+     "area": 75
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 124.1,
+     "y": -17.6,
+     "setor": "F3",
+     "lote": "F3-124_-18",
+     "area": 118
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 124.9,
+     "y": -24.6,
+     "setor": "F3",
+     "lote": "F3-125_-25",
+     "area": 92
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 125.7,
+     "y": -31.7,
+     "setor": "F3",
+     "lote": "F3-126_-32",
+     "area": 121
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 126.8,
+     "y": -40.6,
+     "setor": "F3",
+     "lote": "F3-127_-41",
+     "area": 153
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": -40.2,
+     "y": -239.4,
+     "setor": "F2",
+     "lote": "F2--40_-239",
+     "area": 235
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": -277.0,
+     "y": 338.3,
+     "setor": "E4",
+     "lote": "E4--277_338",
+     "area": 196
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 319.3,
+     "y": -230.7,
+     "setor": "G2",
+     "lote": "G2-319_-231",
+     "area": 443
+    },
+    {
+     "tipo": "construcao de rua sem nenhuma porta",
+     "x": 202.5,
+     "y": -230.8,
+     "setor": "G2",
+     "lote": "G2-203_-231",
+     "area": 187
+    }
+   ],
+   "construcao estreita demais": [
+    {
+     "tipo": "construcao estreita demais",
+     "x": 112.9,
+     "y": -45.5,
+     "setor": "F2",
+     "lote": "F2-113_-46",
+     "largura": 2.08
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -282.4,
+     "y": -74.0,
+     "setor": "E2",
+     "lote": "E2--282_-74",
+     "largura": 1.88
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -217.1,
+     "y": 343.3,
+     "setor": "E4",
+     "lote": "E4--217_343",
+     "largura": 2.08
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -218.8,
+     "y": 336.7,
+     "setor": "E4",
+     "lote": "E4--219_337",
+     "largura": 1.99
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -642.4,
+     "y": 241.8,
+     "setor": "C4",
+     "lote": "C4--642_242",
+     "largura": 1.46
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -274.7,
+     "y": -249.7,
+     "setor": "E2",
+     "lote": "E2--275_-250",
+     "largura": 1.09
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": 96.0,
+     "y": 216.7,
+     "setor": "F4",
+     "lote": "F4-96_217",
+     "largura": 2.0
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -524.1,
+     "y": 204.8,
+     "setor": "D4",
+     "lote": "D4--524_205",
+     "largura": 1.61
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -422.0,
+     "y": 41.5,
+     "setor": "D3",
+     "lote": "D3--422_41",
+     "largura": 1.46
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": 206.2,
+     "y": 326.0,
+     "setor": "G4",
+     "lote": "G4-206_326",
+     "largura": 1.87
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -315.2,
+     "y": 247.4,
+     "setor": "E4",
+     "lote": "E4--315_247",
+     "largura": 0.96
+    },
+    {
+     "tipo": "construcao estreita demais",
+     "x": -309.5,
+     "y": 31.7,
+     "setor": "E3",
+     "lote": "E3--309_32",
+     "largura": 0.73
+    }
+   ],
+   "construcao sobre a calcada": [
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -276.0,
+     "y": 330.8,
+     "setor": "E4",
+     "lote": "E4--276_331",
+     "invade": 0.14
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -277.0,
+     "y": 338.3,
+     "setor": "E4",
+     "lote": "E4--277_338",
+     "invade": 0.14
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -495.2,
+     "y": 148.9,
+     "setor": "D3",
+     "lote": "D3--495_149",
+     "invade": 4.89
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -488.1,
+     "y": 150.6,
+     "setor": "D3",
+     "lote": "D3--488_151",
+     "invade": 4.89
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -480.2,
+     "y": 152.5,
+     "setor": "D3",
+     "lote": "D3--480_152",
+     "invade": 1.38
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -480.3,
+     "y": 171.1,
+     "setor": "D3",
+     "lote": "D3--480_171",
+     "invade": 1.96
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -3.9,
+     "y": -23.3,
+     "setor": "F3",
+     "lote": "F3--4_-23",
+     "invade": 0.41
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -4.3,
+     "y": -33.1,
+     "setor": "F3",
+     "lote": "F3--4_-33",
+     "invade": 0.41
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": 64.6,
+     "y": -56.0,
+     "setor": "F2",
+     "lote": "F2-65_-56",
+     "invade": 0.06
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": 71.7,
+     "y": -54.7,
+     "setor": "F2",
+     "lote": "F2-72_-55",
+     "invade": 0.06
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": 356.6,
+     "y": -119.7,
+     "setor": "G2",
+     "lote": "G2-357_-120",
+     "invade": 0.46
+    },
+    {
+     "tipo": "construcao sobre a calcada",
+     "x": -509.2,
+     "y": 143.0,
+     "setor": "D3",
+     "lote": "D3--509_143",
+     "invade": 1.53
+    }
+   ],
+   "construcoes sobrepostas": [
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -432.9,
+     "y": -12.3,
+     "setor": "D3",
+     "lote": "D3--433_-12",
+     "outra": "D3--427_-34"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": 202.5,
+     "y": -230.8,
+     "setor": "G2",
+     "lote": "G2-203_-231",
+     "outra": "G2-192_-232"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -204.4,
+     "y": -8.7,
+     "setor": "E3",
+     "lote": "E3--204_-9",
+     "outra": "E3--199_-4"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -0.4,
+     "y": 292.6,
+     "setor": "F4",
+     "lote": "F4-0_293",
+     "outra": "F4--2_288"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": 139.0,
+     "y": -158.2,
+     "setor": "F2",
+     "lote": "F2-139_-158",
+     "outra": "F2-144_-167"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -605.4,
+     "y": 132.4,
+     "setor": "D3",
+     "lote": "D3--605_132",
+     "outra": "D3--584_140"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -177.9,
+     "y": -165.4,
+     "setor": "E2",
+     "lote": "E2--178_-165",
+     "outra": "E2--194_-172"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": 105.3,
+     "y": 58.1,
+     "setor": "F3",
+     "lote": "F3-105_58",
+     "outra": "F3-115_65"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": 427.7,
+     "y": -236.1,
+     "setor": "G2",
+     "lote": "G2-428_-236",
+     "outra": "G2-419_-241"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -334.4,
+     "y": 65.5,
+     "setor": "E3",
+     "lote": "E3--334_66",
+     "outra": "E3--341_69"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -326.6,
+     "y": 134.7,
+     "setor": "E3",
+     "lote": "E3--327_135",
+     "outra": "E3--327_125"
+    },
+    {
+     "tipo": "construcoes sobrepostas",
+     "x": -309.8,
+     "y": 126.4,
+     "setor": "E3",
+     "lote": "E3--310_126",
+     "outra": "E3--327_125"
+    }
+   ],
+   "aparencia repetida na quadra": [
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -191.3,
+     "y": 132.9,
+     "setor": "E3",
+     "lote": "E3--191_133",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -293.1,
+     "y": -137.8,
+     "setor": "E2",
+     "lote": "E2--293_-138",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": 354.3,
+     "y": -139.3,
+     "setor": "G2",
+     "lote": "G2-354_-139",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -89.8,
+     "y": -65.5,
+     "setor": "E2",
+     "lote": "E2--90_-65",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -41.8,
+     "y": 279.9,
+     "setor": "F4",
+     "lote": "F4--42_280",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -471.3,
+     "y": 326.6,
+     "setor": "D4",
+     "lote": "D4--471_327",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -605.4,
+     "y": 132.4,
+     "setor": "D3",
+     "lote": "D3--605_132",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": 165.4,
+     "y": 69.1,
+     "setor": "F3",
+     "lote": "F3-165_69",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -128.9,
+     "y": 129.5,
+     "setor": "E3",
+     "lote": "E3--129_129",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -19.7,
+     "y": -173.3,
+     "setor": "F2",
+     "lote": "F2--20_-173",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -926.8,
+     "y": 222.8,
+     "setor": "B4",
+     "lote": "B4--927_223",
+     "vezes": 2
+    },
+    {
+     "tipo": "aparencia repetida na quadra",
+     "x": -960.4,
+     "y": 446.8,
+     "setor": "B4",
+     "lote": "B4--960_447",
+     "vezes": 2
+    }
+   ],
+   "veiculo dentro de construcao": [
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 107.6,
+     "y": -35.7,
+     "setor": "F3",
+     "lote": null,
+     "peca": "SM_Carro_SUV"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -271.7,
+     "y": 319.4,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Sedan"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 84.3,
+     "y": 177.9,
+     "setor": "F3",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 49.7,
+     "y": -40.9,
+     "setor": "F3",
+     "lote": null,
+     "peca": "SM_Carro_Sedan"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -181.1,
+     "y": -95.5,
+     "setor": "E2",
+     "lote": null,
+     "peca": "SM_Carro_SUV"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -53.8,
+     "y": 190.2,
+     "setor": "F3",
+     "lote": null,
+     "peca": "SM_Carro_SUV"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -655.6,
+     "y": 257.0,
+     "setor": "C4",
+     "lote": null,
+     "peca": "SM_Carro_SUV"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -635.3,
+     "y": 232.4,
+     "setor": "C4",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 76.3,
+     "y": 258.4,
+     "setor": "F4",
+     "lote": null,
+     "peca": "SM_Carro_Sedan"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -153.0,
+     "y": 300.7,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Sedan"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -181.8,
+     "y": 218.7,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Sedan"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 118.2,
+     "y": -133.2,
+     "setor": "F2",
+     "lote": null,
+     "peca": "SM_Carro_SUV"
+    }
+   ],
+   "veiculo sobre a calcada": [
+    {
+     "tipo": "veiculo sobre a calcada",
+     "x": -402.5,
+     "y": 349.0,
+     "setor": "D4",
+     "lote": null,
+     "peca": "SM_Carro_Sedan"
+    },
+    {
+     "tipo": "veiculo sobre a calcada",
+     "x": -705.2,
+     "y": 315.6,
+     "setor": "C4",
+     "lote": null,
+     "peca": "SM_Carro_SUV"
+    },
+    {
+     "tipo": "veiculo sobre a calcada",
+     "x": 125.9,
+     "y": -63.2,
+     "setor": "F2",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo sobre a calcada",
+     "x": -63.6,
+     "y": 297.9,
+     "setor": "F4",
+     "lote": null,
+     "peca": "SM_Carro_SUV"
+    }
+   ]
+  }
+ },
+ "depois": {
+  "total": 35,
+  "por_tipo": {
+   "porta alta demais para a calcada": 17,
+   "veiculo dentro de construcao": 13,
+   "fachada sem porta nem janela": 3,
+   "veiculo sobre a calcada": 2
+  },
+  "por_setor": {
+   "A5": 1,
+   "B3": 1,
+   "B4": 8,
+   "B5": 1,
+   "C2": 1,
+   "C4": 5,
+   "D4": 1,
+   "E4": 6,
+   "F2": 3,
+   "F3": 3,
+   "F4": 5
+  },
+  "exemplos": {
+   "porta alta demais para a calcada": [
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -14.9,
+     "y": 25.4,
+     "setor": "F3",
+     "lote": "F3--8_20",
+     "degrau": 0.49
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": 159.5,
+     "y": -194.1,
+     "setor": "F2",
+     "lote": "F2-161_-205",
+     "degrau": 0.53
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -931.6,
+     "y": 180.2,
+     "setor": "B3",
+     "lote": "B3--943_191",
+     "degrau": 1.07
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -907.6,
+     "y": 226.6,
+     "setor": "B4",
+     "lote": "B4--927_223",
+     "degrau": 2.38
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -1109.5,
+     "y": 403.5,
+     "setor": "B4",
+     "lote": "B4--1117_394",
+     "degrau": 1.2
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -891.1,
+     "y": 483.0,
+     "setor": "B5",
+     "lote": "B5--890_470",
+     "degrau": 0.61
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -907.6,
+     "y": 439.0,
+     "setor": "B4",
+     "lote": "B4--916_431",
+     "degrau": 0.88
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -909.5,
+     "y": 442.0,
+     "setor": "B4",
+     "lote": "B4--916_431",
+     "degrau": 1.22
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -1069.0,
+     "y": 340.3,
+     "setor": "B4",
+     "lote": "B4--1073_328",
+     "degrau": 0.75
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -978.0,
+     "y": 401.8,
+     "setor": "B4",
+     "lote": "B4--979_387",
+     "degrau": 2.95
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -982.1,
+     "y": 402.8,
+     "setor": "B4",
+     "lote": "B4--990_390",
+     "degrau": 1.98
+    },
+    {
+     "tipo": "porta alta demais para a calcada",
+     "x": -685.8,
+     "y": 269.9,
+     "setor": "C4",
+     "lote": "C4--691_257",
+     "degrau": 1.37
+    }
+   ],
+   "fachada sem porta nem janela": [
+    {
+     "tipo": "fachada sem porta nem janela",
+     "x": -19.5,
+     "y": 101.3,
+     "setor": "F3",
+     "lote": "F3--19_100",
+     "largura": 2.7
+    },
+    {
+     "tipo": "fachada sem porta nem janela",
+     "x": -391.5,
+     "y": 337.8,
+     "setor": "D4",
+     "lote": "D4--393_334",
+     "largura": 2.6
+    },
+    {
+     "tipo": "fachada sem porta nem janela",
+     "x": -738.9,
+     "y": -57.8,
+     "setor": "C2",
+     "lote": "C2--739_-66",
+     "largura": 2.7
+    }
+   ],
+   "veiculo dentro de construcao": [
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -295.7,
+     "y": 381.1,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Crossover"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -303.0,
+     "y": 381.9,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_PicapeDupla"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 83.8,
+     "y": 177.9,
+     "setor": "F3",
+     "lote": null,
+     "peca": "SM_Carro_Compacto"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 117.9,
+     "y": -133.2,
+     "setor": "F2",
+     "lote": null,
+     "peca": "SM_Carro_HatchAntigo"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -133.5,
+     "y": 362.0,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -139.3,
+     "y": 362.2,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Compacto"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -145.2,
+     "y": 362.5,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Crossover"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -109.9,
+     "y": 361.1,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -18.1,
+     "y": 364.8,
+     "setor": "F4",
+     "lote": null,
+     "peca": "SM_Moto_Trail_Parada"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -19.2,
+     "y": 364.7,
+     "setor": "F4",
+     "lote": null,
+     "peca": "SM_Moto_Scooter_Parada"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -23.6,
+     "y": 362.9,
+     "setor": "F4",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -27.6,
+     "y": 362.5,
+     "setor": "F4",
+     "lote": null,
+     "peca": "SM_Carro_Picape"
+    }
+   ],
+   "veiculo sobre a calcada": [
+    {
+     "tipo": "veiculo sobre a calcada",
+     "x": 125.9,
+     "y": -63.2,
+     "setor": "F2",
+     "lote": null,
+     "peca": "SM_Carro_HatchAntigo"
+    },
+    {
+     "tipo": "veiculo sobre a calcada",
+     "x": -63.6,
+     "y": 297.9,
+     "setor": "F4",
+     "lote": null,
+     "peca": "SM_Carro_Picape"
+    }
+   ]
+  }
+ }
+}

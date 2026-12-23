@@ -10,7 +10,9 @@ export interface Local {
   site: string | null;
   redes: string[];
   horario: { texto: string; fonte: string } | null;
-  estado: "duas-fontes" | "uma-fonte" | "divergente";
+  estado: "confirmado" | "provavel" | "a-verificar" | "divergente";
+  /** última prova de que o lugar funcionava */
+  evidencia?: { data: string | null; tipo: string } | null;
   nota?: string;
   interior?: string;
   fontes: Fonte[];
@@ -26,8 +28,9 @@ export interface Catalogo {
 export type Achado = { t: "local"; local: Local } | { t: "rua"; rua: Rua };
 
 export const ESTADO: Record<Local["estado"], string> = {
-  "duas-fontes": "Nome e local em duas fontes",
-  "uma-fonte": "Uma única fonte",
+  confirmado: "Confirmado",
+  provavel: "Provável",
+  "a-verificar": "A verificar",
   divergente: "Fontes divergem",
 };
 export const simples = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -39,7 +42,7 @@ export function busca(c: Catalogo, termo: string, grupo: string | null, perto: [
   const nota = (nome: string, resto: string) => {
     const n = simples(nome), r = simples(resto);
     if (!p.every((w) => n.includes(w) || r.includes(w))) return null;
-    return p.length === 0 ? 2 : n.startsWith(p[0]) ? 0 : p.every((w) => n.includes(w)) ? 1 : 2;
+    return p.length === 0 ? 2 : n.startsWith(p[0]) ? (resto.includes("Transporte") ? -1 : 0) : p.every((w) => n.includes(w)) ? 1 : 2;
   };
   const L: { a: Achado; n: number; d: number }[] = [];
   if (!grupo || grupo === "Ruas")

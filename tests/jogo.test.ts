@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { busca, ruaMaisProxima, type Catalogo } from "../src/jogo/catalogo";
 import { escreve, le } from "../src/jogo/ponte";
 import { lePreferencias } from "../src/jogo/preferencias";
+import { BAIXOS, CIMAS, descreve, leVisual, PADRAO, SAPATOS, sorteia } from "../src/jogo/visual";
 
 const c: Catalogo = JSON.parse(readFileSync("public/data/catalogo.json", "utf8"));
 const layout = JSON.parse(readFileSync("art/unreal/layout.json", "utf8"));
@@ -67,5 +68,28 @@ describe("catálogo do recorte", () => {
   });
   it("reconhece a rua em que o jogador está", () => {
     expect(ruaMaisProxima(c.ruas, -60, 27)?.nome).toBe("Avenida Olavo Bilac");
+  });
+});
+
+describe("personagem", () => {
+  it("guarda e recupera a aparência, trocando só o que veio inválido", () => {
+    const v = { ...PADRAO, cima: "jaqueta" as const, cimaCor: 9, oculos: true };
+    expect(leVisual(JSON.stringify(v))).toEqual(v);
+    expect(leVisual('{"cima":"armadura","pele":99,"baixo":"saia"}')).toEqual({ ...PADRAO, baixo: "saia" });
+    for (const t of [null, "{", "null", "3"]) expect(leVisual(t)).toEqual(PADRAO);
+  });
+  it("descreve 19 campos na ordem lida pelo Unreal, sem separadores da ponte", () => {
+    const t = descreve({ ...PADRAO, corpo: "H1", barba: true, mochila: true });
+    const p = t.split(";");
+    expect(p).toHaveLength(19);
+    expect([p[0], p[4], p[8], p[10], p[16], p[18]]).toEqual(["H1", "camiseta", "jeans", "tenis", "mochila", "1"]);
+    expect(p[1]).toMatch(/^R=[\d.]+ G=[\d.]+ B=[\d.]+$/);
+    expect(t).not.toContain("|");
+    expect(descreve({ ...PADRAO, cima: "vestido" }).split(";")[8]).toBe("-");
+  });
+  it("só sorteia peças que existem no guarda-roupa do jogo", () => {
+    const py = readFileSync("unreal/KM18/Scripts/pessoas_guarda.py", "utf8");
+    for (const k of [...Object.keys(CIMAS), ...Object.keys(BAIXOS), ...Object.keys(SAPATOS)]) expect(py).toContain(`"${k}"`);
+    for (let i = 0; i < 300; i++) { const v = sorteia(); expect(leVisual(JSON.stringify(v))).toEqual(v); }
   });
 });

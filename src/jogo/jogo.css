@@ -68,7 +68,8 @@
 .hud-ficha details :is(ul, p) { margin-top: 10px; color: var(--fraco); }
 .hud-ficha details li { display: flex; justify-content: space-between; padding: 2px 0; }
 .hud-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--fraco); flex: none; }
-.hud-ponto.duas-fontes { background: #6cc08b; }
+.hud-ponto.confirmado { background: #6cc08b; }
+.hud-ponto.provavel { background: #7fb6e6; }
 .hud-ponto.divergente { background: var(--ambar); }
 
 .hud-base { position: absolute; inset: auto 16px 16px; display: flex; align-items: flex-end; gap: 12px; }
@@ -116,6 +117,25 @@
 .hud-bici span { margin-left: 10px; }
 .mapa-bici { fill: #7fc4a4; }
 
+.hud-personagem { width: 372px; bottom: 76px; max-height: calc(100% - 150px); display: flex; flex-direction: column; }
+.hud-personagem header { display: flex; justify-content: space-between; align-items: flex-start; }
+.hud-personagem header .hud-icone { margin: -6px -8px 0 0; }
+.hud-personagem > .hud-opcoes button { padding: 0 4px; font-size: 13px; }
+.hud-guarda { margin: 14px -6px 0; padding: 0 6px 4px; overflow: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; }
+.hud-pecas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.hud-pecas button { padding: 5px 11px; font-size: 13px; color: #d3dbd7; background: var(--leve); }
+.hud-pecas button:hover { color: var(--papel); }
+.hud-pecas button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); font-weight: 550; }
+.hud-cores { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.hud-cores span { width: 100%; font-size: 12px; color: var(--fraco); }
+.jogo .hud-cores button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ffffff3d; }
+.hud-cores button[aria-pressed="true"] { box-shadow: 0 0 0 2px #101816, 0 0 0 4px var(--ambar); }
+.hud-guarda > p { color: var(--fraco); font-size: 13px; }
+.hud-personagem footer { display: flex; gap: 6px; margin-top: 12px; padding: 0; border: 0; }
+.hud-personagem footer button { height: 34px; padding: 0 13px; background: var(--leve); font-size: 14px; }
+.hud-personagem footer button:nth-child(3) { flex: 1; background: var(--ambar); color: var(--tinta); font-weight: 600; }
+.hud-personagem footer button:disabled { opacity: .4; cursor: default; }
+
 .jogo-espera { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; background: #0b1110; padding: 24px; }
 .jogo-espera p { font-size: 18px; font-weight: 560; letter-spacing: -.01em; }
 .jogo-espera small { color: var(--fraco); font-size: 14px; max-width: 42ch; }
@@ -141,4 +161,5 @@
   .hud-inicio, .hud-bici span { display: none; }
   .hud-ficha { top: auto; bottom: 126px; left: 10px; width: auto; right: 10px; max-height: 44%; }
   .hud-painel { right: 10px; left: 10px; width: auto; }
+  .hud-personagem { bottom: 126px; max-height: 46%; }
 }

@@ -1,0 +1,2367 @@
+{
+ "consulta": "2026-12-23",
+ "base": "2026-12-16.0",
+ "novos": [
+  {
+   "nome": "Abe e Schneider Urologia Adulto e Infantil",
+   "endereco": "Rua Eloy Candido Lopes, 120",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Açaí Terra Brasil",
+   "endereco": "Avenida Hildebrando de Lima, 963",
+   "tipo": "Restaurante",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Agência dos Correios - AC Autonomistas",
+   "endereco": "Av. dos Autonomistas, 5317",
+   "tipo": "Entregas",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Akmel Esfiharia e Pizzaria",
+   "endereco": "Avenida Hildebrando de Lima, 564",
+   "tipo": "Restaurante",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Aledent Odontologia",
+   "endereco": "Rua Antônio Agu, 694",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Alemão Gás Km18-Osasco",
+   "endereco": "Rua Aristides Bellini, 122",
+   "tipo": "Posto de combustível",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Aline F A Magalhaes Odontologia",
+   "endereco": "Avenida Valter Boveri, 173",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Allen Clássicos",
+   "endereco": "Rua São Maurício, 411",
+   "tipo": "Venda de veículos",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ameni Serviços Ltda",
+   "endereco": "Rua Itabuna, 142",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Amphibia Camisetas",
+   "endereco": "Av. Hildebrando de Lima, 252",
+   "tipo": "Roupas e acessórios",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Andra Materiais Elétricos",
+   "endereco": "Av. dos Autonomistas, 5946",
+   "tipo": "Casa e construção",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Aquarela Brasil",
+   "endereco": "Av. Hildebrando De Lima, 410",
+   "tipo": "Roupas e acessórios",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Arado",
+   "endereco": "Rua Antônio Agu, 1253",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Arco Iris Cosmetics and Perfumery",
+   "endereco": "Av. Crisântemo, 136",
+   "tipo": "Perfumaria e cosméticos",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Arma Clinica de Fisioterapia",
+   "endereco": "Avenida Marechal Rondon, 51",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Armazem 18 Balada Bar",
+   "endereco": "Rua Diogo Antônio Feijó, 320",
+   "tipo": "Bar",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Asc Ortoclin Odontologia e Ortodontia",
+   "endereco": "Rua Presidente Castelo Branco, 45",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Assembleia de Deus - Ministerio do Ipiranga",
+   "endereco": "R. Aristídes Belini, 92",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "AssistPlus Tecnologia",
+   "endereco": "R. Prof. José Azevedo Minhoto, 401",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Associação Lar",
+   "endereco": "Rua João Alves Pedroso, 270",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Auto Eletrico e Mecanica Kaneto",
+   "endereco": "Av. Cmte. Sampaio, 378",
+   "tipo": "Serviço automotivo",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Autoglass",
+   "endereco": "R. Profᵃ José Azevedo Minhoto, 299",
+   "tipo": "Autopeças",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Avb Sos Clinica Odontologica",
+   "endereco": "Rua José Cid Stella, 11",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Baby and Kids Brecho Infantil",
+   "endereco": "Av. Gen. Pedro Pinho, 48",
+   "tipo": "Loja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Barbearia Morales",
+   "endereco": "Av. Hildebrando de Lima, 755",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Bar Boa Villa",
+   "endereco": "Açucena",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Bar Da Bia",
+   "endereco": "Avenida Diogo Antônio Feijó, 1004",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "B&B Homemade Burger",
+   "endereco": "Avenida General Pedro Pinho, 110",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Belari Gelato Artesanal",
+   "endereco": "Av. Sport Club Corinthians Paulista, 366",
+   "tipo": "Lanches e doces",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Belazza",
+   "endereco": "366 Rua Sport C C Paulista",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Bello Brasil Lubrificantes, Filtros e Graxas",
+   "endereco": "Av. dos Autonomistas, 6190",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Bem Estar Espaco de Fisioterapia",
+   "endereco": "Avenida Salem Bechara, 140",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Bicalho Luz Clinica de Psicologia",
+   "endereco": "Rua Nelson Camargo, 279",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Biofast Plus Osasco",
+   "endereco": "Rua Eloy Candido Lopes, 381",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Blue Cross",
+   "endereco": "Rua Dr Antônio José Luciano, 250",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Bola de Neve Osasco - Oficial",
+   "endereco": "Avenida dos Autonomistas, 4887",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Borracharia 24 Horas",
+   "endereco": "Rua São Mauricio",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Brandao Neuro Cardio Serviços Medicos",
+   "endereco": "Rua Ana Pereira Melo, 253",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Brascont - Contabilidade",
+   "endereco": "707 Rua Vitório Tafarello",
+   "tipo": "Serviço profissional",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Brasil Smiles",
+   "endereco": "Rua Juan Vicente, 482",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Bs Distribuidora De Selante E Acessorios",
+   "endereco": "Av. dos Autonomistas, 4891",
+   "tipo": "Atacado",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Caldeirao do 18",
+   "endereco": "Rua Nossa Senhora da Imaculada Conceição, 171",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Carplace",
+   "endereco": "Avenida Diogo Antônio Feijó, 511",
+   "tipo": "Festas e eventos",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Casa Carmelia",
+   "endereco": "174 Rua Professor José de Azevedo Minhoto",
+   "tipo": "Cafeteria",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Casa de Carnes Bandeirantes",
+   "endereco": "Rua Joaquim Israel de Macedo, 3",
+   "tipo": "Alimentos e bebidas",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Casa Gospel",
+   "endereco": "R. Gasparino Lunardi",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Casper Serviços Medicos",
+   "endereco": "Avenida Santo Antônio, 47",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Catedral Cristo Liberta",
+   "endereco": "Rua Elzo Pitteri, 107",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Ccb - Km18 Central",
+   "endereco": "Rua Professor José de Azevedo Minhoto",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Cdar",
+   "endereco": "Rua José Bacarelli, 52",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "CEMEI Alice Manholer Piteri",
+   "endereco": "R. Alexandre Baptistone, 579",
+   "tipo": "Escola infantil",
+   "estado": "provavel"
+  },
+  {
+   "nome": "CEMEI Escola Parque",
+   "endereco": "Rua Nossa Senhora do Rosário, 546",
+   "tipo": "Escola",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Cemo Centro de Especialidades Medicas de Osasco",
+   "endereco": "Avenida Hilario Pereira de Souza, 492",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Center Vitalinna Consultas e Exames",
+   "endereco": "Rua Batista de Azevedo, 84",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Centro de Apoio Ao Autista de Osasco",
+   "endereco": "Rua Maria Carmem Panica, 371",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Centro de Atividades Osasco",
+   "endereco": "Avenida Getulio Vargas, 401",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Centro de Reabilitacao Odontologica Onix",
+   "endereco": "Avenida Hildebrando de Lima, 370",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Centro de Treinamento 18",
+   "endereco": "Av. Hildebrando de Lima, 566",
+   "tipo": "Clube",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Centro de Treinamento Julio Pinheiro",
+   "endereco": "Avenida Comandante Sampaio, 290",
+   "tipo": "Clube",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Centro Odontologico Cruzeiro do Sul",
+   "endereco": "Rua Dr Antônio José Luciano, 378",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Centro Oftalmologico de Guarulhos",
+   "endereco": "Rua Dona Primitiva Vianco, 244",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Cepemet Centro de Psicologia e Medicina do Trabalho",
+   "endereco": "Rua Ana Pereira de Melo, 253",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Chaveiro Águia do Km 18",
+   "endereco": "Rua Prof José Azevedo Minho tô, 123",
+   "tipo": "Serviço para casa",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Chronos Psicologia Clinica",
+   "endereco": "Avenida Yara, 407",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "CIE - Centro de Irradiacoes Espirituais",
+   "endereco": "R. Gasparino Lunardi, 559",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Clim",
+   "endereco": "Avenida Dr Carlos de Moraes Barros, 373",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clin de Ginec e Obstetricia Dr Egidio Malagoli Neto",
+   "endereco": "Rua Euclides da Cunha, 314",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Centrum",
+   "endereco": "Rua Cipriano Tavares, 123",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Cia do Sorriso",
+   "endereco": "Rua Antônio Agu, 953",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Cleo Granelli",
+   "endereco": "Avenida Yara, 517",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Comvida",
+   "endereco": "Rua Conego Afonso, 152",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Cortez",
+   "endereco": "Rua Doutor Antônio José Luciano, 329",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Danila",
+   "endereco": "Rua Euclides da Cunha, 305",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica de Fraturas Souza e Santos",
+   "endereco": "Rua Natanael Tito Salmon, 233",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica de Olhos Dra Magda Miranda",
+   "endereco": "Avenida Santo Antônio, 1294",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica de Ortopedia e Fisioterapia Silvio Goulart",
+   "endereco": "Avenida Yara, 517",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Dr Ademir Mariano da Silva",
+   "endereco": "Rua Pedro Fioretti, 156",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Dr Eduardo Cintra",
+   "endereco": "Rua Dona Primitiva Vianco, 351",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Dr Mauro Orlando de Faria",
+   "endereco": "Rua Conego Afonso, 218",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Dr Souza",
+   "endereco": "Rua Narciso Sturlini, 302",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Fares Osasco",
+   "endereco": "Rua Antônio Agu, 630",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Genebra",
+   "endereco": "Praça Padroeira do Brasil, 161",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clínica Glamour Estética Avançada",
+   "endereco": "Rua Açucena, 620",
+   "tipo": "Clínica especializada",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Clinica Medica de Saude Ocupacional",
+   "endereco": "Avenida Sao João, 27",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Medica Doctor Beauty Prime",
+   "endereco": "Rua General Bitencourt, 196",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Medica Fernandes Yamato",
+   "endereco": "Avenida Maria Campos, 698",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clínica Odontológica Barreto",
+   "endereco": "Av dos autonomista ",
+   "tipo": "Dentista",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Odontologica Bela Vista Osasco",
+   "endereco": "Avenida Lucianinho Melli, 152",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Clinica Vivatti",
+   "endereco": "Avenida João de Andrade, 1571",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Colégio Fazendinha",
+   "endereco": "Rua Nossa Senhora do Rosário, 298",
+   "tipo": "Escola",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Comunidade Apostolica Alianca Renovada",
+   "endereco": "Rua Vitorio Tafarello, 592",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Comunidade Batista Crista de Osasco",
+   "endereco": "R. Profᵃ José Azevedo Minhoto, 147",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Comunidade Brasileira Labaredas de Fogo",
+   "endereco": "Av. Hildebrando de Lima, 1405",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Comunidade Cristã Paz e Vida Sede Osasco",
+   "endereco": "R. Alexandre Baptistone, 245",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Comunidade Cristo Redentor",
+   "endereco": "R. Elzo Piteri, 248",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Comunidade São Maurício",
+   "endereco": "R. São Maurício, 180",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Condomínio Edifício Fernanda",
+   "endereco": "Rua Agenor Domingues de Siqueira, 63",
+   "tipo": "Imobiliária",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Condomínio Edifício Solar de Osasco",
+   "endereco": "Rua Vitório Tafarello, 946",
+   "tipo": "Hospedagem",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Confeitaria Doju",
+   "endereco": "Av. Hildebrando de Lima, 590",
+   "tipo": "Lanches e doces",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Congregação Cristã no Brasil",
+   "endereco": "Rua Profº José - R. Profᵃ José Azevedo Minhoto, 261",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Consultare Medicina",
+   "endereco": "Rua Sao Luiz, 65",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Consultorio Dentario",
+   "endereco": "Avenida Benedito Alves Turibio, 409",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Corpore Saúde",
+   "endereco": "Rua Vitório Tafarello, N° 18 - KM 18",
+   "tipo": "Clínica especializada",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Costa Dorea Serviços Medicos Ltda",
+   "endereco": "Rua Nelson Camargo, 400",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Crideal - Berçário e Educação Infantil",
+   "endereco": "R. Benedito Rodrigues Vasconcelos, 114",
+   "tipo": "Escola infantil",
+   "estado": "provavel"
+  },
+  {
+   "nome": "CT Brothers Combat",
+   "endereco": "Av. Hildebrando de Lima, 736",
+   "tipo": "Clube",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Curumim Escola Educacao Infantil",
+   "endereco": "Rua Hildebrando de Lima, 947 Avenida Vila Quitauna",
+   "tipo": "Escola",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Damasceno Soluções em Baterias",
+   "endereco": "Av. Diogo Antônio Feijó, nº 886",
+   "tipo": "Autopeças",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Danilo Medeiros de Souza",
+   "endereco": "Rua Machado de Assis, 654",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dent Dent Centro Odontologico",
+   "endereco": "Rua Vinte e Sete de Janeiro, 90",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dent Dez Assistencia Odontologica",
+   "endereco": "Avenida João de Andrade, 1434",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dermoclin Clinica Medica",
+   "endereco": "Rua Dr Mariano Jatahy Marcondes Ferraz, 455",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dermovisage",
+   "endereco": "Nelson Camargo, 350",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Doctors Center Brasil Serviços Medicos",
+   "endereco": "Rua Doutor Carlos Morais de Barros, 450",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dogão da Geovanna",
+   "endereco": "R. Professor José Minhoto, 562",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dogão da Nete",
+   "endereco": "Av. Hildebrando de Lima, 91",
+   "tipo": "Lanchonete",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dra. Poliana Cambraia",
+   "endereco": "Av. Hildebrando de Lima, 753",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Dr Denis de Oliveira",
+   "endereco": "Rua General Bittencourt, 196",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Duo Med Clinica Medica e Odontologica",
+   "endereco": "Rua Eloi Candido Lopes, 175",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "E.E. Major Telmo Coelho Filho",
+   "endereco": "Rua Comandante Sampaio, 285",
+   "tipo": "Escola",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Efigenia Medeiros do Nascimento Zanca",
+   "endereco": "Rua Narciso Sturline, 302",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ehcarmultimarcas",
+   "endereco": "Avenida dos Autonomistas, 5763",
+   "tipo": "Venda de veículos",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Elias e Elias Clinica Medica",
+   "endereco": "Rua Ana Pereira Melo, 253",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "EMEF Joao Larizzatti",
+   "endereco": "Av. Hildebrando de Lima, 960",
+   "tipo": "Escola",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Empório Amaral",
+   "endereco": "Avenida dos Autonomistas, 4755",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Empório Pereira's",
+   "endereco": "Rua Professor José Azevedo Minhoto, 196",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Empresa Brasileira de Vidros",
+   "endereco": "Av. Hildebrando de Lima, 1413",
+   "tipo": "Serviço para casa",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Endohealth Odontologia",
+   "endereco": "Rua Pedro Fioretti, 256",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Endometa",
+   "endereco": "Rua Nelson Camargo, 338",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Escola de Enfermagem São Bernardo",
+   "endereco": "Avenida Comandante Sampaio, 187",
+   "tipo": "Escola",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Escola de Karate Seigokan Osasco",
+   "endereco": "R. Ten. Teófilo Fortunato de Camargo, 37",
+   "tipo": "Clube",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Escola Educativa Osasco",
+   "endereco": "R. Alexandre Baptistone, 560",
+   "tipo": "Escola",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Escola Parque do Km 18",
+   "endereco": "Rosario Nossa Senhora, 504 Km 18. Km 18",
+   "tipo": "Escola infantil",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Escultores de Sorriso",
+   "endereco": "Rua Euclides da Cunha, 247",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Espaço Always Beautiful",
+   "endereco": "Rua LIcinio de Castro, 198",
+   "tipo": "Bem-estar",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Espaco Fisio Pilates",
+   "endereco": "Rua Jeronimo Almeida Silveira, 35",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Estacao Retro Barbearia e Salao",
+   "endereco": "Rua Licínio de Castro, 79",
+   "tipo": "Beleza e cuidados",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Ethos Clinica Medica",
+   "endereco": "Rua Ana Pereira Melo, 253",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Extensão de cílios | Esther Góis",
+   "endereco": "R. Açucena, 593",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Extra Fácil",
+   "endereco": "R. Prof. José de Azevedo Minhoto, 360",
+   "tipo": "Mercado",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Farmácia Medex DRS I Grande Sao Paulo Osasco",
+   "endereco": "Rua Fiorino Beltramo, 169",
+   "tipo": "Farmácia",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Farma Mais",
+   "endereco": "Av. Hildebrando de Lima, 717",
+   "tipo": "Farmácia",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Feira Livre Km 18",
+   "endereco": "Gasparino Lunardi",
+   "tipo": "Mercado",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Fighting Club",
+   "endereco": "Av. dos Autonomistas, 5917 - 2º Andar",
+   "tipo": "Clube",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Fisioclim",
+   "endereco": "Rua Deputado Emilio Carlos, 1029",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Fisiocorpus Servcos de Fisioterapia S S Ltda",
+   "endereco": "Avenida Comandante Sampaio, 190",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Fisioterapia Aciole Bueno",
+   "endereco": "Avenida dos Marianos, 132",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Fono Essencial Serviços de Fonoaudiologia",
+   "endereco": "Santo Antônio, 2239",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Fonomad Fonoaudiologia e Psicologia",
+   "endereco": "Rua Machado de Assis, 797",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Fradde Serviços Medicos",
+   "endereco": "Rua Ana Pereira de Melo, 253",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Frankar Tapeçaria",
+   "endereco": "Avenida Comandante Sampaio, 616",
+   "tipo": "Serviço para casa",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Full Craft Beer",
+   "endereco": "Avenida Sport Club Corinthians Paulista, 366",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "G13 Bjj",
+   "endereco": "Av. Hildebrando de Lima, 977",
+   "tipo": "Clube",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Geeo Quality Dent Grupo Empresarial e Odontologicos",
+   "endereco": "Rua Itabuna, 55",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Gina Pizzaria",
+   "endereco": "Av. Comandante Sampaio, 794, Km 18",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Glab",
+   "endereco": "Avenida Autonomistas",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Gol Plus Osasco",
+   "endereco": "Rua Diogo Antônio Feijó, 451",
+   "tipo": "Serviço profissional",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Gordo's Bar e Restaurante",
+   "endereco": "Avenida Comandante Sampaio, 479",
+   "tipo": "Lanchonete",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Graneiro e Bentes Clinica Odontologica",
+   "endereco": "Avenida Internacional, 660",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Green Line Sistema de Saude",
+   "endereco": "Rua Paulo Licio Rizzo, 66",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Gs Imagem Diagnostico Medico",
+   "endereco": "Rua Madre Rosselo, 77",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Guinossi Odontologia",
+   "endereco": "Praça Duque de Caxias, 70",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Guru Motos",
+   "endereco": "Avenida dos Autonomistas, 4887",
+   "tipo": "Venda de veículos",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Hamburgueria Boaz",
+   "endereco": "Avenida dos Antonomistas",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "HBPPS Serviços Medicos",
+   "endereco": "Rua Cipriano Tavares, 123",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Herbalife Espaço Vida Saudável (em cima do Casa do pão de queijo)",
+   "endereco": "R. Prof. José Azevedo Minhoto, 506",
+   "tipo": "Alimentos e bebidas",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Hildebrando 131",
+   "endereco": "Avenida Hildebrando de Lima, 131",
+   "tipo": "Imobiliária",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "House of Jiu-Jitsu - Osasco",
+   "endereco": "Rua Diogo Antônio Feijó, 803",
+   "tipo": "Clube",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Iam Integral Assistencia Medica",
+   "endereco": "Avenida Franz Voegelli, 303",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ideale Cirurgia Bucomaxilofacial e Implantes",
+   "endereco": "Rua Narciso Sturlini, 302",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "I.E.A.D Ebenezer",
+   "endereco": "Av. Cmte. Sampaio, 290 - Primeiro Andar",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Igreja Abrace Osasco",
+   "endereco": "Rua General Florêncio, 330 - Quitaúna ",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Igreja Batista em Quitauna",
+   "endereco": "Rua Walter de Paula Soares, 88 Quitauna",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Igreja Batista Maranata",
+   "endereco": "R. Maria Tereza de Oliveira, 43",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Igreja Messiânica Mundial do Brasil",
+   "endereco": "Av. Hildebrando de Lima 765, km. 18",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Igreja Nova Jerusalém de Cristo",
+   "endereco": "R. Agenor Domingues de Siqueira, 157",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Igreja Presbiteriana Independente do Quilômetro Dezoito",
+   "endereco": "Avenida Olavo Bilac, 535",
+   "tipo": "Igreja",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Imóveis em Osasco | Vida Imóveis",
+   "endereco": "R. Profᵃ José Azevedo Minhoto, 147 - Km 18",
+   "tipo": "Imobiliária",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Industria de Malhas Finas Highstil",
+   "endereco": "Av. dos Autonomistas, 4900",
+   "tipo": "Roupas e acessórios",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Instituto de Clinicas Especializadas",
+   "endereco": "Rua Matilde Paizer, 36",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Instituto de Molestias Oculares Osasco",
+   "endereco": "Rua dos Marianos, 135",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Instituto Lares de Psicologia",
+   "endereco": "Rua Padre Damaso, 181",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Jb Pilates e Saúde Unidade Osasco",
+   "endereco": "Av. Horácio Lafer, 218",
+   "tipo": "Estúdio de pilates",
+   "estado": "provavel"
+  },
+  {
+   "nome": "J D José Diniz Clinica Odontologica",
+   "endereco": "Rua Maria Quintina dos Santos, 447",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "J D Odontologia",
+   "endereco": "Avenida dos Autonomistas, 4917",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Jhonny.c Bbq Beer Burguer",
+   "endereco": "Rua Alexandre Baptistone, 687.",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Judo Association Kenshin",
+   "endereco": "R. Licínio de Castro, 75",
+   "tipo": "Clube",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Juliana Teixeira Bacalhau Odontologia",
+   "endereco": "Avenida Antônio Carlos Costa, 1260",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Justo Car",
+   "endereco": "Avenida dos Autonomistas, 5710",
+   "tipo": "Venda de veículos",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Kactos Bar",
+   "endereco": "Rua Sao Jorge",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Kamiai Estética",
+   "endereco": "R. Nossa Sra. Imac. Conceição, 110",
+   "tipo": "Bem-estar",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Kasa das Impressoras",
+   "endereco": "R. Profᵃ José Azevedo Minhoto, 394",
+   "tipo": "Assistência técnica",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Kombi Food",
+   "endereco": "Av Antonio Bilac",
+   "tipo": "Barraca de comida",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Krav Maga Hagana Osasco",
+   "endereco": "Av. dos Autonomistas, 5889 - 2° Andar",
+   "tipo": "Clube",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Lab One Laboratorio de Analises Clinicas",
+   "endereco": "Rua Ana Pereira Melo, 253",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Laboratorio de Analises Clinicas Nil",
+   "endereco": "Rua Euripedes de Paula, 21",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Laboratorio Delboni Auriemo",
+   "endereco": "Rua Gen Bittencourt, 255",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Laranja & CIA",
+   "endereco": "Rua Professor José Azevedo Minhoto, 49",
+   "tipo": "Sucos e açaí",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Lar Bussocaba Assistencia Vicentina",
+   "endereco": "Rua Pedro Furlan, 168",
+   "tipo": "Hospital",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Lava Rápido Cururu",
+   "endereco": "Rua Vitório Tafarello, 506",
+   "tipo": "Serviço automotivo",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Lava Rápido e Estacionamento Carlão",
+   "endereco": "Rua Professor José de Azevedo Minhoto, 99",
+   "tipo": "Estacionamento",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Lidivel Multimarcas",
+   "endereco": "Av. dos Autonomistas, 5399",
+   "tipo": "Venda de veículos",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Lounge Black monkey two",
+   "endereco": "Rua Açucena, 951",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Lr Serviços Odontologicos",
+   "endereco": "Rua Presidente Costa e Silva, 888",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Luar Imóveis",
+   "endereco": "Av. Hildebrando de Lima, 1172",
+   "tipo": "Imobiliária",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Luppemang",
+   "endereco": "Av. Comandante Sampaio, 318, Osasco",
+   "tipo": "Casa e construção",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mais Saude",
+   "endereco": "Avenida General Pedro Pinho, 1540",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Marcenaria KM18",
+   "endereco": "R. Gasparino Lunardi, 51",
+   "tipo": "Serviço para casa",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Maria Celia da Encarnacao",
+   "endereco": "Praça Padroeira do Brasil, 93",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Marui Odontologia",
+   "endereco": "Rua Narciso Sturlini, 302",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Matersom Ultrassonografia",
+   "endereco": "Rua Pedro Fioretti, 559",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mb Motos",
+   "endereco": "Av. Gen. Pedro Pinho 152",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mecânica Sales",
+   "endereco": "Avenida dos Autonomistas, 5295",
+   "tipo": "Autopeças",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Medparr Gerenciamento de Doencas Cronicas",
+   "endereco": "Rua General Bittencourt, 622",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mel Açaíteria Gourmet",
+   "endereco": "avenida dos autonomistas",
+   "tipo": "Lanches e doces",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mercadinho Loulé",
+   "endereco": "R. Agenor Domingues de Siqueira, 99",
+   "tipo": "Alimentos e bebidas",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Milk Burguer",
+   "endereco": "Avenida dos Autonomistas, 5477",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mmac-tec",
+   "endereco": "Av. 19 de Fevereiro, 223",
+   "tipo": "Serviço para casa",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Modena Multimarcas",
+   "endereco": "Av. Des. Dr. Eduardo Cunha de Abreu, 99",
+   "tipo": "Venda de veículos",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Monobloco",
+   "endereco": "Avenida Sport Club Corinthians Paulista, 19",
+   "tipo": "Autopeças",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mosaico Odontologia Integrada",
+   "endereco": "Rua Eloy Candido Lopes, 78",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "MOTIV",
+   "endereco": "Av. dos Autonomistas, 5152 - Sl 4",
+   "tipo": "Serviço profissional",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mr Outlet",
+   "endereco": "R. Licínio de Castro, 68",
+   "tipo": "Casa e construção",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Multiclin Oftalmologia Especializada Ltda",
+   "endereco": "Cipriano Tavares, 127",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Multifaces Odontologia",
+   "endereco": "Rua Minas Bogasian, 218",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Multifight Academia",
+   "endereco": "Rua Alexandre Baptistone, 418-518 - Km 18",
+   "tipo": "Academia",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mundo Animal",
+   "endereco": "Avenida Comandante Sampaio, 641",
+   "tipo": "Loja para animais",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Mundo Oz Cervejaria",
+   "endereco": "Av. Cmte. Sampaio, 292",
+   "tipo": "Bar",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Neo Estetica",
+   "endereco": "Rua Padre Damaso, 156",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Nkoffee Doces",
+   "endereco": "R. Nossa Sra. Imac. Conceição, 170",
+   "tipo": "Lanches e doces",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Novamed Gestao de Clincas",
+   "endereco": "Nucleo Cidade de Deus, S/N",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "NPDH",
+   "endereco": "Avenida Hildebrando de Lima, 273",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Nucleo Paulista de Endoscopia Peroral",
+   "endereco": "Rua General Bitencourt, 196",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Nunes Auto Mecânica",
+   "endereco": "Av. Hildebrando de Lima, 1179",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Odontologia Diagnostica Osasco",
+   "endereco": "Rua Eloy Candido Lopes, 338",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Odontologia Ferraresi",
+   "endereco": "Rua Deraldo Sobrinho dos Santos, 16",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Odontonelli Clinica Odontologica",
+   "endereco": "Rua Aurora Soares Barbosa, 79",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Oftalmoclinic",
+   "endereco": "Rua Anselmo Pedro Medeiros, 67",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Oggi Sorvetes",
+   "endereco": "Rua Professor José Azevedo Minhoto, 525, Km 18, Osasco, SP 06114-000",
+   "tipo": "Lanches e doces",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Olimpo Uniformes",
+   "endereco": "Av. Hildebrando de Lima, 827",
+   "tipo": "Roupas e acessórios",
+   "estado": "provavel"
+  },
+  {
+   "nome": "OM Artes Gráficas",
+   "endereco": "R. Alexandre Baptistone, 404",
+   "tipo": "Gráfica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "O Mineiro Uai",
+   "endereco": "Av. Cmte. Sampaio, 828",
+   "tipo": "Restaurante",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Oncoclin Oncologia Clinica",
+   "endereco": "Avenida Hildebrando de Lima, 609",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Osasco",
+   "endereco": "",
+   "tipo": "Roupas e acessórios",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Otos Medicina Especializada",
+   "endereco": "Rua Conego Afonso, 53",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Outlet das Embalagens",
+   "endereco": "Avenida dos Autonomistas, 4769",
+   "tipo": "Loja especializada",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Paiva Sarni Clinica Odontologica",
+   "endereco": "Avenida Presidente Costa e Silva, 115",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Parada do Serralheiro",
+   "endereco": "Avenida Comandante Sampaio, 170",
+   "tipo": "Casa e construção",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Paróquia Nossa Senhora Imaculada Conceição",
+   "endereco": "R. Nossa Sra. Imac. Conceição, 114",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Pet Shop Mundo dos Animais",
+   "endereco": "R. Nossa Sra. Imac. Conceição, 135",
+   "tipo": "Loja para animais",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Phrayesu Studio",
+   "endereco": "R. Nossa Sra. Imac. Conceição, 505",
+   "tipo": "Clube",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Pisochic Decorações",
+   "endereco": "Av. Hildebrando de Lima, 1462",
+   "tipo": "Serviço para casa",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Pizzaria Don Rafaello Osasco",
+   "endereco": "Rua Vitório Tafarello, 382",
+   "tipo": "Restaurante",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Pizzaria Familia Santtinni",
+   "endereco": "Av. Horácio Lafer, 283",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Pizzaria Neto",
+   "endereco": "Rua Professor José Azevedo Minhoto, 553",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ponto Chic Cabeleireiros Unissex",
+   "endereco": "R. Prof. José Azevedo Minhoto, 449",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ponto Da Esfiha Km18",
+   "endereco": "Avenida Hildebrando De Lime",
+   "tipo": "Lanchonete",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Portomed 1",
+   "endereco": "Rua Padre Damasco, 363",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Postural Phisical",
+   "endereco": "Avenida Yara, 107",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Projessom Acessórios Automotivos",
+   "endereco": "Av Diogo Antônio Feijó, 289 - Km 18",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Projeto Crianca Unidade II",
+   "endereco": "Pedro Fioretti, 187",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Prolapac Laboratorios de Patologia Clinica",
+   "endereco": "Avenida Dr Carlos Moraes de Barros, 266",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Psicomomentos",
+   "endereco": "Rua Machado de Assis, 797",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Psiconecte Saude Integrada",
+   "endereco": "Rua Doutor Carlos Morais de Barros, 513",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Queijuntudo - Macarrão com Queijo",
+   "endereco": "Av. Hildebrando de Lima, 702",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Raizzes Bar",
+   "endereco": "Rua Professor José Azevedo Minhoto",
+   "tipo": "Bar",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Rancho Barlada",
+   "endereco": "Avenida Hildebrando de Lima, 884",
+   "tipo": "Bar",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Reabilite Fisioterapia",
+   "endereco": "Rua Dona Primitiva Vianco, 244",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Rec Clinica Osasco",
+   "endereco": "Padroeira do Brasil, 79",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Restaurante e Lanchonete Ceará & Amigos",
+   "endereco": "Avenida dos Autonomistas, 4897",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Rico Psico e Fono",
+   "endereco": "Rua dos Marianos, 93",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "RMD Serviços Medicos",
+   "endereco": "Avenida Marechal Rondon, 299",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Royale Club",
+   "endereco": "Alexandre Baptistone, 229",
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Rp Matic",
+   "endereco": "Avenida dos Autonomistas, 5710",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "R R Koga Odontologia",
+   "endereco": "Avenida Hildebrando de Lima, 868",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Safira Odontologia",
+   "endereco": "Safira, 373",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Sandiro Exames Radiograficos",
+   "endereco": "Rua Eloy Candido Lopes, 338",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "S and M Salgados",
+   "endereco": "R. Licínio de Castro, 77",
+   "tipo": "Sucos e açaí",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Schieffer Modas Masculina",
+   "endereco": "Rua Vitorio Tafarello, 206",
+   "tipo": "Roupas e acessórios",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Sesc Osasco",
+   "endereco": "Tv. Gilmar de Franca Crispim, 9",
+   "tipo": "Cultura",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Siamed Santa Isabel Assistencia Medica",
+   "endereco": "Avenida Dionisia Alves Barreto, 766",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Sinho Alfaiate",
+   "endereco": "420 Avenida Horácio Láfer",
+   "tipo": "Serviço para casa",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Skina 18 Restaurante",
+   "endereco": "Avenida Comandante Sampaio 475",
+   "tipo": "Restaurante",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Só Injeção Eletrônica",
+   "endereco": "Avenida Hildebrando de Lima, 584",
+   "tipo": "Autopeças",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Solaris Odontologia Moderna",
+   "endereco": "Rua Benedito Americo de Oliveira, 325",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Solo Serviços Medicos Especializados de Osasco",
+   "endereco": "Rua Pedro Fioretti, 156",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Soma Diagnostico",
+   "endereco": "Rua Narciso Sturlini, 124",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Somos Betel",
+   "endereco": "Av. Cmte. Sampaio, 429",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Soraia Ogeda Nail Designer Studio",
+   "endereco": "75 Avenida dos Crisântemos",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Sorria Feliz",
+   "endereco": "Rua Antônio Bernardo Coutinho, 186",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "SOS Pet",
+   "endereco": "Rua Diogo Antônio Feijó, 263",
+   "tipo": "Serviço para animais",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "South Bar",
+   "endereco": null,
+   "tipo": "Bar",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Spa Pet Clivati - Creche para cães, Banho e tosa, Hotel para cães",
+   "endereco": "R. Gasparino Lunardi, 158",
+   "tipo": "Serviço para animais",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Sports Center Domenico Spidaletti",
+   "endereco": "R. Alexandre Baptistone, 360",
+   "tipo": "Natação",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Stillux Barbearia por Kelly Barber | Barbearia no km18",
+   "endereco": "Av. Hildebrando de Lima, 574",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "STK Implantes Centro Odontologico",
+   "endereco": "Rua Deputado Emilio Carlos, 1320",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Studio Lethícia Ferreira",
+   "endereco": "R. Vital Brasil, 70",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Tadashi Sueli Oftalmologistas",
+   "endereco": "Avenida Dr Carlos de Moraes Barros, 266",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Tecmedix Manutencao de Equipamentos Medicos",
+   "endereco": "R. Nossa Sra. Imac. Conceição, 571",
+   "tipo": "Assistência técnica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Telos Clinica Multidisciplinar",
+   "endereco": "Avenida Franz Voegeli, 303",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Teruya",
+   "endereco": "Avenida dos Autonomistas, 5266",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ubs Francisco Dias da Silva",
+   "endereco": "Rua Mal Edgar de Oliveira, 800",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ubs José Francisco Rezende",
+   "endereco": "Rua Conceicao Sigliano, 195",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ubs Luciano Rodrigues Costa",
+   "endereco": "Praça Maria José da Silveira, S/N",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Ubs Raimunda Cavalcante de Souza",
+   "endereco": "Rua Professora Adelaide Escobar Bueno, 730",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Uc Osasco",
+   "endereco": "Avenida Santo Antônio, 1313",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Uni Seguranca e Medicina do Trabalho",
+   "endereco": "Rua Doutor Antônio José Luciano, 290",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Universidade Federal de Sã Paulo - Unifesp - Eppen",
+   "endereco": "General Newton Estilac Leal",
+   "tipo": "Faculdade",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Urocenter Prestacao de Serviços Medicos",
+   "endereco": "Rua Angelo Maglio, 105",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Valcar Mecânica Funilaria e Pintura S/C Ltda",
+   "endereco": "Rua São Maurício, 452",
+   "tipo": "Serviço automotivo",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Vasculaire Serviços Medicos",
+   "endereco": "Avenida Domingos Odalia Filho, 301",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Verbo Da Vida Osasco",
+   "endereco": "",
+   "tipo": "Igreja",
+   "estado": "provavel"
+  },
+  {
+   "nome": "Vida Fisioterapia e Medicina",
+   "endereco": "Rua Eloy Candido Lopes, 137",
+   "tipo": "Clínica",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Wallace Alemão Barbearia",
+   "endereco": "Av Diogo Antônio Feijó,599",
+   "tipo": "Beleza e cuidados",
+   "estado": "a-verificar"
+  },
+  {
+   "nome": "Willians Brito Barbearia",
+   "endereco": "Av. Hildebrando de Lima, 370",
+   "tipo": "Beleza e cuidados",
+   "estado": "provavel"
+  }
+ ],
+ "renomeados": [
+  {
+   "antes": "Belline Móveis para Escritório Novos e Usados",
+   "agora": "Belline Móveis para Escritório",
+   "endereco": "Rua Aristides Bellini 107"
+  },
+  {
+   "antes": "Buffet Etc & Tal - Carapicuíba",
+   "agora": "Buffet Etc & Tal",
+   "endereco": "Rua São Maurício, 192"
+  },
+  {
+   "antes": "Bushido Centro de Formação e Aperfeiçoamento de Vigilantes",
+   "agora": "Bushido Formação",
+   "endereco": "Av. Cmte. Sampaio, 187"
+  },
+  {
+   "antes": "Centro Automotivo Bertunes",
+   "agora": "SKF Center Centro Automotivo",
+   "endereco": null
+  },
+  {
+   "antes": "Contêm Soluções Imobiliárias",
+   "agora": "Contêm Soluções Imobiliária em Osasco",
+   "endereco": "Av. Horácio Lafer, 62"
+  },
+  {
+   "antes": "Corante Tintas",
+   "agora": "Corante Tintas - Quitaúna",
+   "endereco": "Av. dos Autonomistas, 6103"
+  },
+  {
+   "antes": "Escola Fashion Couture",
+   "agora": "Fashion Couture",
+   "endereco": "R. Nossa Sra. Imac. Conceição, 135 - Loja 2 e 1° andar"
+  },
+  {
+   "antes": "Frauzola Contabilidade",
+   "agora": "Frauzola",
+   "endereco": "Av. Diogo Antônio Feijó 564"
+  },
+  {
+   "antes": "Royale Club Premium",
+   "agora": "Royale Premium",
+   "endereco": "Rua Alexandre Baptistone, Av. Cmte. Sampaio, 229"
+  },
+  {
+   "antes": "Veloso Car Funilaria Pintura",
+   "agora": "VelosoCar Funilaria e Pintura",
+   "endereco": "Rua Alexandre Baptistone, 414"
+  }
+ ],
+ "mudaram_de_endereco": [
+  {
+   "nome": "Alladin Buffet",
+   "antes": "R. Açucena",
+   "agora": "Rua Açucena, 22"
+  },
+  {
+   "nome": "Centro Automotivo Bertunes",
+   "antes": null,
+   "agora": "Av. Gen. Pedro Pinho, 93"
+  },
+  {
+   "nome": "Drogaria São Paulo",
+   "antes": "Rua Professor José de Azevedo Minhoto",
+   "agora": "Av. Olavo Bilac, 258"
+  },
+  {
+   "nome": "Dumbo Mercearia",
+   "antes": "Av. Cmte. Sampaio, 828",
+   "agora": null
+  },
+  {
+   "nome": "EdiJaguar_loiros",
+   "antes": "Rua Diogo Antônio Feijó, 867",
+   "agora": "Rua Diogo Antônio Feijó, 871"
+  },
+  {
+   "nome": "Equipe Cabeleireiros",
+   "antes": "Rua Professor José Azevedo Minhoto, 388",
+   "agora": "R. Profᵃ José Azevedo Minhoto, 408"
+  },
+  {
+   "nome": "Gina Pizzas",
+   "antes": "Av. Cmte. Sampaio, 794",
+   "agora": "Avenida Comandante Sampaio, 753"
+  },
+  {
+   "nome": "Oxxo",
+   "antes": "Avenida Olavo Bilac",
+   "agora": "R. Profᵃ José Azevedo Minhoto, 324"
+  },
+  {
+   "nome": "Shell",
+   "antes": "Av. dos Autonomistas, 5630 - 0",
+   "agora": "AV DOS AUTONOMISTAS, 5600 GALPAO"
+  },
+  {
+   "nome": "Soft - Purificadores de água / Natural e Gelada",
+   "antes": "Av. Comandante Sampaio - Km 18, Osasco - São Paulo",
+   "agora": "Avenida Comandante Sampaio, 211"
+  },
+  {
+   "nome": "Suspentec Multimarcas",
+   "antes": "Av. dos Autonomistas, 5362",
+   "agora": "Av. dos Autonomistas, 5181"
+  }
+ ],
+ "retirados": [
+  {
+   "nome": "Auto Posto Hexa Eireli",
+   "endereco": "Av Visconde De Nova Granada 181",
+   "tipo": "Posto de combustível",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Bazan Despachante",
+   "endereco": "Av. Hildebrando de Lima, 339 - Piso Superior",
+   "tipo": "Serviço profissional",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Casa dos Rolamentos Osasco",
+   "endereco": "Av. Comandante Sampaio, 383",
+   "tipo": "Casa e construção",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Clube Diva dos Cachos",
+   "endereco": "Avenida Walter Boveri, 729",
+   "tipo": "Bem-estar",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Diniz Advocacia",
+   "endereco": "R. Licínio de Castro, 86",
+   "tipo": "Advocacia",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Fokaí Imoveis",
+   "endereco": "Rua Santa Rita de Cássia, 62",
+   "tipo": "Imobiliária",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Hanada Temakeria",
+   "endereco": "Av. dos Autonomistas, 2973",
+   "tipo": "Restaurante",
+   "motivo": "endereço incompatível com a posição"
+  },
+  {
+   "nome": "OdontoCompany Pestana | Dentista, Implante Dentário, Prótese Dentária, Prótese Protocolo, Clareamento, Facetas, Botox",
+   "endereco": "Av. dos Autonomistas, 4897",
+   "tipo": "Dentista",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Posto Dani-rafa Ltda",
+   "endereco": "Av Crisantemos 25",
+   "tipo": "Posto de combustível",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Salão Banho De Beleza Talita & Lucia Hair",
+   "endereco": "Avenida Comandante Sampaio, 167",
+   "tipo": "Beleza e cuidados",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Tenda EnquadrOz",
+   "endereco": "R. Alexandre Baptistone, 721",
+   "tipo": "Festas e eventos",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "The Space Hookah",
+   "endereco": "R. Açucena, 951",
+   "tipo": "Bar",
+   "motivo": "saiu da base de origem"
+  },
+  {
+   "nome": "Vida Imóveis",
+   "endereco": "Av. Hildebrando de Lima, 822",
+   "tipo": "Imobiliária",
+   "motivo": "saiu da base de origem"
+  }
+ ],
+ "endereco_trocado_na_fonte": [
+  {
+   "nome": "Clinica Orl Otorrino",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    -378.44,
+    402.63
+   ]
+  },
+  {
+   "nome": "Hanada Temakeria",
+   "endereco": "Av. dos Autonomistas, 2973",
+   "at": [
+    -354.69,
+    393.5
+   ]
+  },
+  {
+   "nome": "Barbearia Milenitos",
+   "endereco": "Avenida dos Autonomistas, 1768",
+   "at": [
+    473.44,
+    451.25
+   ]
+  },
+  {
+   "nome": "Castelinho das Unhas",
+   "endereco": "Avenida dos Autonomistas, 1828",
+   "at": [
+    473.06,
+    451.46
+   ]
+  },
+  {
+   "nome": "Clinic Prime Center",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    472.67,
+    451.89
+   ]
+  },
+  {
+   "nome": "Sam's Club Brasil",
+   "endereco": "Avenida dos Autonomistas, 1828",
+   "at": [
+    472.47,
+    452.1
+   ]
+  },
+  {
+   "nome": "CR Pet Health",
+   "endereco": "Bob's Super Shopping União, Avenida dos Autonomistas, 1828",
+   "at": [
+    472.47,
+    452.1
+   ]
+  },
+  {
+   "nome": "Vidra Cristal",
+   "endereco": "Avenida dos Autonomistas, 2296",
+   "at": [
+    471.11,
+    453.38
+   ]
+  },
+  {
+   "nome": "Master clinic Vila Yara",
+   "endereco": "📍 Avenida dos Autonomistas, 896, Torre Mykonos, Sala 2010",
+   "at": [
+    471.5,
+    452.53
+   ]
+  },
+  {
+   "nome": "Samsung",
+   "endereco": "Avenida dos Autonomistas, 1400",
+   "at": [
+    473.44,
+    450.62
+   ]
+  },
+  {
+   "nome": "Program Moda Shopping União Osasco",
+   "endereco": "Avenida dos Autonomistas, 1400",
+   "at": [
+    473.83,
+    450.83
+   ]
+  },
+  {
+   "nome": "Loft Design Osasco",
+   "endereco": "Shopping União Osasco, Avenida dos Autonomistas, 1400",
+   "at": [
+    473.83,
+    450.83
+   ]
+  },
+  {
+   "nome": "HM Odonto",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    475.39,
+    449.34
+   ]
+  },
+  {
+   "nome": "Family Dental Care - Dra. Juliana Müller",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    475.39,
+    449.34
+   ]
+  },
+  {
+   "nome": "Vieira Odontologia",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    476.17,
+    448.07
+   ]
+  },
+  {
+   "nome": "Rsi Informática",
+   "endereco": "Av. dos Autonomistas 197",
+   "at": [
+    441.32,
+    477.69
+   ]
+  },
+  {
+   "nome": "Osasco Physio Clinic Spine Sports Ltda Epp",
+   "endereco": "dos Autonomistas, 900",
+   "at": [
+    416.99,
+    519.41
+   ]
+  },
+  {
+   "nome": "Douglas Comércio de Moticicletas e Peças Ltda",
+   "endereco": "Avenida Autonomistas, 3819",
+   "at": [
+    519.0,
+    318.55
+   ]
+  },
+  {
+   "nome": "Salomao e Zoppi Serviços Medicos e Participacoes",
+   "endereco": "Avenida dos Autonomistas, 2632",
+   "at": [
+    170.15,
+    -315.24
+   ]
+  },
+  {
+   "nome": "Dcaj e Bolognani Serviços Medicos",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    183.77,
+    -299.96
+   ]
+  },
+  {
+   "nome": "Ortho Centro Ortopedia Especializada",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    187.67,
+    -306.54
+   ]
+  },
+  {
+   "nome": "Vmoftsp Clinica Medica Oftalmologica",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    187.67,
+    -306.54
+   ]
+  },
+  {
+   "nome": "Dra Priscila Simoes Ferrari Nogueira Serviços Odontologicos",
+   "endereco": "Avenida dos Autonomistas, 3245",
+   "at": [
+    190.78,
+    -307.81
+   ]
+  },
+  {
+   "nome": "Unasco Osasco",
+   "endereco": "Avenida dos Autonomistas, 2629",
+   "at": [
+    190.78,
+    -307.81
+   ]
+  },
+  {
+   "nome": "Clinica de Psicologia Jeito de Ser",
+   "endereco": "Avenida dos Autonomistas, 900",
+   "at": [
+    187.67,
+    -308.45
+   ]
+  },
+  {
+   "nome": "Lotten Eyes Oftalmologia Osasco",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    191.95,
+    -313.12
+   ]
+  },
+  {
+   "nome": "Clinica Dr Gustavo Pifaia",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    182.61,
+    -313.12
+   ]
+  },
+  {
+   "nome": "Logullo",
+   "endereco": "Avenida dos Autonomistas, 2706",
+   "at": [
+    200.13,
+    -310.57
+   ]
+  },
+  {
+   "nome": "Consultorio Anima",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    244.51,
+    -295.29
+   ]
+  },
+  {
+   "nome": "Unidade Oftalmologica de Santana",
+   "endereco": "Avenida dos Autonomistas, 1828",
+   "at": [
+    198.57,
+    -297.41
+   ]
+  },
+  {
+   "nome": "CPS",
+   "endereco": "Avenida dos Autonomistas, 2606",
+   "at": [
+    200.13,
+    -286.79
+   ]
+  },
+  {
+   "nome": "Clinica Mb Sorriso",
+   "endereco": "Avenida dos Autonomistas, 1828",
+   "at": [
+    187.67,
+    -295.29
+   ]
+  },
+  {
+   "nome": "Aaa Multiclin Medicina Diagnostica",
+   "endereco": "Avenida dos Autonomistas, 896",
+   "at": [
+    176.18,
+    -288.7
+   ]
+  },
+  {
+   "nome": "Clinica Oftalmologica Wander Agmont",
+   "endereco": "Avenida dos Autonomistas, 2726",
+   "at": [
+    165.09,
+    -297.41
+   ]
+  },
+  {
+   "nome": "Igreja Batista Atitude Osasco",
+   "endereco": "Av. dos Autonomistas, 5085",
+   "at": [
+    -695.75,
+    -55.14
+   ]
+  }
+ ]
+}

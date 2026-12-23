@@ -51,6 +51,7 @@ export function Ficha({ local, dentro, aoFechar, aoIr }: { local: Local; dentro:
         <ul>
           {local.fontes.map((f) => <li key={f.nome}><a href={f.url} target="_blank" rel="noreferrer noopener">{f.nome}</a> <span>{data(f.data)}</span></li>)}
         </ul>
+        {local.evidencia?.data && <p>Última prova de funcionamento: {data(local.evidencia.data)}, {local.evidencia.tipo}.</p>}
         <p>Estar numa base não comprova que o comércio está aberto. Entrada e fachada são aproximadas.</p>
       </details>
     </aside>

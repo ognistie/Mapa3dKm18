@@ -6,6 +6,8 @@ import { Ficha } from "./Ficha";
 import { Icone } from "./Icone";
 import { MapaLocal } from "./MapaLocal";
 import { carrega, guarda, type Preferencias } from "./preferencias";
+import { Personagem } from "./Personagem";
+import { carregaVisual, descreve, guardaVisual, type Visual } from "./visual";
 import { solta } from "./teclas";
 import { useJogo } from "./useJogo";
 import "./jogo.css";
@@ -21,8 +23,9 @@ export default function Jogo({ servidor }: { servidor: string }) {
   const [erroCatalogo, setErroCatalogo] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ titulo: string; corpo: string } | null>(null);
-  const [painel, setPainel] = useState<"ajustes" | "ajuda" | null>(null);
+  const [painel, setPainel] = useState<"ajustes" | "ajuda" | "personagem" | null>(null);
   const [hora, setHora] = useState<number | null>(null);
+  const [visual, setVisual] = useState<Visual>(carregaVisual);
   const [pref, setPref] = useState<Preferencias>(carrega);
   const { conexao, estado, medida, manda, reconecta } = useJogo(servidor, tela, { sel: setSel, aviso: (titulo, corpo) => setAviso({ titulo, corpo }) });
   const pronto = conexao === "pronto" && estado !== null;
@@ -34,7 +37,13 @@ export default function Jogo({ servidor }: { servidor: string }) {
   useEffect(carregaCatalogo, [carregaCatalogo]);
 
   const mudaPref = useCallback((p: Partial<Preferencias>) => setPref((a) => { const n = { ...a, ...p }; guarda(n); return n; }), []);
-  useEffect(() => { if (pronto) { manda({ t: "sens", valor: pref.sensibilidade }); manda({ t: "calma", ligada: pref.calma }); } }, [pronto, manda, pref.sensibilidade, pref.calma]);
+  // O canal de dados às vezes descarta o que é enviado no primeiro instante; por isso tudo vai de novo pouco depois.
+  const [reenvio, setReenvio] = useState(0);
+  useEffect(() => { if (!pronto) return; const L = [800, 3000].map((ms, i) => setTimeout(() => setReenvio(i + 1), ms)); return () => { L.forEach(clearTimeout); setReenvio(0); }; }, [pronto]);
+  useEffect(() => { if (pronto) { manda({ t: "sens", valor: pref.sensibilidade }); manda({ t: "calma", ligada: pref.calma }); } }, [pronto, manda, pref.sensibilidade, pref.calma, reenvio]);
+  useEffect(() => { if (pronto) manda({ t: "roupa", texto: descreve(visual) }); }, [pronto, manda, visual, reenvio]);
+  const noEspelho = pronto && painel === "personagem";
+  useEffect(() => { if (!noEspelho) return; manda({ t: "espelho", ligado: true }); return () => { manda({ t: "espelho", ligado: false }); }; }, [noEspelho, manda]);
   // Painel aberto não move o personagem: solta o que estava apertado.
   useEffect(() => { if (painel) { solta(); manda({ t: "solta" }); } }, [painel, manda]);
   const andou = (estado?.velocidade ?? 0) > 3;
@@ -107,6 +116,7 @@ export default function Jogo({ servidor }: { servidor: string }) {
                 <strong>{Math.round(estado.velocidade)}</strong> km/h<span><kbd>Espaço</kbd> freia</span><span><kbd>Shift</kbd> acelera</span>
               </p>
             )}
+            {painel === "personagem" && <Personagem visual={visual} aoMudar={(v) => { setVisual(v); guardaVisual(v); }} aoGirar={(graus) => manda({ t: "gira", graus })} aoFechar={() => { setPainel(null); foca(); }} />}
             {painel === "ajuda" && (
               <section className="hud-painel" aria-label="Controles">
                 <h2>Controles</h2>
@@ -141,6 +151,7 @@ export default function Jogo({ servidor }: { servidor: string }) {
                   <input type="range" min="0" max="23.99" step="0.05" value={h} aria-label="Hora do dia no jogo" aria-valuetext={relogio(h)} onChange={(e) => mudaHora(Number(e.target.value))} onPointerUp={foca} />
                   <output>{relogio(h)}</output>
                 </label>
+                <button className="hud-icone" data-foco aria-label="Personagem" aria-expanded={painel === "personagem"} onClick={() => { if (estado.aereo) manda({ t: "modo", aereo: false }); setPainel(painel === "personagem" ? null : "personagem"); }}><Icone n="pessoa" /></button>
                 <button className="hud-icone" data-foco aria-label="Ajustes" aria-expanded={painel === "ajustes"} onClick={() => setPainel(painel === "ajustes" ? null : "ajustes")}><Icone n="ajustes" /></button>
                 <button className="hud-icone" data-foco aria-label="Controles" aria-expanded={painel === "ajuda"} onClick={() => setPainel(painel === "ajuda" ? null : "ajuda")}><Icone n="ajuda" /></button>
               </div>

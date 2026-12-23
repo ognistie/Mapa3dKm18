@@ -1,11 +1,11 @@
 """Controle do jogador e ponte com o site. A interface vive no navegador (src/jogo/Jogo.tsx); aqui ficam camera, selecao, rotulos e comandos.
-Comandos recebidos (texto "nome|a|b"): sel|id  ir|id  ver|x|y  modo|aereo  modo|rua  hora|h  q|0..2  inter  zoom|passo  sens|0.3..2.5  calma|0..1  solta  volta  vivo
+Comandos recebidos (texto "nome|a|b"): sel|id  ir|id  ver|x|y  modo|aereo  modo|rua  hora|h  q|0..2  inter  zoom|passo  sens|0.3..2.5  calma|0..1  roupa|campos;...  espelho|0..1  gira|graus  solta  volta  vivo
 Mensagens enviadas: "e|x|y|yaw|aereo|hora|q|loja|acao|alvo|vel|estado" a cada 0,1 s;  "sel|id";  "aviso|titulo|corpo";  "fim|motivo"."""
 import unreal
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Scripts/bp.py", encoding="utf-8").read())
 F, B, I, S = "Float (double-precision)", "Boolean", "Integer", "String"; J_ = "/Game/KM18/Jogo/"; LOC, RUA, AER, AMB, INT, LOJ, BIC = [J_ + n for n in ("BP_Local", "BP_Pedestre", "BP_CameraAerea", "BP_Ambiente", "BP_Interacao", "BP_Loja", "BP_Bicicleta")]; CTL = J_ + "BP_Controle"
 c = novo("BP_Controle", unreal.PlayerController)
-for x in (("Rua", cls("BP_Pedestre")), ("Aerea", cls("BP_CameraAerea")), ("Ambiente", cls("BP_Ambiente")), ("Alvo", cls("BP_Local")), ("Acao", cls("BP_Interacao")), ("Perto", cls("BP_Local")), ("Locais", "Array of Actor Object Reference"), ("Lojas", "Array of Actor Object Reference"), ("Ocupado", "Array of Integer"), ("Partes", "Array of String"), ("Seguro", "Vector Structure"), ("Bicis", "Array of Actor Object Reference"), ("Pontos", "Array of Actor Object Reference"), ("Vizinhos", "Array of Actor Object Reference"), ("BiciPerto", cls("BP_Bicicleta")), ("SeguroNovo", "Vector Structure"), ("RelogioS", F), ("Silencio", F), ("ComSite", B), ("Sens", F), ("Loja", S), ("Melhor", F), ("Relogio", F), ("RelogioR", F), ("Nivel", I), ("Arrasto", F), ("ModoAereo", B), ("Girando", B), ("ToqueAntes1", B), ("ToqueAntes2", B), *[(f"Toque{e}{k}{i}", F) for e in ("Ini", "Ult") for k in "XY" for i in (1, 2)]): var(c, *x)
+for x in (("Rua", cls("BP_Pedestre")), ("Aerea", cls("BP_CameraAerea")), ("Ambiente", cls("BP_Ambiente")), ("Alvo", cls("BP_Local")), ("Acao", cls("BP_Interacao")), ("Perto", cls("BP_Local")), ("Locais", "Array of Actor Object Reference"), ("Lojas", "Array of Actor Object Reference"), ("Ocupado", "Array of Integer"), ("Partes", "Array of String"), ("Seguro", "Vector Structure"), ("Bicis", "Array of Actor Object Reference"), ("Pontos", "Array of Actor Object Reference"), ("Vizinhos", "Array of Actor Object Reference"), ("Acervo", "Array of SkeletalMesh Object Reference"), ("BiciPerto", cls("BP_Bicicleta")), ("SeguroNovo", "Vector Structure"), ("RelogioS", F), ("Silencio", F), ("ComSite", B), ("Sens", F), ("Loja", S), ("Melhor", F), ("Relogio", F), ("RelogioR", F), ("Nivel", I), ("Arrasto", F), ("ModoAereo", B), ("Girando", B), ("ToqueAntes1", B), ("ToqueAntes2", B), *[(f"Toque{e}{k}{i}", F) for e in ("Ini", "Ult") for k in "XY" for i in (1, 2)]): var(c, *x)
 comp(c, unreal.PixelStreaming2Input, "Ponte"); funcao(c, "Seleciona", "Alterna", "IrAte", "Zoom", "Qualidade", "Toque", "Comando", "Envia", "Rotulos", "Procura", "Interage", "Clica", "Destrava"); compila(c, True); _B.call_method("GetDefaultObject", (c,)).set_editor_property("Sens", 1.)
 def cat(*a):
     r = a[0]
@@ -180,6 +180,13 @@ dsl(c, f"""(fn `Seleciona`
   (if (== Nm "zoom") (`self.Zoom` (`KismetStringLibrary.Conv_StringToDouble` Aa)))
   (if (== Nm "sens") (set `self.Sens` (`KismetMathLibrary.FClamp` (`KismetStringLibrary.Conv_StringToDouble` Aa) 0.3 2.5)))
   (if (== Nm "calma") (set `{RUA}.Calma` (`self.Rua`) (== Aa "1")) (if (== Aa "1") {CV('r.MotionBlurQuality 0')} (else {CV('r.MotionBlurQuality 3')})))
+  (if (and (== Nm "roupa") (!= Aa (`{RUA}.Traje` (`self.Rua`)))) (`{RUA}.Veste` (`self.Rua`) Aa)
+    (if (> (`{RUA}.Estado` (`self.Rua`)) 0)
+      (bind Ma (`Character.Mesh` (`self.Rua`)))
+      (if (== (`{RUA}.Estado` (`self.Rua`)) 2) (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Pedala.AS_Pedala" false) (else (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Monta.AS_Monta" false)))
+      (`SkeletalMeshComponent.SetPlayRate` Ma 0.0)))
+  (if (== Nm "gira") (bind Rg (`self.GetControlRotation`)) (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 (.pitch Rg) (+ (.yaw Rg) (`KismetStringLibrary.Conv_StringToDouble` Aa)))))
+  (if (== Nm "espelho") (set `{RUA}.Espelho` (`self.Rua`) (== Aa "1")) (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 -13.0 (+ (.yaw (`Actor.K2_GetActorRotation` (`self.Rua`))) (select `bool` (== Aa "1") :`true` 160.0 :`false` 0.0)))))
   (if (== Nm "solta") (set `self.Girando` false) (set `{RUA}.Freia` (`self.Rua`) false) (set `{RUA}.Correndo` (`self.Rua`) false))
   (if (== Nm "volta") (`self.Destrava`))
   (if (== Nm "inter") (`self.Interage`)))
@@ -229,3 +236,4 @@ dsl(c, f"""(event `self.ReceiveBeginPlay`
 (event `Key|R` (:`Pressed` (`self.Destrava`)))
 (event `Key|E` (:`Pressed` (`self.Interage`)))""", "EventGraph"); compila(c)
 g = novo("BP_Modo", unreal.GameModeBase); d = _B.call_method("GetDefaultObject", (g,)); d.set_editor_property("player_controller_class", cls("BP_Controle")); d.set_editor_property("default_pawn_class", cls("BP_Pedestre")); compila(g)
+_ac = [EL.load_asset(a.split(".")[0]) for a in EL.list_assets("/Game/KM18/Pessoas", False) if "/SKM_" in a and "_Pessoa_" not in a]; unreal.get_default_object(cls("BP_Controle")).set_editor_property("Acervo", _ac); print("acervo de roupas", len(_ac)); compila(c)

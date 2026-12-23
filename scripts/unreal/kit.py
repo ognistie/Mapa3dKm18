@@ -234,7 +234,22 @@ def _(m):
 def _(m): placa(m, 3.1); [(m.box(-.45, y - .008, z, .45, y + .008, z + .22, "Placa", (.015, .08, .30), .004)) for y, z in ((-.035, 2.82),)]
 # ---------- veiculos: secoes transversais com cabine separada
 import carro as _carros
-for _n, _f in _carros.MODELOS.items(): KIT[_n] = _f()
+def freio(m, dx=.008):
+    """so as lanternas, um tico para fora: acende quando o veiculo freia"""
+    g = Malha(); k = m.slots.index("Lanterna")
+    for f, mt, sm in zip(m.f, m.m, m.sm):
+        if mt == k: g.face([(m.v[i][0] + dx, m.v[i][1] * 1.004, m.v[i][2]) for i in f], "LuzFreio", smooth=sm)
+    return g
+for _n, _f in _carros.MODELOS.items():                               # parado: peca unica; em movimento: corpo sem rodas, rodas e luz de freio
+    KIT[_n] = _f(); _m = _f(rodas_=False); _b = _n.replace("SM_Carro_", ""); KIT["SM_CarroM_" + _b] = _m; KIT["SM_Freio_" + _b] = freio(_m)
+for _a in range(3):
+    for _s in (1, -1): _r = Malha(); _carros.roda(_r, 0, 0, _s, .33, _a); _r.v = [(x, y, z - .33) for x, y, z in _r.v]; KIT[f"SM_Roda_Carro_{_a}_{'E' if _s > 0 else 'D'}"] = _r
+import moto as _motos
+for _n, _f in _motos.MOTOS.items(): KIT[f"SM_Moto_{_n}_Parada"] = _motos.parada(_n); _m = _f(False, False); KIT["SM_MotoM_" + _n] = _m; KIT["SM_Freio_Moto" + _n] = freio(_m)
+for _a in (0, 1): KIT[f"SM_Roda_Moto_{_a}"] = _motos.roda_moto(bool(_a))
+def _inf(m): return dict(m.info, comp=round(max(v[0] for v in m.v) - min(v[0] for v in m.v), 2), larg=round(max(abs(v[1]) for v in m.v) * 2, 2))
+if __name__ == "__main__":
+    import json; json.dump(dict(carros={n.replace("SM_Carro_", ""): _inf(f()) for n, f in _carros.MODELOS.items()}, motos={n: _inf(f()) for n, f in _motos.MOTOS.items()}), open(ROOT + "/veiculos.json", "w"), indent=1)
 import moveis; KIT.update(moveis.MOVEIS)
 @kit("SM_Onibus")
 def _(m):
@@ -264,13 +279,6 @@ def _(m):
                 for ra, ya, rb, yb, mt, c in ((.48, -.28, .48, 0, "Borracha", (.02,) * 3), (.48, 0, .29, .01, "Borracha", (.02,) * 3), (.29, .01, .26, -.06, "Galvanizado", (1,) * 3), (.26, -.06, .1, -.05, "Galvanizado", (.7,) * 3), (.1, -.05, .0, .02, "Galvanizado", (.8,) * 3)):
                     q = [(r + u * math.cos(t), s * (w - .03 + y), .48 + u * math.sin(t)) for u, y, t in ((ra, ya, a), (ra, ya, b), (rb, yb, b), (rb, yb, a))]; m.face(q[::-1] if s > 0 else q, mt, c, smooth=True)
             m.box(r - .56, s * (w - .45), .3, r + .56, s * (w - .4), 1.0, "Plastico", (.01,) * 3)
-@kit("SM_Moto")
-def _(m):
-    c = (.45, .02, .02)
-    for x in (-.62, .62): m.tube([(x + .29 * math.cos(a * math.pi / 12), 0, .29 + .29 * math.sin(a * math.pi / 12)) for a in range(25)], .045, "Borracha", (.02,) * 3, 8, False); m.tube([(x + .22 * math.cos(a * math.pi / 12), 0, .29 + .22 * math.sin(a * math.pi / 12)) for a in range(25)], .016, "Galvanizado", n=6, caps=False); [m.tube([(x, 0, .29), (x + .22 * math.cos(a * math.pi / 3), 0, .29 + .22 * math.sin(a * math.pi / 3))], .009, "Galvanizado", n=5) for a in range(6)]; m.cyl(x, 0, .27, .31, .05, "Galvanizado", n=10)
-    for y in (-.09, .09): m.tube([(-.62, y, .29), (-.42, y, .82), (-.38, y, .98)], .02, "Galvanizado", n=8); m.tube([(.62, y, .29), (.12, y, .34)], .02, "Plastico", GR, 6); m.tube([(.55, y, .36), (.42, y, .72)], .024, "Galvanizado", (.7,) * 3, 8)
-    m.tube([(-.36, 0, .86), (.0, 0, .72), (.62, 0, .74)], .035, "Plastico", GR, 8); m.box(-.18, -.13, .28, .2, .13, .56, "Galvanizado", (.55,) * 3, .05); m.box(-.32, -.14, .72, .10, .14, .93, "PinturaAuto", c, .07); m.box(.06, -.13, .78, .66, .13, .86, "Plastico", (.02,) * 3, .035); m.box(.5, -.09, .68, .82, .09, .78, "PinturaAuto", c, .03)
-    m.tube([(-.36, -.34, 1.03), (-.38, -.1, 1.0), (-.38, .1, 1.0), (-.36, .34, 1.03)], .013, "Plastico", (.03,) * 3, 8); m.box(-.53, -.09, .84, -.4, .09, 1.0, "Farol", b=.03); m.tube([(.1, .15, .3), (.72, .17, .36)], .035, "Galvanizado", n=10); m.box(.8, -.05, .7, .83, .05, .76, "Lanterna"); [m.tube([(-.36, y * .7, 1.03), (-.34, y, 1.18)], .006, "Plastico", GR, 5) or m.box(-.36, y - .05, 1.15, -.33, y + .05, 1.22, "Plastico", (.03,) * 3, .01) for y in (-.3, .3)]
 if __name__ == "__main__":
     tot = 0
     for i, (n, m) in enumerate(sorted(KIT.items())):

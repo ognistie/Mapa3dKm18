@@ -42,6 +42,15 @@ class Pose:
 B = lambda x, y, z: (-y * 100, x * 100, z * 100)                       # bicicleta (frente, direita, cima, metros) -> corpo (cm)
 MC, PM = .285, .17; FT = lambda k: [n for n in NOMES if n.startswith(k)]
 def pedal(lado, ang): s = 1 if lado == "r" else -1; a = math.radians(ang); return B(s * PM * math.cos(a), s * .125, MC - s * PM * math.sin(a))
+def agarra(p, l, s, mao, cot):
+    """leva a mao ao punho, palma para baixo e dedos fechados"""
+    p.gira(f"clavicle_{l}", eixo((0, 0, 1), s * 3)); e_ = (p.dois(f"upperarm_{l}", f"lowerarm_{l}", f"hand_{l}", mao, cot))
+    dedo = su(p.w[f"middle_01_{l}"][0], p.w[f"hand_{l}"][0]); p.gira(f"hand_{l}", entre(dedo, (-s * 1.5, 8., -3.2)))
+    pal = cr(su(p.w[f"index_01_{l}"][0], p.w[f"hand_{l}"][0]), su(p.w[f"pinky_01_{l}"][0], p.w[f"hand_{l}"][0])); pal = pal if (s > 0) == PALMA else es(pal, -1); ex = no(su(p.w[f"middle_01_{l}"][0], p.w[f"hand_{l}"][0])); q_ = no(su(pal, es(ex, pt(pal, ex)))); b_ = no(su((0, 0, -1), es(ex, pt((0, 0, -1), ex)))); a_ = math.degrees(math.atan2(pt(cr(q_, b_), ex), pt(q_, b_))); p.gira(f"hand_{l}", eixo(ex, a_))
+    cx = no(cr(ex, (0, 0, -1)))
+    for d in ("index", "middle", "ring", "pinky"): [p.gira(f"{d}_0{i}_{l}", eixo(cx, g_)) for i, g_ in ((1, 48), (2, 62), (3, 40)) if f"{d}_0{i}_{l}" in NOMES]
+    [p.gira(f"thumb_0{i}_{l}", eixo((0, 0, 1), s * g_)) for i, g_ in ((2, -18), (3, -20)) if f"thumb_0{i}_{l}" in NOMES]
+    return e_
 def ciclista(ang, m=1.):
     """m = 1 sentado; m < 1 mistura com a entrada pelo lado esquerdo (montar)."""
     p = Pose(); s_ = lambda a, b, t: (lambda k: k * k * (3 - 2 * k))(max(0., min(1., (t - a) / (b - a)))); g = s_(.15, .8, m); inc = 40 * g + 9 * (1 - g); X = (1., 0., 0.)
@@ -56,13 +65,7 @@ def ciclista(ang, m=1.):
             else:                                                      # perna direita passa por tras do selim
                 C = [(38., 2., W0["foot_r"][0][2]), (44., -60., 62.), (4., -92., 104.), (-34., -52., 72.), al]; t = s_(.05, .8, m) * 4; i = min(3, int(t)); f = t - i; P0, P1, P2, P3 = C[max(0, i - 1)], C[i], C[i + 1], C[min(4, i + 2)]; al = tuple(.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (-a + 3 * b - 3 * c + d) * f ** 3) for a, b, c, d in zip(P0, P1, P2, P3))
         joelho = (-s * (13 if m >= 1 else 16), 200, 95); ext.append(p.dois(f"thigh_{l}", f"calf_{l}", f"foot_{l}", al, joelho)); k = 1 if m >= 1 else s_(.75, 1, m); p.mundo_rot(f"foot_{l}", qm(eixo(X, -(9 + 7 * math.sin(math.radians(ang + (0 if l == "r" else 180)))) * k), rot))
-        mao = B(.335, s * .305, 1.045); r0 = 1.
-        cot = B(-.15, s * .62, .85); p.gira(f"clavicle_{l}", eixo((0, 0, 1), s * 3)); ext.append(p.dois(f"upperarm_{l}", f"lowerarm_{l}", f"hand_{l}", mao, cot))
-        dedo = su(p.w[f"middle_01_{l}"][0], p.w[f"hand_{l}"][0]); p.gira(f"hand_{l}", entre(dedo, (-s * 1.5, 8., -3.2)))
-        pal = cr(su(p.w[f"index_01_{l}"][0], p.w[f"hand_{l}"][0]), su(p.w[f"pinky_01_{l}"][0], p.w[f"hand_{l}"][0])); pal = pal if (s > 0) == PALMA else es(pal, -1); ex = no(su(p.w[f"middle_01_{l}"][0], p.w[f"hand_{l}"][0])); q_ = no(su(pal, es(ex, pt(pal, ex)))); b_ = no(su((0, 0, -1), es(ex, pt((0, 0, -1), ex)))); a_ = math.degrees(math.atan2(pt(cr(q_, b_), ex), pt(q_, b_))); p.gira(f"hand_{l}", eixo(ex, a_))
-        cx = no(cr(ex, (0, 0, -1)))
-        for d in ("index", "middle", "ring", "pinky"): [p.gira(f"{d}_0{i}_{l}", eixo(cx, g_)) for i, g_ in ((1, 48), (2, 62), (3, 40)) if f"{d}_0{i}_{l}" in NOMES]
-        [p.gira(f"thumb_0{i}_{l}", eixo((0, 0, 1), s * g_)) for i, g_ in ((2, -18), (3, -20)) if f"thumb_0{i}_{l}" in NOMES]
+        ext.append(agarra(p, l, s, B(.335, s * .305, 1.045), B(-.15, s * .62, .85)))
     return p, ext
 # sentido da palma na pose de referencia (bracos abertos para baixo): define o sinal do produto vetorial na mao direita
 _c = cr(su(W0["index_01_r"][0], W0["hand_r"][0]), su(W0["pinky_01_r"][0], W0["hand_r"][0])); PALMA = pt(_c, su(W0["pelvis"][0], W0["hand_r"][0])) > 0
@@ -78,3 +81,14 @@ def grava(nome, poses, dur):
 N = 30; R_ = [ciclista(360 * i / N) for i in range(N + 1)]; print("extensao maxima (perna, braco)", round(max(e[0] for _, e in R_), 3), round(max(e[1] for _, e in R_), 3)); grava("AS_Pedala", [p for p, _ in R_], 1.)
 M_ = [ciclista(0, i / 30) for i in range(31)]; grava("AS_Monta", [p for p, _ in M_], 1.)
 p = R_[0][0]; print("quadro 0", {k: [round(v, 1) for v in p.w[k][0]] for k in ("pelvis", "foot_r", "ball_r", "foot_l", "ball_l", "hand_r", "middle_02_r", "hand_l", "head")}, "pedal", pedal("r", 0), pedal("l", 0))
+# ---- piloto de moto: medidas de scripts/unreal/moto.py (frente = -x). banco (frente, altura), punho (frente, meia largura, altura), apoio do pe (frente, lado, altura), tronco em graus
+MOTOS = dict(Street=((-.10, .845), (.345, .34, 1.04), (-.02, .20, .315), 13), Entrega=((-.10, .845), (.345, .34, 1.04), (-.02, .20, .315), 13), Naked=((-.12, .855), (.345, .35, 1.05), (-.02, .20, .315), 22), Trail=((-.12, .945), (.345, .38, 1.13), (-.02, .20, .34), 15), Scooter=((-.08, .815), (.405, .32, 1.05), (.17, .085, .316), 13), Cub=((-.12, .815), (.345, .31, 1.02), (-.02, .20, .285), 12))
+def motociclista(nome, fase):
+    (bx, bz), (gx, gy, gz), (px, py, pz), inc = MOTOS[nome]; p = Pose(); X = (1., 0., 0.); inc += .8 * math.sin(fase); p.move("pelvis", B(bx, 0, bz + .105)); p.gira("pelvis", eixo(X, -inc * .5 + 6)); ext = []
+    for n, k in (("spine_01", .2), ("spine_02", .25), ("spine_03", .25), ("spine_04", .2), ("spine_05", .1)): n in NOMES and p.gira(n, eixo(X, -inc * k - 1.2))
+    for n, k in (("neck_01", .4), ("neck_02", .3), ("head", .3)): n in NOMES and p.gira(n, eixo(X, inc * k))
+    for l, s in (("r", 1), ("l", -1)):
+        ext.append(p.dois(f"thigh_{l}", f"calf_{l}", f"foot_{l}", B(px - .07, s * py, pz + .092), B(1.6, s * .24, .95))); p.mundo_rot(f"foot_{l}", W0[f"foot_{l}"][1]); ext.append(agarra(p, l, s, B(gx - .085, s * (gy - .055), gz + .035), B(-.05, s * .62, .80)))
+    return p, ext
+for n in MOTOS:
+    Q = [motociclista(n, 2 * math.pi * i / 24) for i in range(25)]; print(n, "extensao", round(max(max(e) for _, e in Q), 3)); grava("AS_Moto_" + n, [p for p, _ in Q], 2.4)
