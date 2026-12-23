@@ -10,9 +10,19 @@ BR, PT, CZ, UM = hx("F2F0EA"), hx("1C1D1F"), hx("8E9396"), (1, 1, 1); PI = math.
 class Obra:
     def __init__(s, W, l, H, pisos, est, inst, G, dentro, obst):
         s.W, s.l, s.H, s.pisos, s.est, s.inst, s.G, s.obst = W, l, H, pisos, est, inst, G, obst; s.L = W.l; s.T = pisos[0]; s.r = random.Random(l["id"] * 31 + 7); s.C = W.caixa; s.m = W.m; s.tarde = []
-        s.k = max(-3., min(.3, max(s.nivel(s.L * f) for f in (.15, .5, .85)) - .03)); s.nome = l["local"]["name"].replace("Unidade KM18", "KM 18") if "local" in l else ""; s.num = l["local"].get("num") if "local" in l else None; s.f = 2.6
+        n_ = [s.nivel(s.L * f) for f in (.15, .5, .85)]; s.ingreme = max(n_) - min(n_) > .3; s.k = max(-4., min(.3, max(n_) - .03)); s.nome = l["local"]["name"].replace("Unidade KM18", "KM 18") if "local" in l else ""; s.num = l["local"].get("num") if "local" in l else None; s.f = 2.6
+        s.ml = getattr(W, "letras", None) or W.m; s.leve = not l.get("hero"); s.sala = "sala" in l and l["sala"]["face"] == l.get("_face"); s.C = s._caixa if s.sala else W.caixa      # leve: bairro fora do nucleo, menos segmentos no que e miudo
         while s.f > .9 and not all(dentro(W.P(u, 0, -s.f - .25)[:2], l["q"]) for u in np.linspace(.3, s.L - .3, 7)): s.f -= .2
+    def soleira(s, u):
+        """em rua inclinada cada vao abre na altura da calcada em frente dele"""
+        if s.ingreme and not s.sala: s.k = max(-4., min(.3, s.nivel(u) - .03))
+        return s.k
     def nivel(s, u): return s.G(*s.W.P(u, 0, .6)[:2]) + .17 - s.W.z                      # altura da calcada em frente, relativa ao piso do lote
+    def _passagem(s, a, b, z0, z1): return any(v[0] < b and v[1] > a and v[2] < z1 - .02 and v[3] > z0 + .02 for v in s.W.v)
+    def _caixa(s, a, b, z0, z1, d0, d1, mat, cor=UM, dirt=0., furos=False):
+        """na loja em que se entra, nada fica na frente da porta"""
+        if d1 > 0 and z0 < 2.4 and s._passagem(a, b, z0, z1) and not furos: return
+        s.W.caixa(a, b, z0, z1, d0, d1, mat, cor, dirt, furos)
     # ---- formas
     def prisma(s, P, d0, d1, mat, cor=UM, lados=True):
         """Recorte (u, z) extrudado de d0 ate d1; pontos em qualquer sentido."""
@@ -22,18 +32,24 @@ class Obra:
             if abs(ar) > 1e-7: s.m.face([s.W.P(u, z, d1) for u, z in q], mat, cor)
         if lados: [s.m.face([s.W.P(*a, d1), s.W.P(*a, d0), s.W.P(*b, d0), s.W.P(*b, d1)], mat, cor) for a, b in zip(P, P[1:] + P[:1])]
     def disco(s, u, z, r, d0, d1, mat, cor=UM, n=28, r1=0., a0=0., a1=2 * PI):
+        n = max(5, round(n * .55)) if s.leve else n
+        if s.sala and z < 2.4 and s._passagem(u - r, u + r, z - r, z + r): return
         A = [a0 + (a1 - a0) * i / n for i in range(n + 1)]; p = lambda R, a: (u + R * math.cos(a), z + R * math.sin(a))
         for a, b in zip(A, A[1:]):
             q = [p(r1, a), p(r, a), p(r, b), p(r1, b)] if r1 else [(u, z), p(r, a), p(r, b)]; s.m.face([s.W.P(*k, d1) for k in q], mat, cor); s.m.face([s.W.P(*p(r, a), d1), s.W.P(*p(r, a), d0), s.W.P(*p(r, b), d0), s.W.P(*p(r, b), d1)], mat, cor)
             if r1: s.m.face([s.W.P(*p(r1, b), d1), s.W.P(*p(r1, b), d0), s.W.P(*p(r1, a), d0), s.W.P(*p(r1, a), d1)], mat, cor)
-    def tubo(s, P, r, mat, cor=UM, n=8): s.m.tube([s.W.P(*p) for p in P], r, mat, cor, n)
-    def bola(s, u, z, d, r, mat, cor, n=12): s.m.lathe([(r * math.sin(PI * i / 8), -r * math.cos(PI * i / 8)) for i in range(9)], mat, cor, n, s.W.P(u, z, d))
-    def poe(s, mod, u, z, v, giro=0., e=1., cor=UM): s.inst("SM_" + mod, *s.W.P(u, z, -v), s.W.yaw + giro, e, cor)
-    def texto(s, t, u, z, larg, alt, d, cor, mat="LuzLetreiro", esp=.03): s.m.text(t, larg, alt, s.W.P(u, z, d), s.W.yaw, mat, cor, esp)
+    def tubo(s, P, r, mat, cor=UM, n=8):
+        if s.sala and min(p[1] for p in P) < 2.2 and s._passagem(min(p[0] for p in P), max(p[0] for p in P) + .01, min(p[1] for p in P), 2.4): return
+        n = min(n, 4 if r < .03 else 6) if s.leve else n; s.m.tube([s.W.P(*p) for p in P], r, mat, cor, n)
+    def bola(s, u, z, d, r, mat, cor, n=12): k = 4 if s.leve else 8; n = max(5, n // 2) if s.leve else n; s.m.lathe([(r * math.sin(PI * i / k), -r * math.cos(PI * i / k)) for i in range(k + 1)], mat, cor, n, s.W.P(u, z, d))
+    def poe(s, mod, u, z, v, giro=0., e=1., cor=UM): mod = {"Movel_Gondola": "Movel_Gondola_Mercearia", "Movel_FreezerTampa": "Movel_Freezer"}.get(mod, mod); s.inst("SM_" + mod, *s.W.P(u, z, -v), s.W.yaw + giro, e, cor)
+    def texto(s, t, u, z, larg, alt, d, cor, mat=None, esp=.03): mat = mat or ("LuzLetreiro" if .3 * cor[0] + .6 * cor[1] + .1 * cor[2] > .3 else "Letreiro"); s.ml.text(t, larg, alt, s.W.P(u, z, d), s.W.yaw, mat, cor, esp)
     # ---- letreiros
     def letreiro(s, modo, cor, letra, z=None, alt=.8, a=.2, b=None, d=.22):
         """caixa: painel iluminado; bloco: letras soltas na parede; ripa: painel ripado; lona: faixa simples; moldura: painel com filete."""
         z = s.T - .5 if z is None else z; b = s.L - .2 if b is None else b; c, w = (a + b) / 2, b - a; z1 = z + alt
+        lum = lambda q: .3 * q[0] + .6 * q[1] + .1 * q[2]
+        if modo in ("caixa", "moldura", "lona") and cor and lum(cor) > .55 and lum(letra) > .12: q = .10 / lum(letra); letra = tuple(k * q for k in letra)      # nome claro em placa clara nao se le: mesma cor, mais escura
         if modo == "caixa": s.C(a, b, z, z1, 0, d, "Letreiro", cor); s.C(a - .03, b + .03, z1, z1 + .05, 0, d + .04, "Aluminio", (.25,) * 3); s.C(a - .03, b + .03, z - .05, z, 0, d + .04, "Aluminio", (.25,) * 3)
         elif modo == "ripa":
             s.C(a, b, z, z1, 0, .05, "Madeira", (.5, .42, .36)); n = int(w / .11); [s.C(a + w * i / n, a + w * i / n + .06, z, z1, .05, d - .06, "Madeira", (.9, .78, .66)) for i in range(n)]; d -= .06
@@ -56,33 +72,39 @@ class Obra:
     # ---- aberturas
     def abre(s, u, w, h, prof=None, piso="Porcelanato", parede=(.86, .85, .82), chao=UM, teto="LuzFria"):
         """Vao real com um ambiente raso atras: piso, tres paredes, forro com luz."""
-        p = prof or s.f; k = s.k; W = s.W; W.vao(u, k + .02, w, h); W.abertos.append(W.v[-1]); a, b, z0, z1 = u - w / 2 - .12, u + w / 2 + .12, k + .03, k + h + .14; F = lambda P, mt, c: s.m.face([W.P(*q) for q in P], mt, c)
+        if s.sala: return
+        p = prof or s.f; k = s.soleira(u); W = s.W; W.vao(u, k + .02, w, h); W.abertos.append(W.v[-1]); a, b, z0, z1 = u - w / 2 - .12, u + w / 2 + .12, k + .03, k + h + .14; F = lambda P, mt, c: s.m.face([W.P(*q) for q in P], mt, c)
         F([(a, z0, 0), (b, z0, 0), (b, z0, -p), (a, z0, -p)], piso, chao); F([(a, z0, -p), (b, z0, -p), (b, z1, -p), (a, z1, -p)], "PinturaInterna", parede); F([(a, z0, -.17), (a, z0, -p), (a, z1, -p), (a, z1, -.17)], "PinturaInterna", parede); F([(b, z0, -p), (b, z0, -.17), (b, z1, -.17), (b, z1, -p)], "PinturaInterna", parede)
         F([(a, z1, -p), (b, z1, -p), (b, z1, -.17), (a, z1, -.17)], "Forro", UM); F([(u + w / 2 + .12, z0, -.17), (u + w / 2, z0, -.17), (u + w / 2, z1, -.17), (u + w / 2 + .12, z1, -.17)], "PinturaInterna", parede); F([(u - w / 2, z0, -.17), (a, z0, -.17), (a, z1, -.17), (u - w / 2, z1, -.17)], "PinturaInterna", parede)
         if teto: n = max(1, round(w / 1.8)); [F([(u - w / 2 + w * (i + .5) / n - .3, z1 - .012, -p * .5 - .3), (u - w / 2 + w * (i + .5) / n + .3, z1 - .012, -p * .5 - .3), (u - w / 2 + w * (i + .5) / n + .3, z1 - .012, -p * .5 + .3), (u - w / 2 + w * (i + .5) / n - .3, z1 - .012, -p * .5 + .3)], "LuzPainel", (1, .97, .9)) for i in range(n)]
         s.C(u - w / 2, u + w / 2, k - .35, k + .025, -.05, .10, "Granito", (.5, .5, .5), .2)
     def vitrine(s, u, itens=(), porta=False, piso="Porcelanato", parede=(.86, .85, .82), chao=UM, **q):
         """3,00 x 2,80 com vidro de verdade; itens: (modulo, u, fundo, giro, escala[, cor])"""
-        s.abre(u, 3.0, 2.8, piso=piso, parede=parede, chao=chao, **q); t = "Entrada" if porta else "Fixa"; [s.inst(f"SM_Loja_{t}_{n}", *s.W.P(u, s.k + .02), s.W.yaw) for n in ("300x280", "Vidro_Transp")]; s.itens(u, itens)
+        if s.sala: return
+        w = min(3.0, s.L - .3); s.abre(u, w, 2.8, piso=piso, parede=parede, chao=chao, **q); t = "Entrada" if porta else "Fixa"; [s.inst(f"SM_Loja_{t}_{n}", *s.W.P(u, s.k + .02), s.W.yaw) for n in ("300x280", "Vidro_Transp")]; s.itens(u, itens)
     def itens(s, u, itens):
+        if s.sala: return
         for mod, du, v, g, e, *c in itens: s.poe(mod, u + du, s.k + .03, min(v, s.f - .15), g, e, c[0] if c else UM)
     def vagas(s, larg=3.2, a=.2, b=None):
         """centros das aberturas de 3 m que cabem entre a e b"""
         b = s.L - .2 if b is None else b; n = max(0, int((b - a) / larg)); return [a + (b - a) * (i + .5) / n for i in range(n)]
+    def vao_portao(s, u, cor): s.soleira(u); s.W.vao(u, s.k + .02, 3.0, 2.35, "SM_Portao_Grade_300", cor)
     def porta(s, u, mod="SM_Porta_Ferro_90x215", cor=UM, z=None):
-        w, h = [int(x) / 100 for x in mod.rsplit("_", 1)[1].split("x")] if "x" in mod.rsplit("_", 1)[1] else (.95, 2.35); k = s.nivel(u) if z is None else z; s.W.vao(u, k + .02, w, h, mod, cor)
-    def rolo(s, u, w=3.0, cor=(.6, .62, .63)): s.W.vao(u, s.k + .02, w, 2.8, f"SM_PortaRolo_{int(w * 100)}x280", cor)
+        if s.sala: return
+        w, h = [int(x) / 100 for x in mod.rsplit("_", 1)[1].split("x")] if "x" in mod.rsplit("_", 1)[1] else (.95, 2.35); k = s.nivel(u) if z is None or s.ingreme and z < 1.5 else z; s.W.vao(u, k + .02, w, h, mod, cor)
+    def rolo(s, u, w=3.0, cor=(.6, .62, .63)): s.soleira(u); s.sala or s.W.vao(u, s.k + .02, w, 2.8, f"SM_PortaRolo_{int(w * 100)}x280", cor)
     def janela(s, u, z, w, h, cor=BR, nx=2, nz=1, mold=None, vidro="Vidro"):
+        if w < .3 or s.sala and z < 2.4: return
         W = s.W; W.v.append((u - w / 2, u + w / 2, z, z + h)); W.q(u - w / 2, u + w / 2, z, z + h, vidro, UM, 0., -.11); a, b = u - w / 2, u + w / 2; t = .045
         for x0, x1, z0, z1 in [(a, a + t, z, z + h), (b - t, b, z, z + h), (a, b, z, z + t), (a, b, z + h - t, z + h), *[(a + w * i / nx - t / 2, a + w * i / nx + t / 2, z, z + h) for i in range(1, nx)], *[(a, b, z + h * i / nz - t / 2, z + h * i / nz + t / 2) for i in range(1, nz)]]: s.C(x0, x1, z0, z1, -.11, -.05, "Aluminio", cor)
         if mold: e = .11; [s.C(*q, 0, .05, "Pintura", mold, .1) for q in ((a - e, b + e, z + h, z + h + e), (a - e, a, z, z + h), (b, b + e, z, z + h))]
         s.C(a - .08, b + .08, z - .07, z, -.05, .10, "Granito", (.6,) * 3)
     def arco(s, u, z, w, h, cor=BR, mold=BR, vidro="Vidro"):
         """janela com verga em arco pleno: vao reto e meia-lua em relevo"""
-        s.janela(u, z, w, h, cor, 2, 2, vidro=vidro); s.disco(u, z + h, w / 2, .0, .015, vidro, UM, 18, 0., 0, PI); s.disco(u, z + h, w / 2 + .12, 0, .07, "Pintura", mold, 18, w / 2, 0, PI); [s.C(k, k + .12, z, z + h, 0, .07, "Pintura", mold, .1) for k in (u - w / 2 - .12, u + w / 2)]; s.tubo([(u, z + h, .02), (u, z + h + w / 2, .02)], .02, "Aluminio", cor, 5)
+        s.janela(u, z, w, h, cor, 2, 2, vidro=vidro); s.disco(u, z + h, w / 2, .0, .056, vidro, UM, 18, 0., 0, PI); s.disco(u, z + h, w / 2 + .12, 0, .09, "Pintura", mold, 18, w / 2, 0, PI); [s.C(k, k + .12, z, z + h, 0, .09, "Pintura", mold, .1) for k in (u - w / 2 - .12, u + w / 2)]; s.tubo([(u, z + h, .06), (u, z + h + w / 2, .06)], .02, "Aluminio", cor, 5)
     # ---- complementos
     def toldo(s, a, b, z, prof=1.1, cor=UM, listra=None, queda=.45, babado=True):
-        n = max(1, round((b - a) / .3)); w = (b - a) / n; W = s.W
+        n = max(1, round((b - a) / (.45 if s.leve else .3))); w = (b - a) / n; W = s.W
         for i in range(n):
             c = listra if listra and i % 2 else cor; x, y = a + w * i, a + w * (i + 1); P = [W.P(x, z, .03), W.P(y, z, .03), W.P(y, z - queda, prof), W.P(x, z - queda, prof)]; s.m.face(P[::-1], "Lona", c); s.m.face(P, "Lona", c)
             if babado: B = [W.P(x, z - queda, prof), W.P(y, z - queda, prof), W.P(y - w * .12, z - queda - .17, prof), W.P((x + y) / 2, z - queda - .22, prof), W.P(x + w * .12, z - queda - .17, prof)]; s.m.face(B[::-1], "Lona", c); s.m.face(B, "Lona", c)
@@ -111,6 +133,7 @@ class Obra:
         if vert: [s.C(x, x + .045, z0, z1, .06, d, "Aluminio", cor) for x in np.arange(a, b, passo)]; [s.C(a, b, z, z + .05, .04, .10, "Aluminio", cor) for z in (z0 + .1, z1 - .15)]
         else: [s.C(a, b, z, z + .035, .06, d, "Aluminio", cor) for z in np.arange(z0, z1, passo)]; [s.C(x, x + .05, z0, z1, .02, .10, "Aluminio", cor) for x in np.linspace(a, b - .05, max(2, round((b - a) / 2.2)))]
     def cobogo(s, a, b, z0, z1, cor, m=.32):
+        m = m * 1.5 if s.leve else m
         s.W.v.append((a, b, z0, z1)); nx, nz = max(1, round((b - a) / m)), max(1, round((z1 - z0) / m)); w, h = (b - a) / nx, (z1 - z0) / nz
         for i in range(nx + 1): s.C(a + w * i - .02, a + w * i + .02, z0, z1, -.13, .0, "Concreto", cor)
         for j in range(nz + 1): s.C(a, b, z0 + h * j - .02, z0 + h * j + .02, -.13, .0, "Concreto", cor)
@@ -121,26 +144,28 @@ class Obra:
         elif modo == "vidro": s.C(a, b, z + .1, z + 1.02, pr - .04, pr - .025, "VidroClaro", (.5, .7, .72)); s.tubo([(a, z + 1.06, pr - .03), (b, z + 1.06, pr - .03)], .025, "Aluminio", (.75,) * 3); [s.C(k, k + .04, z + .1, z + 1.05, pr - .06, pr - .02, "Aluminio", (.7,) * 3) for k in np.linspace(a, b - .04, max(2, round((b - a) / 1.3) + 1))]; [s.tubo([(k, z + 1.06, .02), (k, z + 1.06, pr - .03)], .02, "Aluminio", (.75,) * 3, 6) for k in (a + .02, b - .02)]
         else:
             for k in (z + .2, z + 1.03): s.tubo([(a + .03, k, 0), (a + .03, k, pr - .04), (b - .03, k, pr - .04), (b - .03, k, 0)], .016, "MetalPintado", cor, 6)
-            for x in np.arange(a + .03, b, .12): s.tubo([(x, z + .1, pr - .04), (x, z + .55, pr - .04 + (.09 if modo == "bojo" else 0)), (x, z + 1.03, pr - .04)], .007, "MetalPintado", cor, 4)
-            [s.tubo([(k, z + .1, y), (k, z + 1.03, y)], .007, "MetalPintado", cor, 4) for k in (a + .03, b - .03) for y in np.arange(.1, pr - .1, .12)]
+            for x in np.arange(a + .03, b, .2 if s.leve else .12): s.tubo([(x, z + .1, pr - .04), (x, z + .55, pr - .04 + (.09 if modo == "bojo" else 0)), (x, z + 1.03, pr - .04)], .007, "MetalPintado", cor, 4)
+            [s.tubo([(k, z + .1, y), (k, z + 1.03, y)], .007, "MetalPintado", cor, 4) for k in (a + .03, b - .03) for y in np.arange(.1, pr - .1, .25 if s.leve else .12)]
     def frontao(s, perfil, cor, esp=.22, mat="Pintura", filete=None):
         """coroamento recortado acima da laje; perfil em fracao da largura e metros acima da laje"""
         P = [(u * s.L, s.H + z) for u, z in perfil]; Q = [(0, s.H - .05), (s.L, s.H - .05)] + P[::-1] if P[0][0] < P[-1][0] else P; s.prisma(Q, -.05, .12, mat, cor); s.m.poly([s.W.P(u, 0, .0)[:2] for u in (0, 1)] + [s.W.P(1, 0, -.01)[:2]], s.W.z + s.H, mat, cor) if False else None
         W = s.W; R = [W.P(u, z, -.05) for u, z in Q]; V = [Vector((u, z, 0)) for u, z in Q]; [s.m.face([R[i] for i in (t if (Q[t[1]][0] - Q[t[0]][0]) * (Q[t[2]][1] - Q[t[0]][1]) - (Q[t[2]][0] - Q[t[0]][0]) * (Q[t[1]][1] - Q[t[0]][1]) < 0 else t[::-1])], mat, cor) for t in tessellate_polygon([V])]
         if filete: [s.tubo([(*a, .13), (*b, .13)], .045, "Pintura", filete, 6) for a, b in zip(P, P[1:])]
     def floreira(s, u, z, w=1.3, cor=hx("8A5A3C")):
-        s.C(u - w / 2, u + w / 2, z, z + .2, .04, .28, "Concreto", cor); n = int(w / .16); [s.bola(u - w / 2 + .1 + .16 * i, z + .27 + .04 * (i % 3), .16, .10, "Lona", s.r.choice(((.05, .16, .03), (.04, .12, .03), (.07, .2, .04))), 7) for i in range(n)]; [s.bola(u - w / 2 + .14 + .22 * i, z + .38, .2, .035, "Lona", s.r.choice((hx("D8324A"), hx("F2C230"), hx("E26AA5"))), 6) for i in range(int(w / .22))]
-    def pneus(s, u, n=4, d=.36, r=.3): [s.m.tube([s.W.P(u + .0 + (r - .09) * math.cos(a * PI / 9), s.k + .12 + .2 * j, d + (r - .09) * math.sin(a * PI / 9)) for a in range(19)], .095, "Borracha", (.022,) * 3, 8, False) for j in range(n)]; s.obst.append((*s.W.P(u, 0, d)[:2], .6))
-    def vaso(s, u, d=.3, h=.55, cor=CZ): s.m.lathe([(0, 0), (.13, 0), (.20, h), (.17, h), (.15, h - .06), (0, h - .06)], "Concreto", cor, 14, s.W.P(u, s.k, d)); [s.bola(u + .09 * math.cos(i * 2.4), s.k + h + .1 + .09 * (i % 4), d + .09 * math.sin(i * 2.4), .14, "Lona", ((.04, .13, .03), (.06, .18, .04))[i % 2], 7) for i in range(6)]; s.obst.append((*s.W.P(u, 0, d)[:2], .45))
+        s.C(u - w / 2, u + w / 2, z, z + .2, .04, .28, "Concreto", cor); q = .26 if s.leve else .16; n = int(w / q); [s.bola(u - w / 2 + .1 + q * i, z + .27 + .04 * (i % 3), .16, .10, "Lona", s.r.choice(((.05, .16, .03), (.04, .12, .03), (.07, .2, .04))), 7) for i in range(n)]; [s.bola(u - w / 2 + .14 + .22 * i, z + .38, .2, .035, "Lona", s.r.choice((hx("D8324A"), hx("F2C230"), hx("E26AA5"))), 6) for i in range(int(w / .22))]
+    def pneus(s, u, n=4, d=.36, r=.3): s.sala or [s.m.tube([s.W.P(u + .0 + (r - .09) * math.cos(a * PI / 9), s.k + .12 + .2 * j, d + (r - .09) * math.sin(a * PI / 9)) for a in range(19)], .095, "Borracha", (.022,) * 3, 8, False) for j in range(n)]; s.sala or s.obst.append((*s.W.P(u, 0, d)[:2], .6))
+    def vaso(s, u, d=.3, h=.55, cor=CZ):
+        if s.sala: return
+        s.m.lathe([(0, 0), (.13, 0), (.20, h), (.17, h), (.15, h - .06), (0, h - .06)], "Concreto", cor, 14, s.W.P(u, s.k, d)); [s.bola(u + .09 * math.cos(i * 2.4), s.k + h + .1 + .09 * (i % 4), d + .09 * math.sin(i * 2.4), .14, "Lona", ((.04, .13, .03), (.06, .18, .04))[i % 2], 7) for i in range(6)]; s.obst.append((*s.W.P(u, 0, d)[:2], .45))
     def luminaria(s, u, z, cor=PT): s.C(u - .05, u + .05, z, z + .2, 0, .05, "Plastico", cor); s.C(u - .06, u + .06, z + .02, z + .16, .05, .16, "LuzQuente", UM)
-    def rampa(s, u, w=1.2): s.tubo([(u - w / 2, s.k, .25), (u - w / 2, s.k + .9, .25), (u + w / 2, s.k + .9, .25), (u + w / 2, s.k, .25)], .02, "Galvanizado", (.7,) * 3, 8)
+    def rampa(s, u, w=1.2): s.sala or s.tubo([(u - w / 2, s.k, .25), (u - w / 2, s.k + .9, .25), (u + w / 2, s.k + .9, .25), (u + w / 2, s.k, .25)], .02, "Galvanizado", (.7,) * 3, 8)
     def ardes(s, z, n=1): [s.inst("SM_ArCondicionado", *s.W.P(s.L * (i + .5) / n + s.r.uniform(-.3, .3), z, .02), s.W.yaw) for i in range(n)]
 # ================================================================ andares de cima
 def andares(o, modo, cor=None, z=None):
     """modo pode ser um texto ou lista por andar"""
     e = o.est; cor = cor or e["friso"]; z = o.T if z is None else z; L = o.L
     for k, hp in enumerate(o.pisos[1:]):
-        md = modo if isinstance(modo, str) else modo[min(k, len(modo) - 1)]; n = max(1, int((L - .3) / 2.9)); U = [L * (i + .5) / n for i in range(n)]; al = min(1.7, L / n - .5)
+        md = modo if isinstance(modo, str) else modo[min(k, len(modo) - 1)]; md = "moldura" if k == 0 and o.nome and md in ("ferro", "bojo", "vidro_sac", "muro") else md; n = max(1, int((L - .3) / 2.9)); U = [L * (i + .5) / n for i in range(n)]; al = min(1.7, L / n - .5)
         if md == "fita": o.janela(L / 2, z + .95, L - .5, 1.35, PT, max(2, round(L / 1.2)), 1); o.C(.1, L - .1, z + 2.32, z + 2.42, 0, .22, "Pintura", cor, .1)
         elif md == "vidro": o.janela(L / 2, z + .12, L - .3, hp - .28, PT, max(2, round(L / 1.25)), 2)
         elif md == "brise": o.janela(L / 2, z + .8, L - .6, 1.6, PT, max(2, round(L / 1.4)), 1); o.brise(z + .55, z + 2.6, cor)
@@ -176,7 +201,7 @@ def veiculos(o, moto=False):
     o.letreiro("caixa", c, BR, o.T - .55, .95); o.painel(0, o.L, o.T + .42, o.T + .55, "Aluminio", (.75,) * 3, .3, False); andares(o, "vidro" if len(o.pisos) < 3 else ["vidro", "fita"]); z = o.T + .7
     for i in range(int(o.L / .32)): u = .2 + .32 * i; q = [o.W.P(u, z - .12 * math.sin(PI * ((u / 3) % 1)), .42), o.W.P(u + .24, z - .12 * math.sin(PI * (((u + .24) / 3) % 1)), .42), o.W.P(u + .12, z - .42, .42)]; cc = (c, BR, hx("F2C230"))[i % 3]; o.m.face(q, "Lona", cc); o.m.face(q[::-1], "Lona", cc)
     o.numero()
-motos = lambda o: veiculos(o, True)
+def motos(o): veiculos(o, True)
 def autopecas(o):
     a, p = hx("F2B705"), PT; o.est["cor"] = hx("E4E0D6")
     for i, u in enumerate(o.vagas()): o.abre(u, 3., 2.8, parede=(.62, .63, .64), chao=(.6,) * 3); o.itens(u, [("Movel_Balcao", 0, 1.1, 0, 1.2), ("Movel_Prateleira", -.9, 2.3, 0, 1.15), ("Movel_Prateleira", .5, 2.3, 0, 1.15)]); o.C(u - 1.5, u + 1.5, o.k + 2.55, o.k + 2.82, -.1, .06, "Galvanizado", (.6,) * 3)
@@ -308,7 +333,7 @@ def alugase(o):
     o.C(.2, o.L - .2, o.T - .45, o.T + .2, 0, .12, "Letreiro", o.est["friso"]); andares(o, o.andar, o.est["friso"])
 def antiga(o):
     n = max(1, int((o.L - .3) / 1.9)); o.est["cor"] = o.r.choice([hx(q) for q in ("D9B26A", "A9B7A8", "D7A98C", "B9C7C9")]); b = BR
-    for i in range(n): u = o.L * (i + .5) / n; o.W.vao(u, o.k + .02, .95, 2.35, "SM_Portao_Lambril_095", hx("3B4A3F")); o.disco(u, o.k + 2.37, .62, 0, .06, "Pintura", b, 16, .48, 0, PI); o.disco(u, o.k + 2.37, .48, 0, .015, "Vidro", UM, 16, 0, 0, PI); [o.C(u + s * .55 - .06, u + s * .55 + .06, o.k, o.k + 2.37, 0, .06, "Pintura", b) for s in (-1, 1)]
+    for i in range(n): u = o.L * (i + .5) / n; o.soleira(u); o.W.vao(u, o.k + .02, .95, 2.35, "SM_Portao_Lambril_095", hx("3B4A3F")); o.disco(u, o.k + 2.37, .62, 0, .06, "Pintura", b, 16, .48, 0, PI); o.disco(u, o.k + 2.37, .48, 0, .015, "Vidro", UM, 16, 0, 0, PI); [o.C(u + s * .55 - .06, u + s * .55 + .06, o.k, o.k + 2.37, 0, .06, "Pintura", b) for s in (-1, 1)]
     o.C(0, o.L, o.T - .15, o.T + .02, 0, .16, "Pintura", b, .2); o.frontao([(0, .5), (.08, .9), (.3, .9), (.36, 1.25), (.5, 1.5), (.64, 1.25), (.7, .9), (.92, .9), (1, .5)], o.est["cor"], filete=b); andares(o, o.r.choice(("arcos", "moldura", "ferro")), b)
 def tijolo(o):
     """loja de tijolo aparente com esquadria preta de fabrica"""
@@ -382,25 +407,48 @@ def casa_obra(o):
     andares(o, "comum"); [o.tubo([(x + d, o.H, -.05), (x + d + .02, o.H + 1.0 + .12 * i, -.05)], .008, "Galvanizado", (.35, .2, .12), 5) for x in np.linspace(.12, L - .12, max(2, round(L / 3))) for i, d in enumerate((-.07, 0, .07))]
 CASAS = [casa_platibanda, casa_arcos, casa_geminada, casa_moderna, casa_pedra, casa_tijolinho, casa_azulejo, casa_kitnets, casa_cobogo, casa_obra]
 SEMNOME = [fechada, alugase, antiga, tijolo, galeria, placas]; CORNOME = {"Banco do Brasil": "1F4E9E", "Bradesco": "B5122B", "Itaú": "E8650C"}; ANDARES = ["moldura", "ferro", "veneziana", "brise", "fita", "vidro_sac", "bojo", "cobogo", "muro", "ripas", "arcos"]
-FEITOS = []                                                           # (centro, desenho, andar): vizinho nunca repete
+FEITOS = {}                                                           # celula de 30 m -> [(centro, desenho)]: vizinho nunca repete
+ASSIN = {}                                                            # quadra de 60 m -> combinacoes ja usadas
+nome_ = lambda f: f if isinstance(f, str) else f.__name__
+def anota(c, n): FEITOS.setdefault((int(c[0] // 30), int(c[1] // 30)), []).append((c, n))
 def escolhe(L, r, c, perto, serve=lambda f: True):
-    ja = {n for q, n in FEITOS if math.dist(q, c) < perto}; L = [f for f in L if serve(f)] or L; op = [f for f in L if (f if isinstance(f, str) else f.__name__) not in ja] or L; return r.choice(op)
+    """sorteia entre os que ainda nao apareceram por perto; se todos ja apareceram, o que ficou mais longe"""
+    k = int(perto // 30) + 1; a, b = int(c[0] // 30), int(c[1] // 30); d = {}
+    for i in range(a - k, a + k + 1):
+        for j in range(b - k, b + k + 1):
+            for q, n in FEITOS.get((i, j), ()): d[n] = min(d.get(n, 1e9), math.dist(q, c))
+    L = [f for f in L if serve(f)] or L; op = [f for f in L if d.get(nome_(f), 1e9) >= perto]
+    return r.choice(op) if op else max(L, key=lambda f: d.get(nome_(f), 1e9))
+def completa(o, tipo):
+    """toda frente de comercio tem por onde entrar; os revestimentos entram por ultimo"""
+    if tipo in ("comercio", "mercado") and not o.sala and not any(v[2] < o.k + .4 and v[3] - v[2] > 1.8 for v in o.W.v): o.L > 3.6 and [o.vitrine(u, [("Movel_Balcao", 0, 1.7, 0, .9)], i == 0) for i, u in enumerate(o.vagas(3.2))] or o.porta(o.L / 2)
+    o.reveste()
+    if not o.sala:
+        for a, b, z0, z1 in [v for v in o.W.v if v[2] < o.T - 1.5 and v[3] - v[2] > 1.8]:      # porta que ficou alta na ladeira ganha degraus
+            g = z0 - o.nivel((a + b) / 2)
+            if .3 < g < 1.3: n = math.ceil(g / .18) - 1; o.l["degraus"] = True; [o.W.caixa(max(0, a - .1), min(o.L, b + .1), z0 - g - .4, z0 - .02 - .18 * i, 0, .3 + .28 * i, "Concreto", UM, .25) for i in range(n + 1)]
 def fachada(l, W, H, pisos, tipo, est, inst, G, dentro, obst):
     """Devolve True quando a frente recebeu um desenho proprio."""
+    import desenhos_lojas as DL, desenhos_casas as DC
     o = Obra(W, l, H, pisos, est, inst, G, dentro, obst); o.funda = o.f; p = 5.0
     while p > o.f and not all(dentro(W.P(u, 0, -p - .25)[:2], l["q"]) for u in np.linspace(.3, W.l - .3, 7)): p -= .2
-    o.funda = max(o.f, p); r = o.r; c = l["c"]
-    if W.l < 2.9: return False
-    o.andar = escolhe(ANDARES, r, c, 26); est["forte"] = hx(CORNOME[l["local"]["name"]]) if "local" in l and l["local"]["name"] in CORNOME else est["forte"]
-    if "local" in l and tipo in ("comercio", "mercado", "galpao"): f = NOMES.get(l["local"]["name"]) or TIPOS.get(l["local"].get("tipo")) or (farmacia if "rogaria" in l["local"]["name"] else None)
-    elif tipo == "comercio": f = escolhe(SEMNOME, r, c, 36, lambda f: f is not galeria or W.l > 5.6)
-    elif tipo in ("casa", "predio"): f = escolhe(CASAS, r, c, 45, lambda f: (f is not casa_geminada or W.l > 5.4) and (f is not casa_moderna or len(pisos) > 1) and (f is not casa_obra or len(pisos) == 2) and (f is not casa_platibanda or len(pisos) < 3))
-    else: f = industria
-    if not f: return False
-    if f in (industria, igreja, antiga, casa_platibanda, decoracao): l["reto"] = True         # coroamento proprio: sem telhado de duas aguas atras
-    f(o)
-    if tipo in ("comercio", "mercado") and not ("sala" in l and l["sala"]["face"] == l["_face"]) and not any(v[2] < .4 and v[3] - v[2] > 1.8 for v in W.v): [o.vitrine(u, [("Movel_Balcao", 0, 1.7, 0, .9)], i == 0) for i, u in enumerate(o.vagas(3.2))] or o.porta(o.L / 2)
-    o.reveste(); l["assinatura"] = (f.__name__, o.andar, tuple(round(k, 2) for k in est["cor"])); l["desenho"] = f.__name__; FEITOS.append((c, f.__name__)); FEITOS.append((c, o.andar)); return True
+    o.funda = max(o.f, p); r = o.r; c = l["c"]; np_ = len(pisos)
+    if W.l < 1.9: return False
+    o.andar = escolhe(ANDARES, r, c, 26); loc = l.get("local"); est["forte"] = hx(CORNOME[loc["name"]]) if loc and loc["name"] in CORNOME else est["forte"]
+    if loc and tipo in ("comercio", "mercado", "galpao"):
+        f = DL.acha(loc["name"], loc.get("tipo")) or SEMNOME[0]
+        if W.l < 3.5: f = DL.frente_estreita(f, est["forte"])
+    elif W.l < 2.9 and tipo != "casa": return False
+    elif tipo in ("comercio", "mercado"): f = escolhe(SEMNOME + DL.SEMNOME_NOVOS, r, c, 60, lambda f: f is not galeria or W.l > 5.6)
+    elif tipo == "predio": f = escolhe(DC.PREDIOS, r, c, 70)
+    elif tipo == "galpao": f = escolhe(DC.GALPOES, r, c, 80)
+    else: f = escolhe(CASAS + DC.CASAS2, r, c, 60, lambda f: (f is not casa_geminada or W.l > 5.4) and (f not in (casa_moderna, casa_cobogo, DC.casa_madeira, DC.casa_pergola, DC.casa_brise, DC.casa_molduras, DC.casa_blocovidro, DC.casa_escada, DC.casa_floreiras, DC.casa_sacadacanto, DC.casa_tijolovitral) or np_ > 1) and (f is not casa_obra or np_ == 2) and (f is not casa_platibanda or np_ < 3) and (f is not DC.casa_portaozao or W.l > 4.4))
+    if f in DC.RETOS or f in (igreja, DL.igrejinha, DL.templo, DL.s_galpaozinho, DL.noivas, DL.buffetinf, antiga, casa_platibanda, decoracao): l["reto"] = True         # coroamento proprio: sem telhado de duas aguas atras
+    f(o); completa(o, tipo); k = (int(c[0] // 60), int(c[1] // 60)); usa = ASSIN.setdefault(k, set()); sg = lambda: (f.__name__, o.andar, tuple(round(x, 2) for x in est["cor"])); t = random.Random(l["id"] + 991); base = est["cor"]
+    for _ in range(14):                                               # mesma quadra: muda o tom ate a combinacao ser unica
+        if sg() not in usa: break
+        est["cor"] = tuple(min(.95, max(.02, x * t.uniform(.72, 1.12))) for x in base)
+    usa.add(sg()); l["assinatura"] = sg(); l["desenho"] = f.__name__; anota(c, f.__name__); anota(c, o.andar); return True
 def lado(l, W, H, pisos, tipo, est, inst, G, dentro, obst):
     """face secundaria de um lote ja desenhado: mesma cor e mesmo ritmo de janelas, terreo sobrio"""
     o = Obra(W, l, H, pisos, est, inst, G, dentro, obst)

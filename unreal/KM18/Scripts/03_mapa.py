@@ -41,6 +41,7 @@ def malha(nome, pasta):
 for n in MALHAS:
     if n.startswith("SM_Lote_"): malha(n, "KM18/Lotes")
     elif n.startswith("SM_Entorno_"): c = malha(n, "KM18/Entorno")
+    elif n.startswith("SM_Letras_"): q = malha(n, "KM18/Letras").static_mesh_component; q.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); q.set_editor_property("cast_shadow", False); q.set_editor_property("ld_max_draw_distance", 32000)      # nomes e simbolos das lojas, sem sombra e sem colisao
     elif n.startswith(("SM_Solo_", "SM_Sinalizacao_", "SM_Fiacao_", "SM_MurosDivisa_", "SM_Ferrovia", "SM_Estacao")): malha(n, "KM18/Vias")
 def comp(host, cls, nome):
     h = SO.k2_gather_subobject_data_for_instance(host)[0]; p = unreal.AddNewSubobjectParams(); p.set_editor_property("parent_handle", h); p.set_editor_property("new_class", cls); nh, err = SO.add_new_subobject(p); c = BF.get_object(BF.get_data(nh)); SO.rename_subobject(nh, unreal.Text(nome)); return c

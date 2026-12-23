@@ -131,8 +131,8 @@ def gola_campo(V, cx, ax, bf, bb, v=0.):
     y = V[:, 1] - cx; f = y < 0; r = np.hypot(V[:, 0] / ax * np.where(f, 1 + v * np.clip(-y / bf, 0, 1.5), 1), y / np.where(f, bf, bb)); return np.where(V[:, 2] > 1.33, (r - 1) * .07, PEQ)
 def torso(c, manga, barra, folga=.012, cint=.012, gola=(.080, .078, .066, 0.), vox=.011, cava=None, solto_manga=.008, aberto=0., alisa=8, sim=True, barra_f=None, **k):
     if c.fem: gola = (gola[0] * .90, gola[1] * .97, gola[2] * .92, gola[3])
-    V, F = c.malha(vox, alisa); S = c.sinais(V); N = normais(V, F); pes = c.b["neck_01"]; L = S["L1"]; g = np.where(S["braco"] > .5, manga * L - S["tb"], PEQ) if cava is None else (cava - S["braco"]) * .09; zb = barra if barra_f is None else barra_f(V); g = np.minimum(g, np.where(S["braco"] < .5, V[:, 2] - zb, PEQ)); g = np.minimum(g, np.where(S["braco"] < .6, gola_campo(V, pes[1] - .004, *gola), PEQ)); g = np.where((V[:, 2] > pes[2] + .035), -1, g)
-    if aberto: g = np.where((V[:, 1] < pes[1]) & (np.abs(V[:, 0]) < .2) & (S["braco"] < .4), np.minimum(g, np.abs(V[:, 0]) - aberto * (1 + .5 * ss(1.1, 1.45, V[:, 2]))), g)
+    V, F = c.malha(vox, alisa); S = c.sinais(V); N = normais(V, F); pes = c.b["neck_01"]; L = S["L1"]; g = np.where(S["braco"] > .5, manga * L - S["tb"], PEQ) if cava is None else (cava - S["braco"]) * .09; zb = barra if barra_f is None else barra_f(V); g = np.minimum(g, np.where(S["braco"] < .5, V[:, 2] - zb, PEQ)); g = np.minimum(g, np.where(S["braco"] < .6, gola_campo(V, pes[1] - .004, *gola) if not k.get("nuca") else np.where((V[:, 1] > pes[1] - .004) & (N[:, 1] > 0), np.maximum(gola_campo(V, pes[1] - .004, *gola), pes[2] + k["nuca"] - V[:, 2]), gola_campo(V, pes[1] - .004, *gola)), PEQ)); g = np.where((V[:, 2] > pes[2] + .035), -1, g)
+    if aberto: g = np.where((V[:, 1] < pes[1]) & (N[:, 1] < 0) & (np.abs(V[:, 0]) < .2) & (S["braco"] < .4), np.minimum(g, np.abs(V[:, 0]) - aberto * (1 + .5 * ss(1.1, 1.45, V[:, 2]))), g)
     z = V[:, 2]; d = folga + cint * ss(c.b["neck_01"][2] - .2, 1.05, z) * (S["braco"] < .4) + solto_manga * ss(.0, max(.3, manga) * L, S["tb"]) * (S["braco"] > .5); W = V + N * d[:, None]
     # tecido nao entra na cintura nem entre os seios: envolve por fora
     if not k.get("justo"):
@@ -150,11 +150,11 @@ def barra_reta(o, faixa_=.05):
     for _ in range(4): r = (np.roll(r, 1) + 2 * r + np.roll(r, -1)) / 4
     A = np.arctan2(V[:, 0], -V[:, 1]); S = np.interp(A, T, z0, period=2 * math.pi); k = np.clip(1 - (V[:, 2] - S) / faixa_, 0, 1) * (np.hypot(V[:, 0], V[:, 1]) < np.interp(A, T, r0, period=2 * math.pi) + .06); f = np.interp(A, T, r / np.maximum(r0, 1e-6), period=2 * math.pi)
     V[:, 2] += k * (np.interp(A, T, z, period=2 * math.pi) - S); V[:, :2] *= (1 + (f - 1) * k)[:, None]; V[L, 2] = np.interp(a, T, z, period=2 * math.pi); o.data.vertices.foreach_set("co", V.ravel()); o.data.update()
-def marca(o, c, f, slot):
+def marca(o, c, f, slot, voltas=10):
     """passa para outro material a parte em que o campo f(pontos, sinais) >= 0; a malha e cortada na linha, sem serrilhado"""
     if slot not in [m.name for m in o.data.materials]: o.data.materials.append(mat(slot, CORES[slot], .8))
     k = [m.name for m in o.data.materials].index(slot); V = V_(o); g = np.asarray(f(V, c.sinais(V)), float); me = o.data; E = np.array([e.vertices[:] for e in me.edges]); n = np.maximum(np.bincount(E.ravel(), minlength=len(V)), 1)
-    for _ in range(10): q = g * n; np.add.at(q, E[:, 0], g[E[:, 1]]); np.add.at(q, E[:, 1], g[E[:, 0]]); g = q / (2 * n)
+    for _ in range(voltas): q = g * n; np.add.at(q, E[:, 0], g[E[:, 1]]); np.add.at(q, E[:, 1], g[E[:, 0]]); g = q / (2 * n)
     F = [tuple(p.vertices) for p in me.polygons]; I = [p.material_index for p in me.polygons]; Vs, Fs, Is = [], [], []
     for sg in (1, -1):
         for m in sorted(set(I)):
@@ -198,18 +198,20 @@ def regata(c): o = torso(c, 0, .91, folga=.007, cint=.012, cava=.30, gola=(.105,
 def polo(c): o = torso(c, .54, .90, folga=.010, cint=.013, gola=(.076, .070, .064, 0.)); marca(o, c, lambda C, S: BR(S, S["tb"] - .54 * S["L1"] + .020), "Detalhe"); return [o, colarinho(o, c, "Detalhe", .026, .046), *carcela(o, 1.34, 1.455, 3)]
 def camisa(c): o = torso(c, 1.88, .87, folga=.010, cint=.013, gola=(.076, .072, .064, 0.), solto_manga=.013, dobra=.8, barra_f=lambda V: .865 + .03 * ss(.06, .16, np.abs(V[:, 0]))); marca(o, c, lambda C, S: BR(S, S["tb"] - S["L1"] - .88 * S["L2"] + .045), "Tecido"); return [o, colarinho(o, c, "Tecido"), *carcela(o, .90, 1.455, 7), bolso(o, .085 if not c.fem else .08, 1.33, .085, .095)]
 def moletom(c):
-    o = torso(c, 1.90, .925, folga=.020, cint=.020, gola=(.088, .082, .074, 0.), solto_manga=.016, vox=.012, massa=.45, dobra=3., pano=.05, dmin=.012, cai=.99); marca(o, c, lambda C, S: np.where(S["braco"] > .5, S["tb"] - S["L1"] - .90 * S["L2"] + .050, .970 - C[:, 2]), "Detalhe")
+    o = torso(c, 1.90, .925, folga=.020, cint=.020, gola=(.088, .082, .074, 0.), solto_manga=.016, vox=.0145, massa=.45, dobra=3., pano=.05, dmin=.012, cai=.99); marca(o, c, lambda C, S: np.where(S["braco"] > .5, S["tb"] - S["L1"] - .90 * S["L2"] + .050, .970 - C[:, 2]), "Detalhe")
     T, Q, ce = ordena(o, anel_gola(o, c)); u = Q - ce; u[:, 2] = 0; u /= np.linalg.norm(u, axis=1)[:, None]; k = ss(.35, 2.6, np.abs(T)); V, F = faixa(Q, lambda i: [u[i] * .003 + (0, 0, -.012), u[i] * (.022 + .050 * k[i]) + (0, 0, -.022 - .075 * k[i]), u[i] * (.030 + .075 * k[i]) + (0, 0, -.004 - .055 * k[i]), u[i] * (.026 + .070 * k[i]) + (0, 0, .016 + .018 * k[i]), u[i] * (.008 + .030 * k[i]) + (0, 0, .022 + .036 * k[i]), u[i] * (-.004 + .010 * k[i]) + (0, 0, .012 + .012 * k[i]), u[i] * (.012 + .03 * k[i]) + (0, 0, -.006 - .02 * k[i])]); cap = objeto("capuz", V, F); aplica(cap, "SUBSURF", levels=1); J = [o, cap]
     for s in (-1, 1): P = [na_frente(o, s * (.028 + .004 * math.sin(i)), 1.445 - i * .022, .006)[0] for i in range(9)]; J.append(objeto("cordao", *tubo([p for p in P if p is not None], .0028, 6), ("Detalhe",)))
     J.append(bolso(o, 0, 1.075, .27, .155, d=.007)); return J
 def jaqueta(c):
-    o = torso(c, 1.90, .915, folga=.022, cint=.016, gola=(.086, .080, .072, 0.), solto_manga=.016, vox=.012, aberto=.036, massa=.5, dobra=5., pano=.03, dmin=.015, quadros=18, cai=.99); marca(o, c, lambda C, S: np.where(S["braco"] > .5, S["tb"] - S["L1"] - .90 * S["L2"] + .040, .950 - C[:, 2]), "Dentro"); borda_grossa(o, .006); d = torso(c, .25, .95, folga=.006, cint=.004, sim=False, justo=True, vox=.014); d.data.materials[0] = mat("Detalhe", CORES["Detalhe"], .85); J = [o, d]
+    zb = .955 if c.fem else .915; o = torso(c, 1.90, zb, folga=.022, cint=.016, gola=(.086, .080, .072, 0.), solto_manga=.016, vox=.0145, aberto=.036, massa=.5, dobra=5., pano=.03, dmin=.015, quadros=18, cai=.99, nuca=-.015); aplica(o, "DECIMATE", ratio=.55); marca(o, c, lambda C, S: np.where(S["braco"] > .5, S["tb"] - S["L1"] - .90 * S["L2"] + .040, zb + .035 - C[:, 2]), "Dentro", 1); borda_grossa(o, .006); d = torso(c, .25, .95, folga=.006, cint=.004, sim=False, justo=True, vox=.014); d.data.materials[0] = mat("Detalhe", CORES["Detalhe"], .85); J = [o, d]
     B = V_(o); M = [i for i in range(len(B)) if abs(B[i, 0]) < .075 and B[i, 1] < 0 and .93 < B[i, 2] < 1.44]
     for s in (-1, 1):
         Z = np.linspace(.93, 1.44, 22); P = []
         for z in Z:
-            L = [B[i] for i in M if B[i, 0] * s > 0 and abs(B[i, 2] - z) < .014]
-            if L: P.append(min(L, key=lambda p: abs(p[0])) + (0, -.003, 0))
+            L = [B[i] for i in M if B[i, 0] * s > 0 and abs(B[i, 2] - z) < .02]
+            if L:
+                q = min(L, key=lambda p: abs(p[0])) + (0, -.003, 0)
+                if not P or np.linalg.norm(q - P[-1]) > .004: P.append(q)      # ponto repetido gera tubo sem direcao
         if len(P) > 3: J.append(objeto("ziper", *tubo(P, .0035, 6), ("Aviamento",)))
     pes = c.b["neck_01"]; L = [i for b in bordas(o) for i in b if B[i, 2] > 1.42 and abs(B[i, 0]) < .13]; ce = np.array((0, pes[1], 0)); A = np.arctan2(B[L, 0], -(B[L, 1] - ce[1])) % (2 * math.pi); k = np.argsort(A); T = np.linspace(.45, 2 * math.pi - .45, 60); Q = np.stack([np.interp(T, A[k], B[L][k, j]) for j in range(3)], 1)
     for _ in range(4): Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
@@ -344,7 +346,8 @@ def veste(o, c, corpete=False):
         for i, v in enumerate(V):
             if v[2] > .99:                                             # cos: so quadril, senao abre um degrau no meio
                 w = {q.group: q.weight for q in o.data.vertices[i].groups}; L = [g for g in o.vertex_groups if g.index in w and g.name.startswith(("thigh", "calf", "foot", "ball"))]; p = sum(w[g.index] for g in L); [g.remove([i]) for g in L]; G["pelvis"].add([i], w.get(G["pelvis"].index, 0) + p, "REPLACE"); continue
-            k = float(ss(.99, .80, v[2])); l = float(ss(-.15, .15, v[0])); m = (1 - abs(2 * l - 1)) * .35; [G[g.name].remove([i]) for g in list(o.vertex_groups)]; p = .75 * k * (1 - m); G["pelvis"].add([i], 1 - p, "REPLACE"); G["thigh_l"].add([i], p * l, "REPLACE"); G["thigh_r"].add([i], p * (1 - l), "REPLACE")
+            k = float(ss(.995, .85, v[2])); l = float(ss(-.05, .05, v[0])); m = (1 - abs(2 * l - 1)) * .15; [G[g.name].remove([i]) for g in list(o.vertex_groups)]; p = .97 * k * (1 - m);      # sentado na bicicleta a coxa sobe quase 80 graus: tecido que so acompanha parte do giro e atravessado
+            G["pelvis"].add([i], 1 - p, "REPLACE"); G["thigh_l"].add([i], p * l, "REPLACE"); G["thigh_r"].add([i], p * (1 - l), "REPLACE")
 POSES = ((0, 0, 0), (14, -10, 3), (-10, 14, 3), (30, -24, 2), (-24, 30, 2), (4, 4, 9))
 def posa(c, X, W, gn, pose):
     """dobra so as coxas (graus: esquerda, direita, abertura), com os pesos da peca"""
@@ -353,6 +356,7 @@ def posa(c, X, W, gn, pose):
         w = W[:, [i for i, n in enumerate(gn) if n.endswith("_" + lado) and n.startswith(("thigh", "calf", "foot", "ball"))]].sum(1)[:, None]; h = c.b["thigh_" + lado]; a = math.radians(-g); b = math.radians(-s * pose[2]) * (1 if h[0] * s > 0 else -1)
         Rx = np.array([(1, 0, 0), (0, math.cos(a), -math.sin(a)), (0, math.sin(a), math.cos(a))]); Ry = np.array([(math.cos(b), 0, math.sin(b)), (0, 1, 0), (-math.sin(b), 0, math.cos(b))]); O = O + w * (((X - h) @ (Ry @ Rx).T + h) - X)
     return O
+
 def folga_pernas(o, c, dmin, mede=False, topo=1.045):
     """a coxa nao pode furar a barra com as pernas em movimento: afasta o tecido onde alguma pose encosta. Devolve o pior aperto (m) e quantos pontos ficam abaixo do minimo"""
     gn, W = pesos(o); W = W / np.maximum(W.sum(1), 1e-6)[:, None]; F = [tuple(p.vertices) for p in o.data.polygons]; E = np.array([(q[i], q[i - 1]) for q in F for i in range(len(q))]); bra = c.W[:, [i for i, g in enumerate(c.gn) if g.startswith(("upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky"))]].sum(1) > .3; FB = [tuple(p.vertices) for p in c.ref.data.polygons if not bra[list(p.vertices)].any() and c.X[list(p.vertices)][:, 2].min() > .35 and c.X[list(p.vertices)][:, 2].max() < 1.2 and p.normal.z > -.45 and (p.center.z > .97 or p.normal.x * (1 if p.center.x > 0 else -1) > .05 and abs(p.center.x) > .02)]; V = V_(o); ii = np.nonzero(V[:, 2] < 1.03)[0]; pio = 9.; n = 0
@@ -380,12 +384,19 @@ def acaba(J, c, sai, rel=1.):
         import bmesh; b = bmesh.new(); b.from_mesh(o.data)
         if not o.name.startswith("peca"): bmesh.ops.recalc_face_normals(b, faces=b.faces)
         b.to_mesh(o.data); b.free()
-        if o.name.startswith(("peca", "cabedal")) and len(o.data.polygons) > 3500: aplica(o, "DECIMATE", ratio=.55)
+        if o.name.startswith(("peca", "cabedal")) and len(o.data.polygons) > 3500 and not (sai.endswith("jaqueta") and any(m.name.startswith("Dentro") for m in o.data.materials)): aplica(o, "DECIMATE", ratio=.55)
         uv(o, c); veste(o, c, sai.endswith("vestido"))
         if "saia" in o: a = folga_pernas(o, c, .009, True); folga_pernas(o, c, .009, topo=1.075); print("PERNAS", sai, "antes", a[1], "depois", folga_pernas(o, c, .009, True)[1])
     sa = [o for o in J if "saia" in o]; ativa(*J); bpy.ops.object.join() if len(J) > 1 else None; o = bpy.context.view_layer.objects.active; o.name = sai; bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False); o.data.polygons.foreach_set("use_smooth", np.ones(len(o.data.polygons), bool))
     peca = sai.split("_", 2)[2]
     if peca in CIMA + ("moletom", "jaqueta"): d = .019; a = folga_pernas(o, c, d, True); folga_pernas(o, c, d, topo=1.045); print("PERNAS", sai, "antes", round(a[0] * 1000), "mm", a[1], "depois", *(lambda q: (round(q[0] * 1000), "mm", q[1]))(folga_pernas(o, c, d, True)))
+    if peca == "jaqueta":                                              # a camiseta de baixo some para dentro da calca: empurrada junto com a jaqueta ela aparecia por fora
+        V = V_(o); de = {i for p in o.data.polygons if o.data.materials[p.material_index].name.startswith("Detalhe") for i in p.vertices}; k = np.maximum(ss(1.075, 1.05, V[:, 2]), ss(.10, .13, np.abs(V[:, 0])))      # e nos lados, onde ninguem ve, fica rente ao corpo
+        for i in de:
+            if k[i] > 0:
+                q, n, _, d = c.bvh.find_nearest(Vector(V[i]), .3)
+                if q is not None: V[i] += k[i] * (np.array(q) - np.array(n) * .006 - V[i])
+        o.data.vertices.foreach_set("co", V.ravel()); o.data.update()
     if sai.split("_", 2)[2] in CIMA:                                   # morfo "Dentro": a barra entra por baixo da saia ou da calca
         V = V_(o); W = V.copy(); k = ss(1.055, 1.035, V[:, 2]) * (np.abs(V[:, 0]) < .24)
         for i in np.nonzero(k > 0)[0]:
@@ -405,7 +416,7 @@ if __name__ == "__main__":
     if op.get("passo"):                                                # previa com as pernas em passo
         for o in [*feitas, *[q for q in (c.co, c.ref) if q]]:
             if o.data.shape_keys: o.shape_key_clear()
-            gn, W = pesos(o); o.data.vertices.foreach_set("co", posa(c, V_(o), W / np.maximum(W.sum(1), 1e-6)[:, None], gn, (22, -18, 2)).ravel()); o.data.update()
+            gn, W = pesos(o); o.data.vertices.foreach_set("co", posa(c, V_(o), W / np.maximum(W.sum(1), 1e-6)[:, None], gn, tuple(map(float, op.get("pose", "22,-18,2").split(",")))).ravel()); o.data.update()
     if op.get("foto"):
         os.makedirs(RZ + "/.cache/km18/roupa", exist_ok=True); foto(RZ + f"/.cache/km18/roupa/{op['foto']}", [((.55, -3.0, 1.25), (0, 0, .93), 62), ((-1.3, 2.75, 1.35), (0, 0, .93), 62), ((.35, -1.35, 1.45), (0, 0, 1.30), 62), ((.75, -.85, .42), (0, -.03, .08), 62)], 500, 800)
     if not op.get("so_foto"): [exporta(o, c.arm, o.name, bool(o.data.shape_keys)) for o in feitas]

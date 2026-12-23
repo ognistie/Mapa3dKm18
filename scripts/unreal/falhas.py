@@ -28,7 +28,7 @@ for l, W, tipo, H, pisos, pecas, det in PAREDES:
         p = W.P((v[0] + v[1]) / 2, v[2], .6); d = float(sdf([p[:2]])[0])
         if d < S + .8:
             k = p[2] - (G(*p[:2]) + .15)
-            if k > .45: falha("porta alta demais para a calcada", *p[:2], l["sid"], degrau=round(k, 2))
+            if k > .45 and not (l.get("degraus") and k < 1.35): falha("porta alta demais para a calcada", *p[:2], l["sid"], degrau=round(k, 2))
             elif k < -.12: falha("porta enterrada", *p[:2], l["sid"], degrau=round(k, 2))
 SEMP = {l["id"] for l, W, *_ in PAREDES if any(v[2] < .3 and v[3] - v[2] > 1.9 for v in W.v)}
 for l in LOTES:
@@ -60,7 +60,7 @@ for e in json.load(open(lay, encoding="utf-8"))["instancias"]:
     if not e[0].startswith(("SM_Carro", "SM_Moto")) or not no_bairro(e[1:3]): continue
     m = 1.95 if "Carro" in e[0] else .8; a = math.radians(e[4]); P = [(e[1] + math.cos(a) * k, e[2] + math.sin(a) * k) for k in (-m, 0, m)]; d = [float(k) for k in sdf(P)]
     if any(.35 < k < S - .3 for k in d): falha("veiculo sobre a calcada", *e[1:3], peca=e[0])
-    if any(dono(p) for p in P): falha("veiculo dentro de construcao", *e[1:3], peca=e[0])
+    if any(dono(p) and dono(p).get("desenho") not in g["COM_CARRO"] for p in P): falha("veiculo dentro de construcao", *e[1:3], peca=e[0])
 C = collections.Counter(f["tipo"] for f in F); arq = os.path.join(AQUI, "../../docs/falhas.json"); R = json.load(open(arq, encoding="utf-8")) if os.path.exists(arq) else {}
 por = collections.Counter(f["setor"] for f in F); R[rot] = dict(total=len(F), por_tipo=dict(C.most_common()), por_setor=dict(sorted(por.items())), exemplos={t: [f for f in F if f["tipo"] == t][:12] for t in C})
 json.dump(R, open(arq, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1); json.dump(F, open(os.path.join(AQUI, f"../../.cache/km18/falhas-{rot}.json"), "w", encoding="utf-8"), ensure_ascii=False)

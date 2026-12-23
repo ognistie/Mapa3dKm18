@@ -902,25 +902,14 @@
   }
  },
  "depois": {
-  "total": 35,
+  "total": 2,
   "por_tipo": {
-   "porta alta demais para a calcada": 17,
-   "veiculo dentro de construcao": 13,
-   "fachada sem porta nem janela": 3,
-   "veiculo sobre a calcada": 2
+   "porta alta demais para a calcada": 1,
+   "porta enterrada": 1
   },
   "por_setor": {
    "A5": 1,
-   "B3": 1,
-   "B4": 8,
-   "B5": 1,
-   "C2": 1,
-   "C4": 5,
-   "D4": 1,
-   "E4": 6,
-   "F2": 3,
-   "F3": 3,
-   "F4": 5
+   "F3": 1
   },
   "exemplos": {
    "porta alta demais para a calcada": [
@@ -931,236 +920,16 @@
      "setor": "F3",
      "lote": "F3--8_20",
      "degrau": 0.49
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": 159.5,
-     "y": -194.1,
-     "setor": "F2",
-     "lote": "F2-161_-205",
-     "degrau": 0.53
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -931.6,
-     "y": 180.2,
-     "setor": "B3",
-     "lote": "B3--943_191",
-     "degrau": 1.07
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -907.6,
-     "y": 226.6,
-     "setor": "B4",
-     "lote": "B4--927_223",
-     "degrau": 2.38
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -1109.5,
-     "y": 403.5,
-     "setor": "B4",
-     "lote": "B4--1117_394",
-     "degrau": 1.2
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -891.1,
-     "y": 483.0,
-     "setor": "B5",
-     "lote": "B5--890_470",
-     "degrau": 0.61
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -907.6,
-     "y": 439.0,
-     "setor": "B4",
-     "lote": "B4--916_431",
-     "degrau": 0.88
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -909.5,
-     "y": 442.0,
-     "setor": "B4",
-     "lote": "B4--916_431",
-     "degrau": 1.22
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -1069.0,
-     "y": 340.3,
-     "setor": "B4",
-     "lote": "B4--1073_328",
-     "degrau": 0.75
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -978.0,
-     "y": 401.8,
-     "setor": "B4",
-     "lote": "B4--979_387",
-     "degrau": 2.95
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -982.1,
-     "y": 402.8,
-     "setor": "B4",
-     "lote": "B4--990_390",
-     "degrau": 1.98
-    },
-    {
-     "tipo": "porta alta demais para a calcada",
-     "x": -685.8,
-     "y": 269.9,
-     "setor": "C4",
-     "lote": "C4--691_257",
-     "degrau": 1.37
     }
    ],
-   "fachada sem porta nem janela": [
+   "porta enterrada": [
     {
-     "tipo": "fachada sem porta nem janela",
-     "x": -19.5,
-     "y": 101.3,
-     "setor": "F3",
-     "lote": "F3--19_100",
-     "largura": 2.7
-    },
-    {
-     "tipo": "fachada sem porta nem janela",
-     "x": -391.5,
-     "y": 337.8,
-     "setor": "D4",
-     "lote": "D4--393_334",
-     "largura": 2.6
-    },
-    {
-     "tipo": "fachada sem porta nem janela",
-     "x": -738.9,
-     "y": -57.8,
-     "setor": "C2",
-     "lote": "C2--739_-66",
-     "largura": 2.7
-    }
-   ],
-   "veiculo dentro de construcao": [
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -295.7,
-     "y": 381.1,
-     "setor": "E4",
-     "lote": null,
-     "peca": "SM_Carro_Crossover"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -303.0,
-     "y": 381.9,
-     "setor": "E4",
-     "lote": null,
-     "peca": "SM_Carro_PicapeDupla"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": 83.8,
-     "y": 177.9,
-     "setor": "F3",
-     "lote": null,
-     "peca": "SM_Carro_Compacto"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": 117.9,
-     "y": -133.2,
-     "setor": "F2",
-     "lote": null,
-     "peca": "SM_Carro_HatchAntigo"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -133.5,
-     "y": 362.0,
-     "setor": "E4",
-     "lote": null,
-     "peca": "SM_Carro_Hatch"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -139.3,
-     "y": 362.2,
-     "setor": "E4",
-     "lote": null,
-     "peca": "SM_Carro_Compacto"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -145.2,
-     "y": 362.5,
-     "setor": "E4",
-     "lote": null,
-     "peca": "SM_Carro_Crossover"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -109.9,
-     "y": 361.1,
-     "setor": "E4",
-     "lote": null,
-     "peca": "SM_Carro_Hatch"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -18.1,
-     "y": 364.8,
-     "setor": "F4",
-     "lote": null,
-     "peca": "SM_Moto_Trail_Parada"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -19.2,
-     "y": 364.7,
-     "setor": "F4",
-     "lote": null,
-     "peca": "SM_Moto_Scooter_Parada"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -23.6,
-     "y": 362.9,
-     "setor": "F4",
-     "lote": null,
-     "peca": "SM_Carro_Hatch"
-    },
-    {
-     "tipo": "veiculo dentro de construcao",
-     "x": -27.6,
-     "y": 362.5,
-     "setor": "F4",
-     "lote": null,
-     "peca": "SM_Carro_Picape"
-    }
-   ],
-   "veiculo sobre a calcada": [
-    {
-     "tipo": "veiculo sobre a calcada",
-     "x": 125.9,
-     "y": -63.2,
-     "setor": "F2",
-     "lote": null,
-     "peca": "SM_Carro_HatchAntigo"
-    },
-    {
-     "tipo": "veiculo sobre a calcada",
-     "x": -63.6,
-     "y": 297.9,
-     "setor": "F4",
-     "lote": null,
-     "peca": "SM_Carro_Picape"
+     "tipo": "porta enterrada",
+     "x": -1213.7,
+     "y": 450.1,
+     "setor": "A5",
+     "lote": "A4--1208_449",
+     "degrau": -0.29
     }
    ]
   }

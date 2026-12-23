@@ -70,17 +70,26 @@ São 11: Legião Rock'n Beer, Drogaria São Paulo, Minimercado Extra, Oxxo, Swif
 
 O catálogo tem 773 locais e 134 ruas: 5 confirmados, 370 prováveis, 397 a verificar e 1 com fontes divergentes. As mudanças estão em `docs/estabelecimentos-mudancas.json`. Isso confirma o cadastro, não que a loja esteja aberta hoje. Só 6 têm horário publicado nas fontes; os demais aparecem como não verificados. Nenhuma entrada foi conferida em campo.
 
-## Quadra-piloto
+## Desenhos das fachadas
 
-![Quadra-piloto no navegador](imagens/quadra-piloto.jpg)
+Cada construção de rua do bairro recebe um desenho próprio, sorteado entre os que cabem na largura, na altura e no uso do lote: 3.798 lotes, contra 84 na quadra-piloto. Há 117 desenhos de comércio e serviço com nome, 14 de ponto sem nome, 35 casas e sobrados, 10 prédios e 9 galpões.
 
-A frente da estação, na Av. dos Autonomistas, e as ruas que chegam nela receberam desenho próprio por lote (`scripts/unreal/desenhos.py`): 25 fachadas de comércio por tipo de loja, 6 de ponto sem nome e 10 de casa ou sobrado. Vizinhos não repetem o mesmo desenho. O resto do bairro segue com as fachadas geradas por regra até a aprovação deste piloto.
+- **Comércio pelo ramo:** cada tipo tem símbolo em relevo, cor, vitrine e móveis próprios, para ser reconhecido sem ler a placa. O ramo vem do cadastro (Overture e OpenStreetMap) e, quando falta, do nome.
+- **Sem repetir na quadra:** desenho, cor e acabamento formam uma assinatura por lote. Nenhuma se repete na mesma quadra; no bairro inteiro, repetem-se em quadras diferentes. Restam 18 pares de lojas vizinhas do mesmo ramo com o mesmo desenho em cores diferentes.
+- **Ladeira:** cada porta abre na altura da calçada em frente dela e, quando sobra desnível, ganha degraus.
+- Os desenhos são ilustrativos: mostram o tipo de comércio, não a fachada real. Não há logotipos, e as cores das agências bancárias são aproximadas.
 
-As cores das agências bancárias são aproximadas; não há logotipos. Interiores vistos pela vitrine são ilustrativos.
+![Ruas do bairro no navegador](imagens/ruas-do-bairro.jpg)
+![Comércios, parte 1](imagens/catalogo-comercios-1.jpg)
+![Comércios, parte 2, e pontos sem nome](imagens/catalogo-comercios-2.jpg)
+![Casas e sobrados](imagens/catalogo-casas.jpg)
+![Prédios e galpões](imagens/catalogo-predios-galpoes.jpg)
+
+Código em `scripts/unreal/desenhos.py`, `desenhos_lojas.py` e `desenhos_casas.py`. `previa_catalogo.py` fotografa os desenhos e `estat_lotes.py` conta cobertura e repetição.
 
 ## Personagem e pessoas
 
-Quatro corpos, rosto que pisca e guarda-roupa de cima, baixo, calçado, cabelo e acessórios, trocados em **Personagem** na barra de baixo. As pessoas da rua usam as mesmas peças (`scripts/unreal/corpos.py`, `roupa.py`, `cabelo.py`). Quem pilota moto usa capacete fechado. As barras das blusas e saias são conferidas com as pernas em seis posições, para a coxa não furar o tecido ao andar. Pedalando de vestido ou saia, a coxa levantada ainda atravessa o pano.
+Quatro corpos, rosto que pisca e guarda-roupa de cima, baixo, calçado, cabelo e acessórios, trocados em **Personagem** na barra de baixo. As pessoas da rua usam as mesmas peças (`scripts/unreal/corpos.py`, `roupa.py`, `cabelo.py`). Quem pilota moto usa capacete fechado. As barras das blusas e saias são conferidas com as pernas em seis posições, para a coxa não furar o tecido ao andar. A saia e o vestido acompanham a coxa também ao pedalar.
 
 ## Veículos
 
@@ -88,7 +97,7 @@ Quatro corpos, rosto que pisca e guarda-roupa de cima, baixo, calçado, cabelo e
 
 ## Varredura de falhas
 
-`falhas.py` percorre todos os lotes do bairro. No começo da etapa contava 1.458 falhas; agora são 35 (detalhe em `docs/falhas.json`). Dez delas são carros e motos expostos dentro de revendas e oficinas, de propósito. Sobram 25: 17 portas altas demais em ladeiras fora do piloto, 3 paredes estreitas sem vão, 3 carros encostados em prédio e 2 na calçada.
+`falhas.py` percorre todos os lotes do bairro. No começo da etapa contava 1.458 falhas; agora são 2 (detalhe em `docs/falhas.json`): uma porta 49 cm acima da calçada e uma 29 cm abaixo, as duas em ladeira. Veículos expostos em revendas e oficinas não contam como falha, e portas altas com degraus também não. Quatro veículos que ficariam em cima da calçada ou dentro de prédio são retirados na geração.
 
 A primeira versão da varredura olhava só os cantos dos lotes e não via 164 construções que atravessavam o asfalto. Elas foram cortadas na guia ou retiradas, e a varredura passou a conferir o contorno inteiro. Por isso o número inicial estava subestimado.
 
@@ -123,19 +132,20 @@ O limite é o contorno do IBGE simplificado em `src/region.json`. Não foi encon
 
 RTX 3050 6 GB Laptop, i5-13450HX, 15,7 GB de RAM, em 23/12/2026, com o bairro inteiro carregado.
 
-**Medida atual, com personagens, veículos e fachadas novos** (as tabelas seguintes são da etapa anterior, para comparar):
+**Medida atual, com um desenho por construção no bairro todo** (as tabelas seguintes são da primeira versão do bairro inteiro, para comparar):
 
 | Cena | Quadros/s no navegador | p95 | Pior quadro |
 |---|---|---|---|
-| Rua, junto às lojas | 56,2 | 27,7 ms | 41,7 ms |
-| Autonomistas, correndo | 56,4 | 21,1 ms | 34,8 ms |
-| Aérea perto | 57,7 | 20,9 ms | 27,9 ms |
-| Aérea, bairro inteiro | 54,9 | 21,0 ms | 34,7 ms |
-| Aérea em movimento | 56,6 | 27,6 ms | 41,7 ms |
+| Rua, junto às lojas | 59,5 | 27,7 ms | 27,9 ms |
+| Autonomistas, correndo | 57,5 | 27,7 ms | 41,7 ms |
+| Aérea perto | 58,2 | 27,8 ms | 34,7 ms |
+| Aérea, bairro inteiro | 58,1 | 27,7 ms | 145,8 ms |
+| Aérea em movimento | 59,9 | 21,0 ms | 34,7 ms |
 
-- Atraso entre comando e imagem: mediana de 95 ms, p95 de 118 ms. Memória de vídeo em uso na máquina: 4,0 GB.
-- Jogo sozinho em 1600×900: rua 14,2 ms (pior 27,5) e aérea 14,0 ms (pior 23,2), 3,3 GB de vídeo. O limite agora é o processador: a lógica do jogo subiu de cerca de 7 para 14 ms na aérea, com as pessoas em várias peças e os veículos com rodas.
-- Testes: 54 de código, 44 no navegador, lojas exploráveis e 11 casos difíceis. Medir com outro jogo aberto derruba os números para cerca de 42 quadros/s.
+- Na aérea do bairro inteiro há um quadro isolado perto de 140 ms, que se repetiu em duas medições; a causa não foi investigada. Logo depois de abrir o jogo também aparecem pausas curtas (a maior medida foi de 347 ms).
+- Atraso entre comando e imagem: mediana de 77 ms, p95 de 91 ms. Memória de vídeo em uso na máquina: 3,9 GB.
+- Os desenhos novos não pesaram: jogo sozinho em 1600×900, 13,9 ms na rua e 13,2 ms na aérea, contra 14,2 e 14,0 antes. O que limitava era o processador. Cada um dos 63 veículos examinava o caminho a cada quadro; agora examina 10 vezes por segundo, e o que está fora da tela também atualiza nesse ritmo. A lógica caiu de cerca de 13 para 9 ms por quadro (valor típico).
+- Testes: 54 de código, 44 no navegador, 38 passos nas lojas exploráveis e 11 casos difíceis. Pouca memória livre no computador (outro jogo ou o editor aberto) derruba os números.
 
 **Jogo sozinho** (`UnrealEditor -game`, sem janela, 1600×900, perfil Médio), mesmo percurso e câmeras; duas execuções da versão anterior e três desta (a terceira já com o trânsito corrigido):
 
@@ -194,7 +204,7 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 1. Conferir em campo ou por fotos próprias: limite do bairro, fachadas, entradas, comércios em atividade, alturas e árvores.
 2. Levar malha própria e lojas com interior aos setores que hoje têm fachada gerada por regra (ver `cobertura.md`).
 3. Interior e plataformas da estação.
-4. Levar os desenhos da quadra-piloto ao bairro todo, depois da aprovação; ampliar para cerca de 60 tipos de comércio, 30 casas, 10 prédios e 8 galpões. Melhorar cabelo e a borda entre piso e grama.
+4. Variar o desenho entre lojas vizinhas do mesmo ramo. Melhorar cabelo e a borda entre piso e grama.
 5. Testar o toque em aparelho; medir os perfis Leve e Alto.
 6. Clima: temperatura e condição aparecem na tela, mas chuva e nuvens não alteram a cena.
 7. Gerar e medir o executável independente (bloqueado pelo Windows, ver acima).

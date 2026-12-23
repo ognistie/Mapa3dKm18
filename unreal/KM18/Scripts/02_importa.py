@@ -15,8 +15,9 @@ def importa(arq, pasta):
         n += 1; ms = m.get_editor_property("static_materials")
         for i, s in enumerate(ms):
             nome = str(s.get_editor_property("imported_material_slot_name")); nome = "Esmalte" if nome == "MetalPintado" and m.get_name().startswith("SM_Movel_") else nome; mi = f"/Game/KM18/Materiais/MI_{nome}"
-            if EL.does_asset_exist(mi): m.set_material(i, EL.load_asset(mi))
+            if EL.does_asset_exist(mi): s.set_editor_property("material_interface", EL.load_asset(mi)); ms[i] = s
             else: falta.add(nome)
+        m.set_editor_property("static_materials", ms)      # todos de uma vez: trocar um por um reconstruia a malha a cada material
         b = m.get_editor_property("body_setup")
         if b: b.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         if "_Transp" in m.get_name(): q = m.get_editor_property("nanite_settings"); q.set_editor_property("enabled", False); SM.set_nanite_settings(m, q, True)
@@ -32,7 +33,7 @@ for x in ([] if LOTE else unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malh
 # Letras finas somem na simplificacao do Nanite: os lotes com nome de comercio usam a malha comum.
 def letreiros():
     k = 0
-    for x in [*unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Lotes", True, False), "/Game/KM18/Malhas/Vias/SM_Estacao", "/Game/KM18/Malhas/Vias/SM_EstacaoPatio"]:
+    for x in [*unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Lotes", True, False), *[q for q in unreal.EditorAssetLibrary.list_assets("/Game/KM18/Malhas/Vias", True, False) if "SM_Letras_" in q], "/Game/KM18/Malhas/Vias/SM_Estacao", "/Game/KM18/Malhas/Vias/SM_EstacaoPatio"]:
         m = unreal.load_asset(x)
         if isinstance(m, unreal.StaticMesh) and any("LuzLetreiro" in (q.material_interface.get_name() if q.material_interface else "") for q in m.static_materials):
             n = m.get_editor_property("nanite_settings")
