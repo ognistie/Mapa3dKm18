@@ -42,7 +42,7 @@ for n in MALHAS:
     if n.startswith("SM_Lote_"): malha(n, "KM18/Lotes")
     elif n.startswith("SM_Entorno_"): c = malha(n, "KM18/Entorno")
     elif n.startswith("SM_Letras_"): q = malha(n, "KM18/Letras").static_mesh_component; q.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); q.set_editor_property("cast_shadow", False); q.set_editor_property("ld_max_draw_distance", 32000)      # nomes e simbolos das lojas, sem sombra e sem colisao
-    elif n.startswith(("SM_Solo_", "SM_Sinalizacao_", "SM_Fiacao_", "SM_MurosDivisa_", "SM_Ferrovia", "SM_Estacao")): malha(n, "KM18/Vias")
+    elif n.startswith(("SM_Solo_", "SM_Sinalizacao_", "SM_Fiacao_", "SM_MurosDivisa_", "SM_Ferrovia", "SM_Estacao", "SM_Patios", "SM_Canteiro", "SM_Calcada")): malha(n, "KM18/Vias")
 def comp(host, cls, nome):
     h = SO.k2_gather_subobject_data_for_instance(host)[0]; p = unreal.AddNewSubobjectParams(); p.set_editor_property("parent_handle", h); p.set_editor_property("new_class", cls); nh, err = SO.add_new_subobject(p); c = BF.get_object(BF.get_data(nh)); SO.rename_subobject(nh, unreal.Text(nome)); return c
 def ism(nome, mesh, xfs, cores=None, pasta="KM18/Instancias", colide=True, dist=0, sombra=True):
@@ -138,6 +138,8 @@ if JOGO:
     CAT = json.load(open(RAIZ + "/../../public/data/catalogo.json", encoding="utf-8")); D = {q["id"]: q for q in CAT["locais"]}; LJ = {q["id"]: q for q in J["interiores"]}; prio = lambda q: (q["id"] not in LJ, D[q["id"]]["grupo"] != "Transporte", q["associacao"] == "coordenada da fonte", D[q["id"]]["estado"] == "a-verificar")
     for q in sorted(J["locais"], key=prio):                            # a ordem define quem ganha o espaco quando rotulos disputam a tela
         w = ator(K("BP_Local"), V(q["x"], q["y"], q["z"]), nome="Local_" + D[q["id"]]["nome"][:40], pasta="KM18/Locais"); w.set_editor_property("Id", q["id"]); w.set_editor_property("Nome", D[q["id"]]["nome"][:34]); w.set_editor_property("Destaque", q["id"] in LJ or D[q["id"]]["grupo"] == "Transporte"); w.set_editor_property("Chegada", V(q["cx"], q["cy"], q["cz"]))
+    for i, e in enumerate(e for e in J["instancias"] if e[0] == "SM_Banco"):      # sentar nos bancos da rua, de frente para o lado mais aberto
+        g = max((e[4] + 90, e[4] - 90), key=lambda g: -eixo(e[1] + 1.5 * math.cos(math.radians(g)), e[2] + 1.5 * math.sin(math.radians(g)))); a = ator(K("BP_Interacao"), V(*e[1:4]), unreal.Rotator(0, 0, -g), f"Banco_{i}", "KM18/Interacoes"); a.set_editor_property("Tipo", "senta"); a.set_editor_property("Texto", "Sentar")
     # lojas: cada interior e um subnivel carregado por proximidade (BP_Loja); a casca da sala faz parte do lote e fica sempre
     MUNDO = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(); ELU = unreal.EditorLevelUtils
     # os moveis sao modelos compartilhados: uma copia oculta de cada um evita a travada ao chegar perto da primeira loja
@@ -152,6 +154,7 @@ if JOGO:
             a = ator(K("BP_PedestreSimulado"), V(e["x"], e["y"], e["z"]), unreal.Rotator(0, 0, -e["yaw"]), f"Pessoa_{ch}_{i}", pasta); rp = _rd.Random(f"{ch}{i}"); a.set_editor_property("Traje", traje(rp, TINTAS[(3, 5, 9, 11, 6)[sum(map(ord, ch)) % 5]] if i == 0 else None)); a.set_editor_property("Dist", float(i) * .7)
         for i, e in enumerate(q["pontos"]):
             a = ator(K("BP_Interacao"), V(e["x"], e["y"], e["z"]), unreal.Rotator(0, 0, -e.get("yaw", 0)), f"Interacao_{ch}_{i}", pasta); [a.set_editor_property(k, x) for k, x in dict(Tipo=e["tipo"], Texto=e["texto"], Titulo=e["titulo"], Corpo=e["corpo"], IdLocal=q["id"]).items()]
+            if e["tipo"] == "objeto": [k.set_static_mesh(EL.load_asset(MALHAS[e["malha"]])) for k in a.get_components_by_class(unreal.StaticMeshComponent)]
             if e["tipo"] == "porta": [k.set_static_mesh(EL.load_asset(MALHAS["SM_Movel_GeladeiraPorta_Transp"])) for k in a.get_components_by_class(unreal.StaticMeshComponent)]
         # A sala faz parte da malha do lote e o Lumen nao a enxerga por dentro: estas caixas ocultas dao a ele piso, paredes e teto, e barram o ceu.
         ya = math.radians(q["yaw"]); ex, ey = (math.cos(ya), math.sin(ya)), (math.sin(ya), -math.cos(ya)); mw, mp = q["meio"]; zc = q["entrada"][2]
@@ -189,7 +192,7 @@ if JOGO:
     J["calcadas"] = [q for q in J["calcadas"] if sum(math.dist(a[:2], b[:2]) for a, b in zip(q["pontos"], q["pontos"][1:])) > 120]   # contorno curto demais vira vaivem
     RN = [(trilha("Rota_" + q["nome"], "via", q["pontos"]), q["carros"]) for q in J["rotas"]]; CN = [(trilha("Passeio_" + q["nome"], "calcada", q["pontos"]), q["pessoas"]) for q in J["calcadas"]]
     CORES = [(.75, .75, .73), (.05, .05, .055), (.42, .43, .44), (.20, .205, .215), (.75, .75, .73), (.32, .03, .03), (.04, .09, .2), (.05, .05, .055), (.38, .33, .26), (.10, .16, .11), (.42, .43, .44), (.22, .07, .03)]; TV = [(.40, .02, .02), (.02, .02, .024), (.04, .10, .30), (.70, .70, .68), (.55, .16, .02), (.12, .12, .13)]
-    VD = json.load(open(os.path.join(RAIZ, "veiculos.json"), encoding="utf-8")); CA, MO = list(VD["carros"]), list(VD["motos"]); r9 = _rd.Random(18); fila = {"c": [], "m": [], "t": [], "u": []}
+    VD = json.load(open(os.path.join(RAIZ, "veiculos.json"), encoding="utf-8")); CA, MO = [n for n, k in dict(VD["frota"], Furgao=1, Van=1).items() for _ in range((k + 1) // 2)], list(VD["motos"]); r9 = _rd.Random(18); fila = {"c": [], "m": [], "t": [], "u": []}
     def tira(k, base, ult=[None]):                                     # esgota o baralho antes de repetir modelo ou cor
         if not fila[k]: fila[k] = r9.sample(list(range(len(base))), len(base))
         return base[fila[k].pop()]

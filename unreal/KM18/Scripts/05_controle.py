@@ -140,14 +140,19 @@ dsl(c, f"""(fn `Seleciona`
         (bind Dl (`KismetMathLibrary.Vector_Distance` Eu (`Actor.K2_GetActorLocation` Ac)))
         (if (< Dl (`self.Melhor`)) (set `self.Melhor` Dl) (set `self.Perto` (cast `{LOC}` Ac)))))))
 (fn `Interage`
+  (`{RUA}.Levanta` (`self.Rua`))
   (if (== (`{RUA}.Estado` (`self.Rua`)) 2)
     (if (not (`self.ModoAereo`)) (set `{RUA}.Descendo` (`self.Rua`) true)))
   (if (and (`KismetSystemLibrary.IsValid` (`self.BiciPerto`)) (not (`KismetSystemLibrary.IsValid` (`self.Acao`)))) (`{RUA}.Monta` (`self.Rua`) (`self.BiciPerto`)))
   (if (`KismetSystemLibrary.IsValid` (`self.Acao`))
     (bind Tp (`{INT}.Tipo` (`self.Acao`)))
     (if (== Tp "porta") (set `{INT}.Aberta` (`self.Acao`) (not (`{INT}.Aberta` (`self.Acao`)))))
+    (if (== Tp "senta") (`{RUA}.Senta` (`self.Rua`) (`Actor.K2_GetActorLocation` (`self.Acao`)) (.yaw (`Actor.K2_GetActorRotation` (`self.Acao`)))))
+    (if (== Tp "objeto")
+      (set `{INT}.Aberta` (`self.Acao`) (not (`{INT}.Aberta` (`self.Acao`))))
+      (set `{INT}.Texto` (`self.Acao`) (select `bool` (`{INT}.Aberta` (`self.Acao`)) :`true` "Devolver" :`false` "Examinar")))
+    (if (or (== Tp "info") (and (== Tp "objeto") (`{INT}.Aberta` (`self.Acao`)))) {MANDA('"aviso|"', f'(`{INT}.Titulo` (`self.Acao`))', '"|"', f'(`{INT}.Corpo` (`self.Acao`))')})
     (if (== Tp "balcao") {MANDA('"sel|"', f'(`{INT}.IdLocal` (`self.Acao`))')})
-    (if (== Tp "info") {MANDA('"aviso|"', f'(`{INT}.Titulo` (`self.Acao`))', '"|"', f'(`{INT}.Corpo` (`self.Acao`))')})
     (else (if (and (`KismetSystemLibrary.IsValid` (`self.Perto`)) (not (`KismetSystemLibrary.IsValid` (`self.BiciPerto`)))) (`self.Seleciona` (`self.Perto`))))))
 (fn `Clica`
   (bind (Mx My Mok) (`self.GetMousePosition`))
@@ -161,7 +166,7 @@ dsl(c, f"""(fn `Seleciona`
           (`self.Seleciona` Lo))))))
 (fn `Envia`
   (bind Ps (`Actor.K2_GetActorLocation` (`self.K2_GetPawn`)))
-  (bind Texto (select `bool` (`KismetSystemLibrary.IsValid` (`self.Acao`)) :`true` (`{INT}.Texto` (`self.Acao`)) :`false` (select `bool` (`KismetSystemLibrary.IsValid` (`self.BiciPerto`)) :`true` "Pedalar" :`false` (select `bool` (== (`{RUA}.Estado` (`self.Rua`)) 2) :`true` "Descer da bicicleta" :`false` ""))))
+  (bind Texto (select `bool` (`KismetSystemLibrary.IsValid` (`self.Acao`)) :`true` (`{INT}.Texto` (`self.Acao`)) :`false` (select `bool` (`KismetSystemLibrary.IsValid` (`self.BiciPerto`)) :`true` "Pedalar" :`false` (select `bool` (== (`{RUA}.Estado` (`self.Rua`)) 2) :`true` "Descer da bicicleta" :`false` (select `bool` (== (`{RUA}.Estado` (`self.Rua`)) 4) :`true` "Levantar" :`false` "")))))
   (bind Id (select `bool` (`KismetSystemLibrary.IsValid` (`self.Perto`)) :`true` (`{LOC}.Id` (`self.Perto`)) :`false` ""))
   {MANDA('"e|"', NUM('(.x Ps)'), '"|"', NUM('(- 0.0 (.y Ps))'), '"|"', NUM('(.yaw (`self.GetControlRotation`))'), '"|"', SN('(`self.ModoAereo`)'), '"|"', NUM(f'(* 60.0 (`{AMB}.Hora` (`self.Ambiente`)))'), '"|"', '(`KismetStringLibrary.Conv_IntToString` (`self.Nivel`))', '"|"', '(`self.Loja`)', '"|"', 'Texto', '"|"', 'Id', '"|"', NUM('(`KismetMathLibrary.VSize` (`Actor.GetVelocity` (`self.K2_GetPawn`)))'), '"|"', '(`KismetStringLibrary.Conv_IntToString` (`{RUA}.Estado` (`self.Rua`)))'.replace('{RUA}', RUA))})
 (fn `Comando`
@@ -189,7 +194,7 @@ dsl(c, f"""(fn `Seleciona`
   (if (and (== Nm "roupa") (!= Aa (`{RUA}.Traje` (`self.Rua`)))) (`{RUA}.Veste` (`self.Rua`) Aa)
     (if (> (`{RUA}.Estado` (`self.Rua`)) 0)
       (bind Ma (`Character.Mesh` (`self.Rua`)))
-      (if (== (`{RUA}.Estado` (`self.Rua`)) 2) (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Pedala.AS_Pedala" false) (else (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Monta.AS_Monta" false)))
+      (if (== (`{RUA}.Estado` (`self.Rua`)) 2) (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Pedala.AS_Pedala" false) (else (if (>= (`{RUA}.Estado` (`self.Rua`)) 4) (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Senta.AS_Senta" false) (`SkeletalMeshComponent.SetPosition` Ma 1.0 false) (else (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Monta.AS_Monta" false)))))
       (`SkeletalMeshComponent.SetPlayRate` Ma 0.0)))
   (if (== Nm "gira") (bind Rg (`self.GetControlRotation`)) (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 (.pitch Rg) (+ (.yaw Rg) (`KismetStringLibrary.Conv_StringToDouble` Aa)))))
   (if (and (== Nm "espelho") (`KismetMathLibrary.NotEqual_BoolBool` (== Aa "1") (`{RUA}.Espelho` (`self.Rua`)))) (set `{RUA}.Espelho` (`self.Rua`) (== Aa "1")) (if (not (`self.ModoAereo`)) (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 -13.0 (+ (.yaw (`Actor.K2_GetActorRotation` (`self.Rua`))) (select `bool` (== Aa "1") :`true` 160.0 :`false` 0.0))))))

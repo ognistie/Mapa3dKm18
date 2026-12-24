@@ -90,5 +90,17 @@ def motociclista(nome, fase):
     for l, s in (("r", 1), ("l", -1)):
         ext.append(p.dois(f"thigh_{l}", f"calf_{l}", f"foot_{l}", B(px - .07, s * py, pz + .092), B(1.6, s * .24, .95))); p.mundo_rot(f"foot_{l}", W0[f"foot_{l}"][1]); ext.append(agarra(p, l, s, B(gx - .085, s * (gy - .055), gz + .035), B(-.05, s * .62, .80)))
     return p, ext
+def sentar(m):
+    """m = 0 em pe, m = 1 sentado num assento de 46 cm, maos sobre as coxas."""
+    p = Pose(); k = m * m * (3 - 2 * m); X = (1., 0., 0.); z0 = W0["pelvis"][0][2] / 100; inc = 30 * math.sin(math.pi * k) + 1.5 * k; p.move("pelvis", B(-.03 * k, 0, z0 * (1 - k) + .565 * k)); mix = lambda a, b: tuple(x * (1 - k) + y * k for x, y in zip(a, b))
+    for n, f in (("spine_01", .25), ("spine_02", .25), ("spine_03", .25), ("spine_04", .15), ("spine_05", .1)): n in NOMES and p.gira(n, eixo(X, -inc * f))
+    for n, f in (("neck_01", .3), ("head", .4)): n in NOMES and p.gira(n, eixo(X, inc * f))
+    ext = []
+    for l, s in (("r", 1), ("l", -1)):
+        pe = W0[f"foot_{l}"][0]; ext.append(p.dois(f"thigh_{l}", f"calf_{l}", f"foot_{l}", mix(pe, B(.40, s * .12, pe[2] / 100)), B(1.6, s * .20, .75))); p.mundo_rot(f"foot_{l}", W0[f"foot_{l}"][1])
+        q0 = p.w[f"upperarm_{l}"][0]; solta = ad(q0, B(.03, s * .07, -.50)); ext.append(p.dois(f"upperarm_{l}", f"lowerarm_{l}", f"hand_{l}", mix(solta, B(.27, s * .13, .70)), ad(q0, B(-.60, s * .25, -.30))))
+        dedo = su(p.w[f"middle_01_{l}"][0], p.w[f"hand_{l}"][0]); p.gira(f"hand_{l}", entre(dedo, mix(B(.012, 0, -.08), B(.08, -s * .012, -.022)))); [p.gira(f"{d}_0{i}_{l}", eixo(no(cr(su(p.w[f"middle_01_{l}"][0], p.w[f"hand_{l}"][0]), (0, 0, -1) if k > .5 else (0, -1, 0))), g_ * .4)) for d in ("index", "middle", "ring", "pinky") for i, g_ in ((1, 20), (2, 25)) if f"{d}_0{i}_{l}" in NOMES]
+    return p, ext
+Q = [sentar(i / 30) for i in range(31)]; print("sentar: extensao", round(max(max(e) for _, e in Q), 3), {k: [round(v, 1) for v in Q[-1][0].w[k][0]] for k in ("pelvis", "calf_r", "foot_r", "hand_r", "head")}); grava("AS_Senta", [p for p, _ in Q], 1.)
 for n in MOTOS:
     Q = [motociclista(n, 2 * math.pi * i / 24) for i in range(25)]; print(n, "extensao", round(max(max(e) for _, e in Q), 3)); grava("AS_Moto_" + n, [p for p, _ in Q], 2.4)

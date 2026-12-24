@@ -19,7 +19,7 @@ def larg(n):
 for l, W, tipo, H, pisos, pecas, det in PAREDES:
     if not det or not no_bairro(l["c"]): continue
     x, y = W.P(W.l / 2, 0)[:2]; portas = [v for v in W.v if v[2] < .3 and v[3] - v[2] > 1.9]
-    if W.l >= 2 and not W.v: falha("fachada sem porta nem janela", x, y, l["sid"], largura=round(W.l, 1))
+    if W.l >= 2 and not W.v and not getattr(W, "cega", False): falha("fachada sem porta nem janela", x, y, l["sid"], largura=round(W.l, 1))
     for i, a in enumerate(W.v):
         if a[0] < -.02 or a[1] > W.l + .02: falha("vao maior que a parede", x, y, l["sid"], sobra=round(max(-a[0], a[1] - W.l), 2))
         if a[3] > H + .9: falha("vao acima do telhado", x, y, l["sid"])

@@ -1,0 +1,1922 @@
+{
+ "esquema": 1,
+ "consulta": "2026-12-24",
+ "aviso": "Observado: visto numa imagem de rua com data. Ilustrativo: criado para o jogo. Nenhuma foto, textura ou malha de terceiros foi copiada. As medidas vêm do lote, não de levantamento em campo.",
+ "unidades": [
+  {
+   "id": "P01",
+   "nome": "Joli Materiais Para Construção",
+   "catalogo": [
+    "overture-bb93b69c-5607-4373-9820-13cec0aeb7c4"
+   ],
+   "endereco": "Av. dos Autonomistas, 5000",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "página",
+     "nome": "Página da rede",
+     "url": "https://www.joli.com.br/sobre-a-joli",
+     "consulta": "dossiê de 2026-12-24"
+    },
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Galpão largo com faixa superior de chapa amarela",
+    "Base e pilares laranja, faixa contínua de vidro com mostruário",
+    "Pórtico em forma de casa com arco laranja",
+    "Recuo de asfalto com vagas, uma delas acessível",
+    "Palmeiras ao lado do pórtico"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos",
+    "Medidas da testada e do recuo, tiradas do lote",
+    "Quantidade exata de vagas"
+   ],
+   "conflitos": [
+    "Site do catálogo (villagehomecenter.com.br) difere da página da rede (joli.com.br)"
+   ],
+   "falta": [
+    "Foto autorizada do interior",
+    "Medida da testada"
+   ],
+   "desenho": "joli",
+   "explora": "construcao",
+   "lote": {
+    "ocupa": [
+     "E4--128_407",
+     "E4--119_408",
+     "E4--109_409",
+     "E4--98_411",
+     "E4--88_412",
+     "F4--80_413",
+     "F4--74_413",
+     "E4--126_427",
+     "E4--111_429",
+     "E4--96_431",
+     "F4--80_432"
+    ],
+    "poligono": [
+     [
+      -132.5,
+      409.4
+     ],
+     [
+      -70.7,
+      416.5
+     ],
+     [
+      -73.6,
+      444.7
+     ],
+     [
+      -135.4,
+      437.6
+     ]
+    ],
+    "frentes": [
+     0,
+     1,
+     3
+    ],
+    "pisos": [
+     7.4
+    ],
+    "sala": [
+     24.5,
+     37.5
+    ],
+    "cor": "E9E3D6",
+    "forte": "E8641B"
+   },
+   "patio": {
+    "face": 0,
+    "ate": 11.2,
+    "vagas": [
+     [
+      1.2,
+      23.5
+     ],
+     [
+      39.5,
+      60.5
+     ]
+    ],
+    "pcd": [
+     [
+      1.2,
+      1
+     ]
+    ],
+    "palmeiras": [
+     [
+      22.2,
+      4.2
+     ],
+     [
+      39.9,
+      4.2
+     ]
+    ],
+    "piso": "Asfalto",
+    "ocupa": 0.55
+   }
+  },
+  {
+   "id": "P02",
+   "nome": "Cacau Show",
+   "catalogo": [
+    "overture-740c96be-c689-4ada-90a1-b19ba012f118"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 45",
+   "situacao": {
+    "cadastral": "a verificar",
+    "operacional": "sem prova direta",
+    "visual": "não confirmada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2016-08",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [],
+   "ilustrativo": [
+    "Fachada inteira por categoria"
+   ],
+   "conflitos": [
+    "A única imagem de rua disponível é de 2016 e não mostra a loja"
+   ],
+   "falta": [
+    "Foto atual da fachada"
+   ]
+  },
+  {
+   "id": "P03",
+   "nome": "Guru Motos",
+   "catalogo": [
+    "overture-0582f9c2-3c05-46d9-8f70-beabb97e8b5f"
+   ],
+   "endereco": "Av. dos Autonomistas, 4887",
+   "situacao": {
+    "cadastral": "a verificar",
+    "operacional": "sem prova direta",
+    "visual": "não confirmada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Fileira de sobrados de concreto cinza com grades e pequenas lojas"
+   ],
+   "ilustrativo": [
+    "Letreiro e salão da loja"
+   ],
+   "conflitos": [
+    "No número 4887 aparece outra ocupação; a loja não foi vista"
+   ],
+   "falta": [
+    "Confirmar se a loja continua no endereço"
+   ],
+   "desenho": "faixa",
+   "existente": "F4--18_360"
+  },
+  {
+   "id": "P04",
+   "nome": "Legião Rock'n Beer",
+   "catalogo": [
+    "overture-da7de21e-9e8e-4194-9b5a-2bb131b93cfb"
+   ],
+   "endereco": "Av. Olavo Bilac, 213",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Esquina baixa, beiral de telha metálica vermelha",
+    "Faixa preta com letreiro redondo vermelho",
+    "Grade vertical escura na largura toda"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos",
+    "Vão aberto para entrada do jogador"
+   ],
+   "conflitos": [
+    "Horários divergem entre guias"
+   ],
+   "falta": [
+    "Programação e horário"
+   ],
+   "desenho": "legiao",
+   "explora": "bar",
+   "existente": "F3--8_20",
+   "pisos": [
+    4.3
+   ],
+   "cor": "2A2726",
+   "forte": "B3201C"
+  },
+  {
+   "id": "P05",
+   "nome": "B2 Outlet",
+   "catalogo": [
+    "overture-9182975d-f022-4199-a3d7-45667583f428"
+   ],
+   "endereco": "Av. dos Autonomistas, 5073",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "presença vista por morador (22/12/2026)",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Parede azul alta com letreiro azul",
+    "Dois toldos bege com letras",
+    "Fileira de manequins com jeans",
+    "Roupas, inclusive tamanhos grandes; nada de surfe à vista"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos"
+   ],
+   "conflitos": [
+    "O catálogo aberto chama de B2 Surf Shop Outlet e classifica como artigo esportivo"
+   ],
+   "falta": [
+    "Foto autorizada do interior"
+   ],
+   "desenho": "b2_outlet",
+   "explora": "roupas",
+   "rotulo": "B2 Outlet",
+   "existente": "E4--201_361",
+   "frente": 1,
+   "pisos": [
+    4.0,
+    3.6
+   ],
+   "cor": "1F4E9E",
+   "forte": "17408F"
+  },
+  {
+   "id": "P05b",
+   "nome": "B2 Saldão",
+   "catalogo": [],
+   "endereco": "Av. dos Autonomistas, entre 5051 e 5063",
+   "situacao": {
+    "cadastral": "fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Frente metálica azul com linhas douradas e brancas",
+    "Vão aberto com manequins e bancas"
+   ],
+   "ilustrativo": [
+    "Medidas"
+   ],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "b2_saldao",
+   "existente": "E4--180_360",
+   "frente": 1,
+   "pisos": [
+    4.0,
+    2.6
+   ],
+   "cor": "2456A8"
+  },
+  {
+   "id": "P05c",
+   "nome": "Diferencial Salas",
+   "catalogo": [
+    "overture-07e40429-08d3-45b1-af36-8ddfe380a4e1"
+   ],
+   "endereco": "Av. dos Autonomistas, 5063",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Revestimento verde com linhas brancas",
+    "Letreiro preto",
+    "Colunas magenta",
+    "Showroom de móveis"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos"
+   ],
+   "conflitos": [],
+   "falta": [
+    "Foto autorizada do interior"
+   ],
+   "desenho": "diferencial",
+   "explora": "moveis",
+   "existente": "E4--192_360",
+   "frente": 1,
+   "pisos": [
+    4.0,
+    3.0
+   ],
+   "cor": "2E7D46",
+   "forte": "17181A"
+  },
+  {
+   "id": "P05d",
+   "nome": "Loja de atacado e varejo",
+   "catalogo": [],
+   "endereco": "Av. dos Autonomistas, ao lado do 5073",
+   "situacao": {
+    "cadastral": "fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Parede cinza e porta de rolo grafitada"
+   ],
+   "ilustrativo": [
+    "Desenho do grafite"
+   ],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "atacado",
+   "existente": "E4--210_363",
+   "frente": 1,
+   "pisos": [
+    4.0,
+    2.6
+   ],
+   "cor": "8C8F91"
+  },
+  {
+   "id": "P06",
+   "nome": "Drogaria Comandante Sampaio",
+   "catalogo": [
+    "overture-e4361567-5e85-4066-9bb2-ab5f32bb0ef0"
+   ],
+   "endereco": "Av. dos Autonomistas, 5051",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "presença vista por morador (22/12/2026)",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-04",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Térreo de prédio de esquina curva, cerca de cinco andares",
+    "Testeira vermelha com listras azul e branca",
+    "Janelas em fita e faixas escuras com figuras esportivas acima",
+    "Toldo azul na rua lateral",
+    "Calçada no padrão paulista preto e branco"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos",
+    "Desenho das figuras esportivas"
+   ],
+   "conflitos": [
+    "Três telefones diferentes nas fontes: (11) 3447-1500, 3608-8403 e 3608-5066"
+   ],
+   "falta": [
+    "Telefone correto"
+   ],
+   "desenho": "drogaria_cmte",
+   "explora": "farmacia",
+   "lote": {
+    "ocupa": [
+     "E4--170_355"
+    ],
+    "poligono": [
+     [
+      -163.1,
+      361.2
+     ],
+     [
+      -174.7,
+      364.3
+     ],
+     [
+      -177.8,
+      348.1
+     ],
+     [
+      -166.1,
+      345.9
+     ]
+    ],
+    "curva": {
+     "canto": 0,
+     "raio": 4.2,
+     "n": 6
+    },
+    "pisos": [
+     4.0,
+     3.0,
+     3.0,
+     3.0,
+     3.0
+    ],
+    "cor": "C9C4B8",
+    "forte": "C22A22"
+   }
+  },
+  {
+   "id": "P07",
+   "nome": "The Pet",
+   "catalogo": [
+    "osm-node-10655416380"
+   ],
+   "endereco": "Av. Hildebrando de Lima, 525",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    },
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Esquina térrea, lado sul da avenida",
+    "Testeira coral",
+    "Frente de vidro com plantas"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos"
+   ],
+   "conflitos": [
+    "A coordenada da base caía no lado norte; a fachada foi vista na esquina sudoeste"
+   ],
+   "falta": [
+    "Foto autorizada do interior"
+   ],
+   "desenho": "the_pet",
+   "explora": "pet",
+   "existente": "E2--243_-131",
+   "frente": 1,
+   "pisos": [
+    4.2
+   ],
+   "cor": "EFE9DE",
+   "forte": "E9573F"
+  },
+  {
+   "id": "P07b",
+   "nome": "Nutri Mais Vida - Cerealista",
+   "catalogo": [
+    "overture-9a43a5a4-5ae9-4349-8a86-92c2fb08c97d"
+   ],
+   "endereco": "Av. Hildebrando de Lima, 521",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    },
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Esquina de dois pavimentos, grafite",
+    "Placa verde-limão",
+    "Vidro arredondado na esquina",
+    "Painel escuro de suplementos"
+   ],
+   "ilustrativo": [
+    "Desenho do painel"
+   ],
+   "conflitos": [
+    "Dois registros da base apontam a mesma empresa e o mesmo número; nenhum foi apagado"
+   ],
+   "falta": [],
+   "desenho": "cerealista",
+   "lote": {
+    "ocupa": [
+     "E2--217_-131"
+    ],
+    "poligono": [
+     [
+      -223.6,
+      -121.1
+     ],
+     [
+      -222.2,
+      -135.0
+     ],
+     [
+      -217.2,
+      -134.6
+     ],
+     [
+      -217.0,
+      -137.5
+     ],
+     [
+      -211.3,
+      -136.8
+     ],
+     [
+      -213.2,
+      -120.0
+     ]
+    ],
+    "curva": {
+     "canto": 0,
+     "raio": 3.4,
+     "n": 5
+    },
+    "frente": -1,
+    "pisos": [
+     4.0,
+     3.4
+    ],
+    "cor": "3A3D40",
+    "forte": "B9D531"
+   }
+  },
+  {
+   "id": "P07c",
+   "nome": "D'lliz",
+   "catalogo": [
+    "overture-fe9d5e08-f3a9-47ca-8284-c73b31567676"
+   ],
+   "endereco": "Av. Hildebrando de Lima, 518",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "parcial"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Sobrado de esquina com térreo vermelho e portas brancas estampadas"
+   ],
+   "ilustrativo": [
+    "Letreiro: nome do cadastro, porque a placa não ficou legível"
+   ],
+   "conflitos": [],
+   "falta": [
+    "Confirmar o ocupante do térreo vermelho"
+   ],
+   "desenho": "sobrado_vermelho",
+   "lote": {
+    "ocupa": [
+     "E2--216_-96",
+     "E2--216_-88"
+    ],
+    "poligono": [
+     [
+      -225.3,
+      -100.1
+     ],
+     [
+      -207.4,
+      -99.2
+     ],
+     [
+      -207.3,
+      -83.7
+     ],
+     [
+      -225.3,
+      -83.6
+     ]
+    ],
+    "frentes": [
+     0,
+     3
+    ],
+    "frente": 0,
+    "pisos": [
+     3.8,
+     3.0
+    ],
+    "cor": "C9C6BE",
+    "forte": "C8232C"
+   }
+  },
+  {
+   "id": "P07d",
+   "nome": "Prédio baixo roxo",
+   "catalogo": [],
+   "endereco": "Esquina noroeste da Hildebrando de Lima com a Horácio Lafer",
+   "situacao": {
+    "cadastral": "fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Térreo roxo com listras brancas no alto",
+    "Janela com grade"
+   ],
+   "ilustrativo": [],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "roxo",
+   "existente": "E2--252_-96",
+   "frente": 1,
+   "pisos": [
+    4.6
+   ],
+   "cor": "7A3FA0"
+  },
+  {
+   "id": "P08",
+   "nome": "Nova Senzala Restaurante",
+   "catalogo": [
+    "overture-06269059-2d17-4d1a-b1ce-1138fc11247a"
+   ],
+   "endereco": "Av. dos Autonomistas, 4843",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "parecia fechado na imagem; não é prova de encerramento",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Esquina de dois pavimentos",
+    "Mural azul-céu em cima, venezianas marrons",
+    "Térreo de placas claras, portas verdes com moldura branca",
+    "Consoles amarelos e telhado de cerâmica"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos",
+    "Desenho do mural"
+   ],
+   "conflitos": [],
+   "falta": [
+    "Situação atual do restaurante"
+   ],
+   "desenho": "senzala",
+   "explora": "restaurante",
+   "lote": {
+    "ocupa": [
+     "F4-43_369",
+     "F4-37_369"
+    ],
+    "poligono": [
+     [
+      46.9,
+      362.2
+     ],
+     [
+      45.5,
+      377.1
+     ],
+     [
+      32.4,
+      375.6
+     ],
+     [
+      34.1,
+      360.7
+     ]
+    ],
+    "curva": {
+     "canto": 1,
+     "raio": 2.6,
+     "n": 4
+    },
+    "frentes": [
+     0,
+     1
+    ],
+    "frente": 1,
+    "pisos": [
+     3.8,
+     3.2
+    ],
+    "telha": true,
+    "cor": "EDE9DF",
+    "forte": "1F6B45"
+   }
+  },
+  {
+   "id": "P08b",
+   "nome": "Loja de suplementos",
+   "catalogo": [],
+   "endereco": "Av. dos Autonomistas, vizinha do 4843",
+   "situacao": {
+    "cadastral": "fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Colunas de pedra marrom, letreiro preto, toldo verde"
+   ],
+   "ilustrativo": [
+    "Letreiro só com a categoria"
+   ],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "suplementos",
+   "existente": "F4-30_368",
+   "frente": 1,
+   "pisos": [
+    3.8,
+    3.0
+   ],
+   "cor": "6B4A35"
+  },
+  {
+   "id": "P08c",
+   "nome": "Frente do 4887",
+   "catalogo": [
+    "overture-d33793d7-cdf4-4c47-857a-af8c3ecd9e81"
+   ],
+   "endereco": "Av. dos Autonomistas, 4887",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Ripado horizontal bege em cima",
+    "Portas metálicas cinza-escuro embaixo"
+   ],
+   "ilustrativo": [],
+   "conflitos": [
+    "O mesmo número aparece para a Guru Motos"
+   ],
+   "falta": [],
+   "desenho": "ripado4887",
+   "existente": "F4-6_365",
+   "frente": 1,
+   "pisos": [
+    4.2,
+    3.6
+   ],
+   "cor": "CDB994"
+  },
+  {
+   "id": "P03-4903",
+   "nome": "Dallas Auto Moto Escola",
+   "catalogo": [
+    "overture-d72d0178-1be1-40f0-9687-3d6ada80dc2e"
+   ],
+   "endereco": "Av. dos Autonomistas, 4903",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "parcial"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Fileira cinza de dois pavimentos, grades nas janelas e placas pequenas de cores diferentes"
+   ],
+   "ilustrativo": [
+    "Cor e forma da placa"
+   ],
+   "conflitos": [],
+   "falta": [
+    "Foto de perto da placa"
+   ],
+   "desenho": "faixa",
+   "existente": "F4--12_361"
+  },
+  {
+   "id": "P03-4897",
+   "nome": "Restaurante e Lanchonete Ceará & Amigos",
+   "catalogo": [
+    "overture-7914956a-7837-4f61-abf2-6be781c74a14"
+   ],
+   "endereco": "Av. dos Autonomistas, 4897",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "parcial"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Fileira cinza de dois pavimentos, grades nas janelas e placas pequenas de cores diferentes"
+   ],
+   "ilustrativo": [
+    "Cor e forma da placa"
+   ],
+   "conflitos": [],
+   "falta": [
+    "Foto de perto da placa"
+   ],
+   "desenho": "faixa",
+   "existente": "F4--4_365"
+  },
+  {
+   "id": "P03-4909",
+   "nome": "Sp Osasco Assistência Técnica",
+   "catalogo": [
+    "overture-2a0dbae1-cceb-4883-add2-3ab5c8853d10"
+   ],
+   "endereco": "Av. dos Autonomistas, 4909",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "parcial"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Fileira cinza de dois pavimentos, grades nas janelas e placas pequenas de cores diferentes"
+   ],
+   "ilustrativo": [
+    "Cor e forma da placa"
+   ],
+   "conflitos": [],
+   "falta": [
+    "Foto de perto da placa"
+   ],
+   "desenho": "faixa",
+   "existente": "F4--25_360"
+  },
+  {
+   "id": "P09",
+   "nome": "Lavanderia Lavô",
+   "catalogo": [
+    "overture-50a5613a-21bc-4f0f-a79d-24579f12c910"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 155",
+   "situacao": {
+    "cadastral": "a verificar",
+    "operacional": "sem prova direta",
+    "visual": "não confirmada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2019-03",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [],
+   "ilustrativo": [
+    "Fachada inteira por categoria"
+   ],
+   "conflitos": [
+    "Na imagem de 2019 o número era um galpão vazio"
+   ],
+   "falta": [
+    "Foto atual da fachada"
+   ]
+  },
+  {
+   "id": "P12",
+   "nome": "Oxxo",
+   "catalogo": [
+    "osm-node-10655322396"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 324 / Av. Olavo Bilac",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "À esquerda do conjunto",
+    "Testeira vermelha com linha amarela, painéis brancos",
+    "Prédio espelhado atrás, com linha amarela",
+    "Lojas no térreo voltadas para um pátio de vagas",
+    "Muro baixo com jardineira e árvores na calçada"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos"
+   ],
+   "conflitos": [
+    "As bases dão ruas diferentes; as três lojas ficam no mesmo conjunto de esquina"
+   ],
+   "falta": [],
+   "desenho": "conjunto_oxxo",
+   "explora": "conveniencia",
+   "lote": {
+    "ocupa": [
+     "F3--79_46",
+     "F3--71_51",
+     "F3--61_46",
+     "F3--47_56",
+     "F3--58_55",
+     "F3--59_64",
+     "F3--45_64",
+     "F3--77_67"
+    ],
+    "poligono": [
+     [
+      -84.0,
+      51.3
+     ],
+     [
+      -71.4,
+      52.4
+     ],
+     [
+      -72.7,
+      66.2
+     ],
+     [
+      -85.3,
+      65.1
+     ]
+    ],
+    "frentes": [
+     0,
+     3
+    ],
+    "frente": 0,
+    "forte": "C8102E",
+    "pisos": [
+     4.2,
+     3.1,
+     3.1,
+     3.1
+    ],
+    "cor": "6E8791"
+   },
+   "patio": {
+    "face": 0,
+    "ate": 14.6,
+    "vagas": [
+     [
+      0.6,
+      12.4
+     ]
+    ],
+    "piso": "Asfalto",
+    "ocupa": 0.5,
+    "jardineira": [
+     0.4,
+     12.6
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "nome": "Swift",
+   "catalogo": [
+    "osm-node-10655322395"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 324 / Av. Olavo Bilac",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Centro do conjunto",
+    "Testeira amarela com letreiro vermelho e linha vermelha",
+    "Prédio espelhado atrás, com linha amarela",
+    "Lojas no térreo voltadas para um pátio de vagas",
+    "Muro baixo com jardineira e árvores na calçada"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos"
+   ],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "conjunto_swift",
+   "explora": "congelados",
+   "lote": {
+    "poligono": [
+     [
+      -71.4,
+      52.4
+     ],
+     [
+      -56.4,
+      53.7
+     ],
+     [
+      -57.7,
+      67.5
+     ],
+     [
+      -72.7,
+      66.2
+     ]
+    ],
+    "frentes": [
+     0
+    ],
+    "frente": 0,
+    "forte": "D5202A",
+    "pisos": [
+     4.2,
+     3.1,
+     3.1,
+     3.1
+    ],
+    "cor": "6E8791"
+   },
+   "patio": {
+    "face": 0,
+    "ate": 14.6,
+    "vagas": [
+     [
+      0.8,
+      9.6
+     ]
+    ],
+    "pcd": [
+     [
+      0.8,
+      1
+     ]
+    ],
+    "piso": "Asfalto",
+    "ocupa": 0.5,
+    "jardineira": [
+     0.0,
+     9.4
+    ],
+    "saida": 12.4
+   }
+  },
+  {
+   "id": "P11",
+   "nome": "Drogaria São Paulo",
+   "catalogo": [
+    "osm-node-10655322394"
+   ],
+   "endereco": "Av. Olavo Bilac, 256",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-02",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Direita do conjunto, na esquina",
+    "Testeira azul-clara e cinza",
+    "Prédio espelhado atrás, com linha amarela",
+    "Lojas no térreo voltadas para um pátio de vagas",
+    "Muro baixo com jardineira e árvores na calçada"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos"
+   ],
+   "conflitos": [
+    "Uma base dá Bilac 256 e outra dá Minhoto 324: mesmo conjunto de esquina"
+   ],
+   "falta": [],
+   "desenho": "conjunto_dsp",
+   "explora": "farmacia",
+   "lote": {
+    "poligono": [
+     [
+      -56.4,
+      53.7
+     ],
+     [
+      -41.2,
+      55.0
+     ],
+     [
+      -42.4,
+      68.8
+     ],
+     [
+      -57.7,
+      67.5
+     ]
+    ],
+    "frentes": [
+     0,
+     1
+    ],
+    "frente": 0,
+    "forte": "2E7FB8",
+    "pisos": [
+     4.2,
+     3.1,
+     3.1,
+     3.1
+    ],
+    "cor": "6E8791"
+   },
+   "patio": {
+    "face": 0,
+    "ate": 14.6,
+    "vagas": [
+     [
+      2.4,
+      14.8
+     ]
+    ],
+    "piso": "Asfalto",
+    "ocupa": 0.5,
+    "jardineira": [
+     1.6,
+     15.0
+    ]
+   }
+  },
+  {
+   "id": "P13",
+   "nome": "Minimercado Extra",
+   "catalogo": [
+    "osm-way-431476436"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 360",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Prédio baixo vermelho ao fundo de um estacionamento grande",
+    "Painel marrom com mural, letreiro pequeno",
+    "Vaga acessível, canteiro com palmeira na esquina",
+    "Abrigo de ônibus na calçada"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos",
+    "Desenho do mural",
+    "Traçado das vagas"
+   ],
+   "conflitos": [
+    "Extra Fácil e Minimercado Extra no mesmo número; ficou um só prédio e nenhum registro foi apagado",
+    "Dois volumes do cadastro aberto ficavam sobre o estacionamento visto na imagem e saíram do mapa"
+   ],
+   "falta": [
+    "Nome atual na placa"
+   ],
+   "desenho": "extra",
+   "explora": "mercado",
+   "existente": "F3--81_-14",
+   "tira": [
+    "F3--37_-1",
+    "F3--37_-10"
+   ],
+   "frente": 13,
+   "frentes": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "sala": [
+    5.5,
+    18.5
+   ],
+   "pisos": [
+    5.2
+   ],
+   "cor": "B3262B",
+   "forte": "B3262B",
+   "patio": {
+    "face": 13,
+    "ate": 29.5,
+    "filas": [
+     [
+      5.2,
+      10.4,
+      1.2,
+      25.2
+     ],
+     [
+      16.6,
+      21.8,
+      1.2,
+      25.2
+     ]
+    ],
+    "pcd": [
+     [
+      1.2,
+      1
+     ]
+    ],
+    "piso": "Asfalto",
+    "ocupa": 0.5,
+    "palmeiras": [
+     [
+      24.6,
+      27.2
+     ]
+    ],
+    "abrigo": [
+     8.5
+    ]
+   }
+  },
+  {
+   "id": "P14",
+   "nome": "Comércio de Ferragens KM18",
+   "catalogo": [
+    "overture-7a15a177-05f8-49f4-a3b6-7df54e33d86b"
+   ],
+   "endereco": "Av. Comandante Sampaio, 160",
+   "situacao": {
+    "cadastral": "a verificar",
+    "operacional": "sem prova direta",
+    "visual": "parcial"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2021-11",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Dois pavimentos com revestimento marrom",
+    "Marquise escura de concreto",
+    "Duas portas de rolo com grafite de círculos coloridos e porta estreita"
+   ],
+   "ilustrativo": [
+    "Interior: distribuição, móveis e produtos",
+    "Letreiro: nenhuma placa de ferragens apareceu na imagem"
+   ],
+   "conflitos": [
+    "Funcionamento não confirmado"
+   ],
+   "falta": [
+    "Foto atual da fachada"
+   ],
+   "desenho": "ferragens160",
+   "explora": "ferragens",
+   "sala": [
+    0.25,
+    5.8
+   ],
+   "existente": "F4-16_285",
+   "frente": 1,
+   "pisos": [
+    3.8,
+    3.0
+   ],
+   "cor": "6F4B36",
+   "forte": "D9622B"
+  },
+  {
+   "id": "P15",
+   "nome": "Salão Ponto Chic",
+   "catalogo": [
+    "overture-6685895a-c0a0-4488-a292-569cc5bb6268"
+   ],
+   "endereco": "Av. Hildebrando de Lima, 270",
+   "situacao": {
+    "cadastral": "a verificar",
+    "operacional": "sem prova direta",
+    "visual": "não confirmada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [],
+   "ilustrativo": [
+    "Fachada inteira por categoria",
+    "Interior: distribuição, móveis e produtos"
+   ],
+   "conflitos": [
+    "O mesmo telefone aparece na Hildebrando 270 e na Minhoto 449; nenhuma placa foi vista na 270"
+   ],
+   "falta": [
+    "Endereço correto"
+   ]
+  },
+  {
+   "id": "P16",
+   "nome": "Padaria Bella Jully",
+   "catalogo": [
+    "overture-84a2d5e4-ee7e-443d-b60c-eb20b4efc290"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 99",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2024-04",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Esquina de dois pavimentos",
+    "Testeira laranja só com a palavra Padaria, toldos pretos",
+    "Andar de cima branco com janelas gradeadas",
+    "Vaga coberta com testeira laranja ao lado"
+   ],
+   "ilustrativo": [
+    "Vitrine e balcão"
+   ],
+   "conflitos": [
+    "O nome Bella Jully não aparece na fachada"
+   ],
+   "falta": [
+    "Confirmar o nome"
+   ],
+   "desenho": "padaria99",
+   "existente": "F4--42_280",
+   "frente": 0,
+   "pisos": [
+    3.9,
+    3.0
+   ],
+   "cor": "F1EEE6",
+   "forte": "E9741C"
+  },
+  {
+   "id": "P17",
+   "nome": "Óticas Panin",
+   "catalogo": [],
+   "endereco": "R. Prof. José Azevedo Minhoto, 491",
+   "situacao": {
+    "cadastral": "candidato fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "não consultada"
+   },
+   "fontes": [
+    {
+     "tipo": "página",
+     "nome": "Diretório",
+     "url": "https://www.locaisdobrasil.com.br/encontre/otica/osasco-sp/otica-panin/651d52a80d4f04066500171b",
+     "consulta": "dossiê de 2026-12-24"
+    }
+   ],
+   "observado": [],
+   "ilustrativo": [],
+   "conflitos": [
+    "Sem coordenada segura: não foi colocada no mapa"
+   ],
+   "falta": [
+    "Coordenada e foto"
+   ]
+  },
+  {
+   "id": "P18",
+   "nome": "Oggi Sorvetes",
+   "catalogo": [
+    "overture-b9e051a9-a05b-4547-b602-39f78b81ef47"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 525",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Sobrado branco com letreiro magenta no térreo",
+    "Placa preta e verde da clínica no andar de cima",
+    "Muro vermelho baixo e estacionamento ao lado"
+   ],
+   "ilustrativo": [
+    "Balcão e mesas"
+   ],
+   "conflitos": [
+    "A coordenada da base ficava a mais de 200 m do número"
+   ],
+   "falta": [],
+   "desenho": "oggi",
+   "lote": {
+    "poligono": [
+     [
+      5.0,
+      -140.0
+     ],
+     [
+      5.8,
+      -149.6
+     ],
+     [
+      18.0,
+      -148.6
+     ],
+     [
+      17.2,
+      -139.0
+     ]
+    ],
+    "frentes": [
+     0,
+     1
+    ],
+    "frente": 0,
+    "pisos": [
+     3.8,
+     3.2
+    ],
+    "cor": "F2F0EA",
+    "forte": "D6217E"
+   },
+   "patio": {
+    "face": 0,
+    "ate": 5.4,
+    "vagas": [],
+    "piso": "Concreto",
+    "ocupa": 0
+   }
+  },
+  {
+   "id": "P18b",
+   "nome": "Km 18 Pet Shop e Clínica Veterinária",
+   "catalogo": [
+    "overture-58738a8e-78a4-4112-bbfd-7ea9fa64d6d4"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 533",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Prédio baixo branco com placa verde ao fundo do estacionamento, muro vermelho"
+   ],
+   "ilustrativo": [
+    "Medidas"
+   ],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "petclinica",
+   "lote": {
+    "poligono": [
+     [
+      16.6,
+      -151.4
+     ],
+     [
+      17.3,
+      -160.6
+     ],
+     [
+      25.0,
+      -160.0
+     ],
+     [
+      24.2,
+      -150.8
+     ]
+    ],
+    "frentes": [
+     0
+    ],
+    "frente": 0,
+    "pisos": [
+     3.9
+    ],
+    "cor": "F2F3EF",
+    "forte": "1E8A4C"
+   },
+   "patio": {
+    "face": 0,
+    "ate": 15.6,
+    "vagas": [
+     [
+      0.6,
+      8.6
+     ]
+    ],
+    "piso": "Concreto",
+    "ocupa": 0.6,
+    "muro": "B5322B"
+   }
+  },
+  {
+   "id": "P18c",
+   "nome": "Loja de autopeças",
+   "catalogo": [],
+   "endereco": "R. Prof. José Azevedo Minhoto, 508",
+   "situacao": {
+    "cadastral": "fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Testeira verde-limão e preta",
+    "Pátio coberto entre paredes",
+    "Torre branca de três andares atrás"
+   ],
+   "ilustrativo": [
+    "Letreiro só com a categoria"
+   ],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "autopecas508",
+   "existente": "F2-8_-131",
+   "frente": 0,
+   "pisos": [
+    5.0,
+    3.2,
+    3.2
+   ],
+   "cor": "E9E9E4",
+   "forte": "B7E11E"
+  },
+  {
+   "id": "P19",
+   "nome": "Rei do Óleo",
+   "catalogo": [],
+   "endereco": "",
+   "situacao": {
+    "cadastral": "candidato fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "não consultada"
+   },
+   "fontes": [],
+   "observado": [],
+   "ilustrativo": [],
+   "conflitos": [
+    "Sem coordenada segura: não foi colocado no mapa"
+   ],
+   "falta": [
+    "Endereço, coordenada e foto"
+   ]
+  },
+  {
+   "id": "P20",
+   "nome": "Panificadora La Florence",
+   "catalogo": [],
+   "endereco": "",
+   "situacao": {
+    "cadastral": "candidato fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "não consultada"
+   },
+   "fontes": [],
+   "observado": [],
+   "ilustrativo": [],
+   "conflitos": [
+    "Sem coordenada segura: não foi colocada no mapa"
+   ],
+   "falta": [
+    "Coordenada e foto"
+   ]
+  },
+  {
+   "id": "P21",
+   "nome": "Supermercado Tentação",
+   "catalogo": [],
+   "endereco": "",
+   "situacao": {
+    "cadastral": "candidato fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "não consultada"
+   },
+   "fontes": [],
+   "observado": [],
+   "ilustrativo": [],
+   "conflitos": [
+    "Sem coordenada segura: não foi colocado no mapa"
+   ],
+   "falta": [
+    "Coordenada e foto"
+   ]
+  },
+  {
+   "id": "E01",
+   "nome": "Drogasil",
+   "catalogo": [
+    "osm-way-654314444"
+   ],
+   "endereco": "R. Prof. José Azevedo Minhoto, 431 / Av. Hildebrando de Lima, 285",
+   "situacao": {
+    "cadastral": "confirmado",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Frente térrea larga, vermelha e cinza",
+    "Vagas em 45 graus no recuo, duas reservadas com cruz",
+    "Vizinho amarelo com placa preta"
+   ],
+   "ilustrativo": [
+    "Vitrines"
+   ],
+   "conflitos": [
+    "O catálogo dá Minhoto 431; a fachada vista fica na Hildebrando 285, no mesmo terreno de esquina"
+   ],
+   "falta": [],
+   "desenho": "drogasil",
+   "lote": {
+    "ocupa": [
+     "F2-3_-61",
+     "F2-3_-67",
+     "F2-13_-62"
+    ],
+    "poligono": [
+     [
+      -2.2,
+      -70.3
+     ],
+     [
+      17.6,
+      -68.6
+     ],
+     [
+      16.4,
+      -54.4
+     ],
+     [
+      -3.3,
+      -56.9
+     ]
+    ],
+    "frentes": [
+     0,
+     3
+    ],
+    "frente": 0,
+    "pisos": [
+     5.0
+    ],
+    "cor": "C9C9C6",
+    "forte": "C4143C"
+   },
+   "patio": {
+    "face": 0,
+    "ate": 9.6,
+    "vagas": [
+     [
+      0.6,
+      18.6
+     ]
+    ],
+    "pcd": [
+     [
+      10.4,
+      2
+     ]
+    ],
+    "piso": "Asfalto",
+    "ocupa": 0.55
+   }
+  },
+  {
+   "id": "E02",
+   "nome": "Loja amarela",
+   "catalogo": [],
+   "endereco": "Av. Hildebrando de Lima, 275",
+   "situacao": {
+    "cadastral": "fora do catálogo",
+    "operacional": "sem prova direta",
+    "visual": "observada"
+   },
+   "fontes": [
+    {
+     "tipo": "consulta visual",
+     "nome": "Google Street View",
+     "imagem": "2025-07",
+     "consulta": "2026-12-24",
+     "uso": "só observação; nenhuma imagem, textura ou malha copiada"
+    }
+   ],
+   "observado": [
+    "Frente amarela com placa preta e porta de vidro"
+   ],
+   "ilustrativo": [
+    "Placa sem o nome"
+   ],
+   "conflitos": [],
+   "falta": [],
+   "desenho": "amarela275",
+   "existente": "F2-20_-61",
+   "frente": 1,
+   "tira": [
+    "F2-24_-71"
+   ],
+   "pisos": [
+    5.0
+   ],
+   "cor": "D9A21B"
+  }
+ ]
+}

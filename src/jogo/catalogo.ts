@@ -15,6 +15,10 @@ export interface Local {
   evidencia?: { data: string | null; tipo: string } | null;
   nota?: string;
   interior?: string;
+  /** nomes que outras bases usam para o mesmo lugar */
+  outrosNomes?: string[];
+  /** fachada conferida em imagem de rua: o que foi visto e o que foi criado para o jogo */
+  referencia?: { unidade: string; visual: string; vista: string | null; observado: string[]; ilustrativo: string[]; conflitos: string[] };
   fontes: Fonte[];
 }
 export interface Rua { nome: string; at: [number, number]; linhas: [number, number][][] }
@@ -53,7 +57,7 @@ export function busca(c: Catalogo, termo: string, grupo: string | null, perto: [
   if (grupo !== "Ruas")
     for (const local of c.locais) {
       if (grupo && local.grupo !== grupo) continue;
-      const n = nota(local.nome, `${local.tipo} ${local.grupo} ${local.endereco ?? ""}`);
+      const n = nota(local.nome, `${local.tipo} ${local.outrosNomes?.join(" ") ?? ""} ${local.grupo} ${local.endereco ?? ""}`);
       if (n !== null) L.push({ a: { t: "local", local }, n, d: dist(local.at) });
     }
   return L.sort((x, y) => x.n - y.n || x.d - y.d).slice(0, limite).map((x) => x.a);

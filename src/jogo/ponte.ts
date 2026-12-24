@@ -25,7 +25,7 @@ export type Comando =
   | { t: "vivo" };
 
 /** Estados de BP_Pedestre, na ordem numérica usada pelo Unreal. */
-export const MOVIMENTOS = ["a pe", "montando", "pedalando", "desmontando"] as const;
+export const MOVIMENTOS = ["a pe", "montando", "pedalando", "desmontando", "sentado", "levantando"] as const;
 
 export interface Estado {
   /** metros a leste e ao norte do cruzamento Olavo Bilac × Minhoto */

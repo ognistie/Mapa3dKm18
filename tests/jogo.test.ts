@@ -24,6 +24,7 @@ describe("ponte entre o site e o Unreal", () => {
   });
   it("lê a bicicleta em km/h e aceita mensagens da versão anterior", () => {
     expect(le("e|0|0|0|0|936|1||Descer da bicicleta||430|2")).toMatchObject({ estado: { movimento: "pedalando", velocidade: expect.closeTo(15.48, 5) } });
+    expect(le("e|0|0|0|0|936|1|loja-1|Levantar||0|4")).toMatchObject({ estado: { movimento: "sentado", acao: "Levantar" } });
     expect(le("e|0|0|0|0|936|1||||210")).toMatchObject({ estado: { movimento: "a pe" } });
     expect(escreve({ t: "sens", valor: 1.25 })).toBe("sens|1.25");
     expect(escreve({ t: "calma", ligada: true })).toBe("calma|1");
@@ -62,6 +63,25 @@ describe("catálogo do recorte", () => {
     const ids = (l: { id: string }[]) => l.map((x) => x.id).sort();
     expect(ids(layout.locais)).toEqual(ids(c.locais));
     expect(ids(layout.interiores)).toEqual(ids(c.locais.filter((l) => l.interior)));
+  });
+  it("cadastro de referências separa o que foi visto do que foi criado", () => {
+    const r = JSON.parse(readFileSync("art/unreal/referencias.json", "utf8")).unidades as { id: string; catalogo: string[]; situacao: Record<string, string>; fontes: { nome: string; imagem?: string; consulta?: string }[]; observado: string[]; ilustrativo: string[]; conflitos: string[]; desenho?: string }[];
+    const todos = new Set(c.locais.flatMap((l) => [l.id, ...((l as { outrosIds?: string[] }).outrosIds ?? [])]));
+    expect(new Set(r.map((u) => u.id)).size).toBe(r.length);
+    for (const u of r) {
+      for (const id of u.catalogo) expect(todos.has(id), `${u.id} ${id}`).toBe(true);
+      expect(Object.keys(u.situacao).sort()).toEqual(["cadastral", "operacional", "visual"]);
+      if (u.situacao.visual === "observada") {
+        expect(u.observado.length, u.id).toBeGreaterThan(0);
+        expect(u.fontes.some((f) => /^\d{4}-\d\d$/.test(f.imagem ?? "")), u.id).toBe(true);
+      }
+      if (/não (confirmada|consultada)/.test(u.situacao.visual)) expect(u.conflitos.length, u.id).toBeGreaterThan(0);
+      expect(u.situacao.operacional).not.toBe("aberto");
+    }
+  });
+  it("a B2 é loja de roupas e continua encontrada pelo nome da base", () => {
+    const b2 = busca(c, "surf shop", null, [0, 0])[0];
+    expect(b2.t === "local" && [b2.local.nome, b2.local.tipo, b2.local.interior]).toEqual(["B2 Outlet", "Roupas", "roupas"]);
   });
   it("cobre o bairro em setores estáveis, com limite, bicicletas e circuitos", () => {
     expect(layout.setores).toHaveLength(48);

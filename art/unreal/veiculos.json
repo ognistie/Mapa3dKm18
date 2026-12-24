@@ -1,4 +1,22 @@
 {
+ "frota": {
+  "HatchRedondo": 5,
+  "Hatch": 5,
+  "HatchQuadrado": 4,
+  "HatchAntigo": 4,
+  "SedanCompacto": 4,
+  "HatchAlto": 3,
+  "Compacto": 3,
+  "Sedan": 3,
+  "SedanAntigo": 3,
+  "Picape": 4,
+  "Crossover": 2,
+  "SUV": 2,
+  "Perua": 1,
+  "Minivan": 1,
+  "PicapeDupla": 1,
+  "SUVGrande": 1
+ },
  "carros": {
   "Hatch": {
    "x": [
@@ -153,6 +171,50 @@
    "aro": 1,
    "comp": 4.96,
    "larg": 2.21
+  },
+  "HatchQuadrado": {
+   "x": [
+    -1.199,
+    1.199
+   ],
+   "y": 0.74,
+   "r": 0.275,
+   "aro": 2,
+   "comp": 3.73,
+   "larg": 1.89
+  },
+  "HatchRedondo": {
+   "x": [
+    -1.175,
+    1.213
+   ],
+   "y": 0.774,
+   "r": 0.285,
+   "aro": 2,
+   "comp": 3.83,
+   "larg": 1.95
+  },
+  "HatchAlto": {
+   "x": [
+    -1.266,
+    1.286
+   ],
+   "y": 0.821,
+   "r": 0.315,
+   "aro": 0,
+   "comp": 4.06,
+   "larg": 2.05
+  },
+  "SedanCompacto": {
+   "x": [
+    -1.31,
+    1.227
+   ],
+   "y": 0.793,
+   "r": 0.295,
+   "aro": 2,
+   "comp": 4.2,
+   "larg": 1.99
   }
  },
  "motos": {

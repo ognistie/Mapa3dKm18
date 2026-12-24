@@ -2,17 +2,19 @@
 Eixos da sala: u ao longo da frente, v para dentro. put(modulo, u, v, giro): giro 0 olha para a rua, +90 olha para +u, -90 para -u."""
 import math, numpy as np
 from math import pi
-TIPOS = {"Legiao Rock'n Beer": "bar", "Swift": "congelados", "Drogaria São Paulo": "farmacia", "Oxxo": "conveniencia", "Minimercado Extra": "mercado", "Salão Ponto Chic": "salao", "B2 Surf Shop Outlet": "surfe", "Drogaria Comandante Sampaio": "farmacia", "The Pet": "pet", "Comércio de Ferragens KM18 LTDA": "ferragens", "Nova Senzala Restaurante": "restaurante"}
+TIPOS = {"Legiao Rock'n Beer": "bar", "Swift": "congelados", "Drogaria São Paulo": "farmacia", "Oxxo": "conveniencia", "Minimercado Extra": "mercado", "Salão Ponto Chic": "salao", "B2 Surf Shop Outlet": "roupas", "Drogaria Comandante Sampaio": "farmacia", "The Pet": "pet", "Comércio de Ferragens KM18 LTDA": "ferragens", "Nova Senzala Restaurante": "restaurante"}
 # cor do letreiro (hex), piso, parede; aproximacao visual, sem logotipos
-COR = dict(bar=("17191B", "Madeira", (.30, .13, .09)), congelados=("A5121C", "Porcelanato", (.86, .86, .85)), farmacia=("0B3C7D", "Porcelanato", (.87, .88, .89)), conveniencia=("B0101F", "Porcelanato", (.88, .86, .80)), mercado=("B5282A", "Porcelanato", (.86, .85, .80)), salao=("6B2737", "Porcelanato", (.84, .78, .74)), surfe=("0E5A6B", "Madeira", (.88, .87, .83)), pet=("2F6B4F", "Porcelanato", (.86, .88, .82)), ferragens=("D9622B", "Porcelanato", (.86, .85, .82)), restaurante=("7A2E1D", "Porcelanato", (.88, .80, .66)))
+COR = dict(bar=("17191B", "Madeira", (.30, .13, .09)), congelados=("A5121C", "Porcelanato", (.86, .86, .85)), farmacia=("0B3C7D", "Porcelanato", (.87, .88, .89)), conveniencia=("B0101F", "Porcelanato", (.88, .86, .80)), mercado=("B5282A", "Porcelanato", (.86, .85, .80)), salao=("6B2737", "Porcelanato", (.84, .78, .74)), surfe=("0E5A6B", "Madeira", (.88, .87, .83)), pet=("2F6B4F", "Porcelanato", (.86, .88, .82)), ferragens=("D9622B", "Porcelanato", (.86, .85, .82)), roupas=("17408F", "Porcelanato", (.89, .88, .85)), moveis=("17181A", "Madeira", (.87, .84, .79)), construcao=("E8641B", "Porcelanato", (.88, .87, .83)), restaurante=("7A2E1D", "Porcelanato", (.88, .80, .66)))
 ALTO = 3.0
 def sala(l, dentro):
     """Maior retangulo encostado numa testada que cabe no lote."""
     best = None; q = l["q"]
+    ref = l.get("ref"); lim = ref and ref.get("sala")
     for i, ln, d, n in l["fr"]:
+        if ref and i != l["_prin"]: continue
         a, b = np.array(q[i]), np.array(q[(i + 1) % len(q)]); t = (b - a) / ln; n = np.array(n)
-        for u0 in np.arange(.25, max(.3, ln - 5), .5):
-            for u1 in np.arange(min(ln - .25, u0 + 13), u0 + 5.5, -.5):
+        for u0 in (lim[0],) if lim else np.arange(.25, max(.3, ln - 5), .5):
+            for u1 in (lim[1],) if lim else np.arange(min(ln - .25, u0 + 13), u0 + 5.5, -.5):
                 for p in np.arange(12, 4.4, -.5):
                     if best and (u1 - u0) * p <= best[0]: break
                     if all(dentro(tuple(a + t * u - n * v), q) for u in np.linspace(u0, u1, 9) for v in np.linspace(.2, p + .2, 9)): best = ((u1 - u0) * p, i, float(u0), float(u1), float(p)); break
@@ -35,13 +37,20 @@ def casca(m, l, W, Parede):
         K = Parede(m, W.P(a, 0, -b)[:2], W.P(c, 0, -d)[:2], W.z)
         if b == d == F: K.v = [(u1 - v[1], u1 - v[0], v[2], v[3]) for v in W.abertos]; K.abertos = list(K.v)
         mat = "Tijolo" if l["explora"] == "bar" and b != d else "PinturaInterna"; K.muro(z, ALTO, mat, (.8, .8, .8) if mat == "Tijolo" else cor, 0., prof=.0); K.caixa(0, K.l, z, .13, 0, .014, "Granito" if piso != "Madeira" else "Madeira", furos=b == d == F)
-        if l["explora"] in ("congelados", "farmacia", "conveniencia", "mercado", "surfe", "pet", "ferragens") and b != d or (b == d == p and l["explora"] != "bar"): K.caixa(0, K.l, 2.52, 2.98, 0, .02, "Letreiro", W.forte)
+        if l["explora"] in ("congelados", "farmacia", "conveniencia", "mercado", "roupas", "construcao", "pet", "ferragens") and b != d or (b == d == p and l["explora"] != "bar"): K.caixa(0, K.l, 2.52, 2.98, 0, .02, "Letreiro", W.forte)
+OBJETO = dict(farmacia=("Caixa", "Caixa de remédio genérica"), roupas=("Tenis", "Tênis genérico"), construcao=("Lata", "Lata de tinta genérica"), ferragens=("Lata", "Lata de tinta genérica"), pet=("Bola", "Bola para cachorro"), moveis=("Vaso", "Vaso de cerâmica"), congelados=("Caixa", "Caixa de congelado genérica"), mercado=("Pote", "Pote de conserva genérico"), conveniencia=("Pote", "Pote de conserva genérico"))
 def mobilia(l, W, G):
     """Devolve moveis, luzes, pessoas e pontos de interacao em coordenadas do mundo."""
     s, tipo = l["sala"], l["explora"]; u0, u1, p = s["u0"], s["u1"], s["p"]; w = u1 - u0; ud = vaos(s)[porta(s)]; I, LZ, PE, PT = [], [], [], []; giro = lambda g: math.degrees(W.yaw + g)
     def put(n, u, v, g=0., z=.03, e=1.): x = W.P(u, z, -v); I.append(["SM_" + n, *[round(k, 3) for k in x], round(giro(g), 2), e])
     def pessoa(u, v, g, papel): x = W.P(u, .03, -v); PE.append(dict(x=round(x[0], 3), y=round(x[1], 3), z=round(x[2], 3), yaw=round(giro(g), 1), papel=papel))
     def ponto(tp, u, v, z, texto, titulo="", corpo=""): x = W.P(u, z, -v); PT.append(dict(tipo=tp, x=round(x[0], 3), y=round(x[1], 3), z=round(x[2], 3), texto=texto, titulo=titulo, corpo=corpo))
+    def senta(u, v, g, a, b, frente=1):
+        """assento de um movel posto em (u, v, g): (a, b) no eixo do movel; quem senta olha para +y do movel, ou -y"""
+        x = W.P(u + a * math.cos(g) - b * math.sin(g), .03, -(v + a * math.sin(g) + b * math.cos(g))); PT.append(dict(tipo="senta", x=round(x[0], 3), y=round(x[1], 3), z=round(x[2], 3), yaw=round(giro(g) + 90 * frente, 2), texto="Sentar", titulo="", corpo=""))
+    def objeto(u, v):
+        """um unico objeto por loja: sai da coluna, e examinado e volta para o mesmo lugar"""
+        o, nome = OBJETO[tipo]; put("Movel_Mostruario", u, v); x = W.P(u, .94, -v); PT.append(dict(tipo="objeto", malha="SM_Movel_Obj_" + o, x=round(x[0], 3), y=round(x[1], 3), z=round(x[2], 3), yaw=round(giro(0), 2), texto="Examinar", titulo=nome, corpo="Objeto sem marca, criado para o jogo. Aperte E outra vez para devolver."))
     def geladeira(u, v, g):
         put("Movel_Geladeira", u, v, g); c, k = math.cos(g), math.sin(g); du, dn = -.37 * c - .30 * k, -.37 * k + .30 * -c; x = W.P(u + du, .03, -v - dn if False else -(v) + (-.37 * k - .30 * c) * -1)
         x = W.P(u + (-.37 * c + .30 * k), .03, -v + (.37 * k + .30 * c)); PT.append(dict(tipo="porta", x=round(x[0], 3), y=round(x[1], 3), z=round(x[2], 3), yaw=round(giro(g), 2), texto="Abrir geladeira", titulo="", corpo=""))
@@ -65,21 +74,32 @@ def mobilia(l, W, G):
         n = max(2, int((p - 4.6) / 1.5))
         for lado, uu, g in (("esq", u0, pi / 2), ("dir", u1, -pi / 2)):
             for i in range(n): v = 3.2 + 1.5 * i; k = 1 if lado == "esq" else -1; put("Movel_Espelho", uu + k * .07, v, g); put("Movel_CadeiraSalao", uu + k * 1.15, v, g + pi)
-        parede("fundo", "Movel_Lavatorio", 1.0, .75, u0 + .4, u0 + w * .55); parede("fundo", "Movel_Prateleira", 1.22, .24, u0 + w * .6, u1 - .1); put("Movel_Sofa", u0 + .5, 1.6, pi / 2); put("Movel_Caixa", u1 - 1.5, 1.7, 0); pessoa(u1 - 1.5, 2.4, 0, "atendente"); pessoa(u0 + 2.0, 3.9, pi / 2 + pi, "atendente"); ponto("balcao", u1 - 1.5, 1.7, 1.1, "Ver dados do salão"); luz = (4000, 1500)
+        parede("fundo", "Movel_Lavatorio", 1.0, .75, u0 + .4, u0 + w * .55); parede("fundo", "Movel_Prateleira", 1.22, .24, u0 + w * .6, u1 - .1); put("Movel_Sofa", u0 + .5, 1.6, pi / 2); put("Movel_Caixa", u1 - 1.5, 1.7, 0); pessoa(u1 - 1.5, 2.4, 0, "atendente"); pessoa(u0 + 2.0, 3.9, pi / 2 + pi, "atendente"); senta(u0 + .5, 1.6, pi / 2, 0, -.08, -1); ponto("balcao", u1 - 1.5, 1.7, 1.1, "Ver dados do salão"); luz = (4000, 1500)
     elif tipo == "restaurante":
         put("Movel_Buffet", u0 + w / 2 - .2, p - 1.5, 0); parede("dir", "Movel_Geladeira", .79, .36, p - 2.6, p - .4, gel); put("Movel_Caixa", u1 - 1.2, 1.6, -pi / 2); pessoa(u1 - .5, 1.6, -pi / 2, "atendente"); pessoa(u0 + w / 2, p - .55, 0, "atendente"); ponto("balcao", u1 - 1.2, 1.6, 1.1, "Ver dados do restaurante"); ponto("info", u0 + w / 2 - .2, p - 1.7, 1.1, "Ver o bufê", "Bufê", "Pratos genéricos, criados para o jogo. O cardápio e os preços reais não foram verificados.")
         for i in range(max(1, int((w - .8) / 1.95))):
             for j in range(max(1, int((p - 3.4) / 2.0))):
                 u, v = u0 + 1.15 + 1.95 * i, 1.5 + 2.0 * j
-                if abs(u - ud) > 1.2 and u < u1 - 2.0: put("Movel_MesaRest", u, v, 0)
+                if abs(u - ud) > 1.2 and u < u1 - 2.0: put("Movel_MesaRest", u, v, 0); senta(u, v, 0, -.3, -.64); senta(u, v, 0, .3, .64, -1)
         [put("Movel_Quadro", u0 + .03, 1.6 + i * 1.8, pi / 2, 1.75) for i in range(int((p - 2) / 1.8))]; pessoa(u0 + 2.0, 2.5, .4, "cliente"); luz = (3400, 1500)
+    elif tipo == "moveis":                                              # ambientes montados, com corredor livre da porta ate o fundo
+        k = 1 if u1 - ud > ud - u0 else -1; put("Movel_Balcao", ud, p - 1.6, 0, e=.9); pessoa(ud + .3, p - .8, 0, "atendente"); ponto("balcao", ud, p - 1.6, 1.1, "Ver dados da loja"); parede("fundo", "Movel_PainelTV", 2.0, .2, u0 + .2, ud - 1.4); parede("fundo", "Movel_PainelTV", 2.0, .2, ud + 1.4, u1 - .2); i = 0
+        for a, b in ((u0, ud - .95), (ud + .95, u1)):
+            for v in np.arange(1.9, p - 2.6, 2.7):
+                if b - a < 2.6: put("Movel_SalaJantar" if b - a > 1.9 else "Movel_Sofa", (a + b) / 2, v, pi / 2 if b - a < 2.3 else 0); i += 1; continue
+                n = max(1, int((b - a) / 3.4))
+                for j in range(n): c = a + (b - a) * (j + .5) / n; put(("Movel_SalaEstar", "Movel_SalaJantar")[i % 2], c, v, 0); [senta(c, v, 0, *k) for k in (((-.42, -.74), (.42, .74, -1)) if i % 2 else ((-.67, .32, -1), (.67, .32, -1)))]; put("Movel_Pendente", c, v + (.0 if i % 2 else -.5), 0, ALTO); i += 1
+        [put("Movel_Quadro", u0 + .03, 1.8 + 2.4 * j, pi / 2, 1.75) for j in range(int((p - 2) / 2.4))]; [put("Movel_Quadro", u1 - .03, 1.8 + 2.4 * j, -pi / 2, 1.75) for j in range(int((p - 2) / 2.4))]; objeto(min(u1 - .5, max(u0 + .5, ud + k * 1.5)), .75); pessoa(ud - k * .5, 2.6, .5, "cliente"); ponto("info", u0 + 1.6, 1.9, 1., "Ver ambiente", "Ambiente montado", "Móveis genéricos, criados para o jogo. Modelos, preços e arranjo da loja real não foram verificados."); luz = (3300, 1700)
     else:
         lado = 1 if u1 - ud > ud - u0 else -1; uc = ud + lado * 2.55                     # caixa ao lado da porta
-        uc = min(u1 - 1.0, max(u0 + 1.0, uc)); put("Movel_Caixa", uc, 2.0, lado * -pi / 2); put("Movel_Cesta", ud - lado * 1.5, .9); pessoa(uc + lado * .75, 2.0, lado * -pi / 2, "atendente"); ponto("balcao", uc, 2.0, 1.1, "Ver dados da loja")
+        uc = min(u1 - 1.0, max(u0 + 1.0, uc)); put("Movel_Caixa", uc, 2.0, lado * -pi / 2); put("Movel_Cesta", ud - lado * 1.5, .9); pessoa(uc + lado * .75, 2.0, lado * -pi / 2, "atendente"); ponto("balcao", uc, 2.0, 1.1, "Ver dados da loja"); objeto(min(u1 - .5, max(u0 + .5, ud - lado * 1.35)), 2.0)
         if tipo == "farmacia":
             parede("fundo", "Movel_Remedios", 1.22, .19, u0 + .2, u1 - .2); parede("fundo", "Movel_Balcao", 2.04, 1.75, u0 + .3, u1 - 1.4); pessoa(u0 + w * .4, p - .95, 0, "farmacêutico"); ponto("balcao", u0 + w * .4, p - 1.75, 1.1, "Ver dados da farmácia"); parede("esq", "Movel_Prateleira", 1.22, .23, 1.0, p - 2.4); parede("dir", "Movel_Prateleira", 1.22, .23, 3.4 if lado > 0 else 1.0, p - 2.4); g_, va, vb = ("Higiene",), 3.7, p - 3.0
-        elif tipo == "surfe":
-            parede("fundo", "Movel_Pranchas", 2.05, .34, u0 + .2, u1 - .2); parede("esq", "Movel_Tenis", 1.22, .22, 1.2 if lado > 0 else 3.4, p - .9); parede("dir", "Movel_Tenis", 1.22, .22, 3.4 if lado > 0 else 1.2, p - .9); put("Movel_Manequim", ud - lado * 2.1, .75, 0); put("Movel_Sombra", ud - lado * 3.0, .95, 0) if ud - lado * 3.9 > u0 or lado < 0 else None; g_, va, vb = ("Arara", "MesaCamisas"), 2.6, p - 1.0
+        elif tipo == "roupas":                                         # jeans na parede do fundo, provadores no canto, manequins na vitrine
+            np_ = 2; parede("fundo", "Movel_JeansParede", 1.22, .23, *((u0 + .2, u1 - .3 - 1.16 * np_) if lado > 0 else (u0 + .3 + 1.16 * np_, u1 - .2))); [put("Movel_Provador", (u1 - .75 - 1.14 * i) if lado > 0 else (u0 + .75 + 1.14 * i), p - .58) for i in range(np_)]
+            parede("esq", "Movel_JeansParede", 1.22, .23, 1.2 if lado > 0 else 3.4, p - 1.4); parede("dir", "Movel_Tenis", 1.22, .22, 3.4 if lado > 0 else 1.2, p - 1.4); U_ = [u for u in np.arange(u0 + .7, u1 - .4, .95) if abs(u - ud) > 1.7]; [put("Movel_Manequim" + "ABCD"[i % 4], u, .72, .2 * math.sin(i * 2)) for i, u in enumerate(U_)]; g_, va, vb = ("Arara", "MesaCamisas"), 2.7, p - 1.5
+        elif tipo == "construcao":
+            parede("fundo", "Movel_Ferramentas", 1.22, .06, u0 + .2, u1 - .2); parede("esq", "Movel_Pisos", 1.24, .22, 1.2 if lado > 0 else 3.4, p - .9); parede("dir", "Movel_Hidraulica", 1.24, .22, 3.4 if lado > 0 else 1.2, p - .9); put("Movel_Sacaria", ud - lado * 2.9, 1.4, pi / 2); put("Movel_CarroPrancha", ud - lado * 4.3, 1.3, .3); g_, va, vb = ("Tintas",), 3.2, p - 1.6
         elif tipo == "pet":
             parede("fundo", "Movel_Racao", 1.25, .33, u0 + .2, u1 - .2); parede("esq", "Movel_Racao", 1.25, .33, 1.2 if lado > 0 else 3.4, p - .9); parede("dir", "Movel_Prateleira", 1.22, .23, 3.4 if lado > 0 else 1.2, p - .9); put("Movel_Caminhas", ud - lado * 2.2, 1.1, 0); g_, va, vb = ("Gondola_Higiene",), 3.0, p - 1.2
         elif tipo == "ferragens":
@@ -96,8 +116,8 @@ def mobilia(l, W, G):
                 v = va + 1.0 + 1.95 * j
                 if v + .95 > vb + .3: continue
                 if g_[0] == "Freezer": put("Movel_Freezer", u, v, pi / 2); put("Movel_FreezerTampa_Transp", u, v, pi / 2)
-                elif tipo == "ferragens": put("Movel_Tintas", u - .21, v, -pi / 2); put("Movel_Tintas", u + .21, v, pi / 2)
-                elif tipo in ("surfe", "pet"): put("Movel_" + g_[(i + j) % len(g_)], u, v, pi / 2)
+                elif tipo in ("ferragens", "construcao"): b_ = "Movel_" + ("Tintas", "Pisos", "Hidraulica", "Ferramentas")[i % 4 if tipo == "construcao" else 0]; put("Movel_Tintas", u - .21, v, -pi / 2); put(b_, u + .21, v, pi / 2)
+                elif tipo in ("roupas", "pet"): put("Movel_" + g_[(i + j) % len(g_)], u, v, pi / 2)
                 else: put("Movel_Gondola_" + g_[i % len(g_)], u, v, pi / 2)
         pessoa(u0 + 1.35, p * .55, pi / 2 + pi, "cliente"); ponto("info", u0 + w / 2 - (nc - 1) / 2 * 2.35, va + 1.0, 1.2, "Ver produtos", "Produtos genéricos", "Embalagens sem marca, criadas para o jogo. Este interior é ilustrativo e não representa o estoque nem o arranjo da loja real."); luz = (4600, 2100)
     nx, ny = max(1, round(w / 4)), max(1, round(p / 4))

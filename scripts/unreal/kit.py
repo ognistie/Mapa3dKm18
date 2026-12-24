@@ -240,8 +240,8 @@ def freio(m, dx=.008):
     for f, mt, sm in zip(m.f, m.m, m.sm):
         if mt == k: g.face([(m.v[i][0] + dx, m.v[i][1] * 1.004, m.v[i][2]) for i in f], "LuzFreio", smooth=sm)
     return g
-for _n, _f in _carros.MODELOS.items():                               # parado: peca unica; em movimento: corpo sem rodas, rodas e luz de freio
-    KIT[_n] = _f(); _m = _f(rodas_=False); _b = _n.replace("SM_Carro_", ""); KIT["SM_CarroM_" + _b] = _m; KIT["SM_Freio_" + _b] = freio(_m)
+for _i, (_n, _f) in enumerate(_carros.MODELOS.items()):               # parado: peca unica; em movimento: corpo sem rodas, rodas e luz de freio
+    KIT[_n] = _f(); _m = _f(rodas_=False, motorista=_i + 1); _b = _n.replace("SM_Carro_", ""); KIT["SM_CarroM_" + _b] = _m; KIT["SM_Freio_" + _b] = freio(_m)
 for _a in range(3):
     for _s in (1, -1): _r = Malha(); _carros.roda(_r, 0, 0, _s, .33, _a); _r.v = [(x, y, z - .33) for x, y, z in _r.v]; KIT[f"SM_Roda_Carro_{_a}_{'E' if _s > 0 else 'D'}"] = _r
 import moto as _motos
@@ -249,7 +249,7 @@ for _n, _f in _motos.MOTOS.items(): KIT[f"SM_Moto_{_n}_Parada"] = _motos.parada(
 for _a in (0, 1): KIT[f"SM_Roda_Moto_{_a}"] = _motos.roda_moto(bool(_a))
 def _inf(m): return dict(m.info, comp=round(max(v[0] for v in m.v) - min(v[0] for v in m.v), 2), larg=round(max(abs(v[1]) for v in m.v) * 2, 2))
 if __name__ == "__main__":
-    import json; json.dump(dict(carros={n.replace("SM_Carro_", ""): _inf(f()) for n, f in _carros.MODELOS.items()}, motos={n: _inf(f()) for n, f in _motos.MOTOS.items()}), open(ROOT + "/veiculos.json", "w"), indent=1)
+    import json; json.dump(dict(frota=_carros.FROTA, carros={n.replace("SM_Carro_", ""): _inf(f()) for n, f in _carros.MODELOS.items()}, motos={n: _inf(f()) for n, f in _motos.MOTOS.items()}), open(ROOT + "/veiculos.json", "w"), indent=1)
 import moveis; KIT.update(moveis.MOVEIS)
 @kit("SM_Onibus")
 def _(m):

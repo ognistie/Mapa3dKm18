@@ -67,6 +67,10 @@
 .hud-ficha summary { cursor: pointer; display: flex; align-items: center; gap: 8px; color: #d3dbd7; border-radius: 5px; }
 .hud-ficha details :is(ul, p) { margin-top: 10px; color: var(--fraco); }
 .hud-ficha details li { display: flex; justify-content: space-between; padding: 2px 0; }
+.hud-ficha .hud-fachada h3 { margin-top: 12px; color: var(--papel); font-size: 12.5px; font-weight: 600; }
+.hud-ficha .hud-fachada ul { margin-top: 4px; padding-left: 16px; list-style: disc; }
+.hud-ficha .hud-fachada li { display: list-item; padding: 1px 0; }
+.hud-ficha .hud-fachada + details { margin-top: 12px; }
 .hud-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--fraco); flex: none; }
 .hud-ponto.confirmado { background: #6cc08b; }
 .hud-ponto.provavel { background: #7fb6e6; }

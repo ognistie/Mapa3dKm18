@@ -1,6 +1,6 @@
 # KM 18 no Unreal Engine
 
-Estado em 23/12/2026. É um jogo de navegador que roda neste computador: o Unreal desenha o mundo e a página mostra o vídeo, com a interface por cima. Nada é publicado na internet.
+Estado em 24/12/2026. É um jogo de navegador que roda neste computador: o Unreal desenha o mundo e a página mostra o vídeo, com a interface por cima. Nada é publicado na internet.
 
 ## Quem faz o quê
 
@@ -28,6 +28,8 @@ Requisitos: Windows, Unreal Engine 5.9 e placa compatível com DirectX 12. Num c
 | Olhar ou girar a câmera | arrastar com o mouse |
 | Zoom | roda do mouse |
 | Interagir ou abrir a ficha do local | E |
+| Examinar um objeto e devolver | E, e E de novo |
+| Sentar e levantar | E, e E de novo (ou andar) |
 | Subir ou descer da bicicleta | E, perto dela |
 | Pedalar / acelerar / frear | WASD / Shift / Espaço |
 | Destravar a pessoa | R: volta ao último ponto livre |
@@ -43,34 +45,53 @@ Em `art/unreal/entrega/`, gravadas na página, com o jogo rodando de verdade:
 
 | Arquivo | Mostra |
 |---|---|
-| `video-1-caminhada-entre-setores.mp4` | 82 s contínuos por quatro ruas: Licínio de Castro, Autonomistas, Alexandre Baptistone e Comandante Sampaio |
-| `video-2-entrar-e-sair-das-lojas.mp4` | B2 Surf Shop e Drogaria Comandante Sampaio |
+| `video-1-caminhada-entre-setores.mp4` | 68 s contínuos por quatro ruas: Licínio de Castro, Autonomistas, Alexandre Baptistone e Comandante Sampaio |
+| `video-2-entrar-e-sair-das-lojas.mp4` | B2 Outlet e Drogaria Comandante Sampaio |
 | `video-3-fachadas-e-produtos.mp4` | Nova Senzala, Ferragens KM18 e The Pet |
 | `video-4-bicicleta.mp4` | subir, pedalar a 27 km/h, frear, fazer a curva e descer |
 | `video-5-bairro-de-cima.mp4` | o bairro inteiro e o entorno |
-| `video-6-noite.mp4` | do fim da tarde à noite |
-| `lojas-no-navegador.jpg` | as 11 lojas por dentro |
+| `video-6-noite.mp4` | do fim da tarde à noite, sem corte |
+| `video-7-da-b2-ate-dentro-da-joli.mp4` | 79 s contínuos: B2 Outlet, drogaria, travessia da avenida e interior da Joli |
+| `video-8-sentar-e-examinar.mp4` | examinar e devolver objetos, sentar e levantar, em lojas e num banco de rua |
+| `lojas-no-navegador.jpg` | as 13 lojas por dentro |
 | `antes-depois-dia.jpg`, `antes-depois-noite.jpg` | mesmas nove câmeras de antes, antes à esquerda |
 | `passeio.mp4` | etapa anterior, para comparação |
 
-Nas câmeras antigas, todas no núcleo, a mudança é pequena: alguns prédios trocaram de forma porque a base de contornos cresceu. O ganho desta etapa está na área nova.
+Fachadas antes e depois, com a mesma câmera e a mesma luz. São capturas do editor do Unreal, sem retoque:
+
+![Antes e depois, parte 1](imagens/fachadas-antes-depois-1.jpg)
+![Antes e depois, parte 2](imagens/fachadas-antes-depois-2.jpg)
 
 | Categoria | O que mudou | O que ainda falta |
 |---|---|---|
-| Edificações | bairro inteiro com fachadas, portões, telhados e comércio | fora do núcleo são geradas por regra; empenas cegas lisas |
+| Edificações | bairro inteiro com fachadas, portões, telhados e comércio | fora das 29 unidades desenhadas por referência, são geradas por regra; empenas cegas lisas |
 | Ruas e calçadas | 49 km de calçada e circulação contínua entre setores | borda irregular entre piso e grama em terrenos abertos |
 | Entorno | quadras e ruas no horizonte, no lugar de casas soltas | é ilustrativo |
 | Pessoas | quatro corpos, rosto, roupas trocáveis e pedalada com mãos e pés presos | cabelo simples de perto |
-| Veículos | 14 carros e 6 motos, com rodas, freio e piloto | carros sem interior nem motorista |
+| Veículos | 18 carros e 6 motos, com rodas, freio, piloto e motorista | motorista igual em todos; bancos simples |
 | Estação | frente da Autonomistas com largo e estacionamento | volume aproximado, sem interior |
 
 ## Lojas em que dá para entrar
 
-São 11: Legião Rock'n Beer, Drogaria São Paulo, Minimercado Extra, Oxxo, Swift e Salão Ponto Chic, no núcleo; Drogaria Comandante Sampaio, B2 Surf Shop Outlet, Comércio de Ferragens KM18, The Pet e Nova Senzala Restaurante, na Autonomistas e nas ruas vizinhas. Cada interior é um nível separado, carregado na primeira aproximação e depois só escondido ou mostrado: descarregar e voltar deixava a loja vazia. **Todos os interiores são ilustrativos**, e a ficha diz isso. Os letreiros usam o nome e cores aproximadas, sem logotipos e sem indicar parceria.
+São 13: Legião Rock'n Beer, Drogaria São Paulo, Minimercado Extra, Oxxo, Swift e Salão Ponto Chic, no núcleo; Drogaria Comandante Sampaio, B2 Outlet, Diferencial Salas, Joli, Comércio de Ferragens KM18, The Pet e Nova Senzala Restaurante, na Autonomistas e nas ruas vizinhas. Cada interior é um nível separado, carregado na primeira aproximação e depois só escondido ou mostrado: descarregar e voltar deixava a loja vazia.
+
+**Os 13 interiores são ilustrativos.** Só o ramo da loja vem de fonte; distribuição, móveis e produtos foram criados para o jogo. O que dá para fazer dentro: abrir geladeiras, sentar (Nova Senzala, Diferencial e Ponto Chic, além dos 106 bancos de rua), examinar um objeto sem marca e devolvê-lo, e ver os dados da loja no balcão. O objeto é sempre o mesmo, então não se duplica, e volta sozinho quando a pessoa se afasta. Não há compra, pagamento nem contato com a loja.
 
 O catálogo tem 773 locais e 134 ruas: 5 confirmados, 370 prováveis, 397 a verificar e 1 com fontes divergentes. As mudanças estão em `docs/estabelecimentos-mudancas.json`. Isso confirma o cadastro, não que a loja esteja aberta hoje. Só 6 têm horário publicado nas fontes; os demais aparecem como não verificados. Nenhuma entrada foi conferida em campo.
 
-## Desenhos das fachadas
+## Fachadas desenhadas por referência
+
+O cadastro `art/unreal/referencias.json` guarda 36 unidades, uma a uma: nome, endereço, ligação com o catálogo, o que foi visto, o que foi criado, divergências entre as fontes e o que falta. Situação cadastral, de funcionamento e visual são campos separados. A lista completa está em [cobertura.md](cobertura.md).
+
+- **28 têm fachada própria**, desenhada depois de consultar uma imagem de rua (`scripts/unreal/referencias.py`). A imagem serviu só para olhar: volume, cor, letreiro, portas e vagas foram modelados do zero, sem copiar textura nem malha. As medidas são estimadas.
+- **3 estão no catálogo, mas sem imagem que confirme a fachada:** Cacau Show, Lavanderia Lavô e Salão Ponto Chic. Continuam com o desenho genérico do ramo. A 29ª unidade desenhada, Guru Motos, também não foi vista no número dela: ganhou só a faixa simples do conjunto.
+- **4 não foram colocadas no mapa** por falta de coordenada segura: Óticas Panin, Rei do Óleo, Panificadora La Florence e Supermercado Tentação.
+- **Correção:** a antiga "B2 Surf Shop Outlet" é loja de roupas. Aparece como B2 Outlet, e a busca pelo nome antigo ainda a encontra.
+- Nenhuma imagem prova que a loja está aberta hoje. As datas vão de novembro de 2021 a julho de 2025, e a ficha no jogo mostra a de cada uma, junto com o que foi visto e o que foi inventado.
+
+## Desenhos gerados por regra
+
+O resto do bairro segue o gerador:
 
 Cada construção de rua do bairro recebe um desenho próprio, sorteado entre os que cabem na largura, na altura e no uso do lote: 3.798 lotes, contra 84 na quadra-piloto. Há 129 desenhos de comércio e serviço com nome, 14 de ponto sem nome, 35 casas e sobrados, 10 prédios e 9 galpões.
 
@@ -93,11 +114,11 @@ Quatro corpos, rosto que pisca e guarda-roupa de cima, baixo, calçado, cabelo e
 
 ## Veículos
 
-14 carros e 6 motos genéricos, sem marca (`carro.py`, `moto.py`). Estacionados não repetem modelo nem cor com o vizinho, e as motos ficam no descanso. Nos 63 que circulam, as rodas giram com a velocidade e as da frente esterçam, a luz de freio acende, há redução na curva e a moto inclina com o piloto.
+18 carros e 6 motos genéricos, sem marca (`carro.py`, `moto.py`). A frota pesa mais para hatches, sedãs compactos e picapes pequenas, que são os mais comuns na rua; as proporções lembram os populares brasileiros, sem copiar nenhum modelo. Os que circulam têm motorista e interior visíveis. Estacionados não repetem modelo nem cor com o vizinho, e as motos ficam no descanso. Nos 63 que circulam, as rodas giram com a velocidade e as da frente esterçam, a luz de freio acende, há redução na curva e a moto inclina com o piloto.
 
 ## Varredura de falhas
 
-`falhas.py` percorre todos os lotes do bairro. No começo da etapa contava 1.458 falhas; agora são 2 (detalhe em `docs/falhas.json`): uma porta 49 cm acima da calçada e uma 29 cm abaixo, as duas em ladeira. Veículos expostos em revendas e oficinas não contam como falha, e portas altas com degraus também não. Quatro veículos que ficariam em cima da calçada ou dentro de prédio são retirados na geração.
+`falhas.py` percorre todos os lotes do bairro. No começo contava 1.458 falhas; agora resta 1 (detalhe em `docs/falhas.json`): uma porta 29 cm abaixo da calçada, em ladeira. Veículos expostos em revendas e oficinas não contam como falha, e portas altas com degraus também não. Quatro veículos que ficariam em cima da calçada ou dentro de prédio são retirados na geração.
 
 A primeira versão da varredura olhava só os cantos dos lotes e não via 164 construções que atravessavam o asfalto. Elas foram cortadas na guia ou retiradas, e a varredura passou a conferir o contorno inteiro. Por isso o número inicial estava subestimado.
 
@@ -109,7 +130,7 @@ Há 29, em pontos espalhados pelo bairro e marcados no mapa pequeno. São parte 
 
 ![Mapa da área](recorte.svg)
 
-O bairro inteiro, cerca de 150 ha em 48 setores com nomes fixos (A1 a H6). O nível de detalhe de cada setor está em [cobertura.md](cobertura.md): só o núcleo e a frente da estação têm lotes com malha própria; o resto tem fachadas geradas, com o comércio da base. `python scripts/recorte.py` refaz os dois.
+O bairro inteiro, cerca de 150 ha em 48 setores com nomes fixos (A1 a H6). O nível de detalhe de cada setor está em [cobertura.md](cobertura.md): quantas fachadas por referência ele tem e o que foi conferido em cada unidade. Fora delas, as fachadas são geradas, com o comércio da base. `python scripts/recorte.py` refaz os dois.
 
 O limite é o contorno do IBGE simplificado em `src/region.json`. Não foi encontrado limite oficial da prefeitura, e listas de CEP também põem no Km 18 números da Autonomistas (5317 a 5501) que esse contorno deixa de fora. Além do limite, casas, quadras e ruas do horizonte são ilustrativas.
 
@@ -130,24 +151,31 @@ O limite é o contorno do IBGE simplificado em `src/region.json`. Não foi encon
 
 ## Medições
 
-RTX 3050 6 GB Laptop, i5-13450HX, 15,7 GB de RAM, em 23/12/2026, com o bairro inteiro carregado.
+RTX 3050 6 GB Laptop, i5-13450HX, 15,7 GB de RAM, com o bairro inteiro carregado, no Edge sem janela, limite de 60 quadros.
 
-**Medida atual, com um desenho por construção no bairro todo** (as tabelas seguintes são da primeira versão do bairro inteiro, para comparar):
+**Medida atual, em 24/12/2026, com as fachadas por referência.** Três repetições do mesmo percurso, com o jogo reaberto em cada uma e o cache já formado (quente). Cada célula traz as três:
 
-| Cena | Quadros/s no navegador | p95 | Pior quadro |
-|---|---|---|---|
-| Rua, junto às lojas | 55,0 | 27,8 ms | 34,7 ms |
-| Autonomistas, correndo | 57,2 | 26,7 ms | 41,6 ms |
-| Aérea perto | 59,1 | 27,7 ms | 34,7 ms |
-| Aérea, bairro inteiro | 59,3 | 27,5 ms | 34,7 ms |
-| Aérea em movimento | 59,4 | 27,8 ms | 27,9 ms |
+| Cena | Quadros/s | p50 | p95 | p99 | Pior quadro | Acima de 50 ms |
+|---|---|---|---|---|---|---|
+| Rua, junto às lojas | 59,2 · 59,7 · 58,5 | 20,8 ms | 27,7 · 27,7 · 27,8 ms | 27,9 · 27,9 · 28,1 ms | 41,8 · 34,6 · 55,5 ms | 0 · 0 · 1 |
+| Autonomistas, correndo | 57,5 · 58,4 · 58,2 | 20,8 ms | 27,8 · 27,7 · 27,7 ms | 27,9 · 27,9 · 27,9 ms | 34,7 · 34,6 · 34,7 ms | 0 |
+| Aérea perto | 59,2 · 59,7 · 59,3 | 20,8 ms | 27,8 · 21,0 · 27,7 ms | 27,9 · 27,8 · 27,8 ms | 28,1 · 27,9 · 27,9 ms | 0 |
+| Aérea, bairro inteiro | 59,4 · 59,3 · 59,7 | 20,8 ms | 27,7 · 27,2 · 21,0 ms | 27,8 · 27,8 · 27,8 ms | 34,8 · 27,9 · 27,9 ms | 0 |
+| Aérea em movimento | 59,1 · 59,2 · 58,8 | 20,8 ms | 27,7 · 27,7 · 20,9 ms | 27,8 · 27,9 · 27,8 ms | 28,0 · 27,9 · 27,9 ms | 0 |
+
+- Nenhum quadro passou de 100 ms nas cenas. Fora delas, há uma pausa de 56 ms cerca de 2,3 s depois de abrir. O alvo de 60 quadros quase foi atingido: a média fica entre 57,5 e 59,7.
+- **Cache frio** (primeira vez depois de mudar o mapa), uma medição só: 58,0 a 59,7 quadros por segundo, pior quadro 48,5 ms.
+- **Abertura até poder andar:** 34, 31 e 34 s com cache quente; 38 s na primeira vez depois de mudar o mapa. Reabrir só a página, com o jogo ligado, leva cerca de 4 s.
+- **Memória de vídeo em uso na máquina:** até 4,1 GB (antes, 3,9 GB).
+- **Atraso entre comando e imagem:** duas medições de 30 giros de câmera, com mediana de 71 e 88 ms e p95 de 86 e 104 ms.
+- **Memória do computador é o limite mais apertado.** O jogo reserva cerca de 12 GB e quase não cresce com o uso (11,9 GB ao abrir, 12,2 GB depois dos percursos). A aba do navegador caiu duas vezes nesta etapa, em cerca de 30 aberturas, as duas com 2 a 3 GB livres e uma delas com duas sessões ao mesmo tempo. A página em si fica estável, em torno de 140 MB, por isso a causa provável é falta de folga na máquina; isso não foi provado. Recarregar a página resolve. Feche outros programas pesados antes de jogar.
+
+**Investigação e medidas anteriores, de 23/12/2026** (as tabelas seguintes são da primeira versão do bairro inteiro, para comparar):
 
 - O quadro isolado de cerca de 140 ms na aérea do bairro inteiro não apareceu nesta medição nem nos traços gravados, então sua causa exata não foi capturada. O traço mostrou o que mais pesava ali: os 773 rótulos eram refeitos num quadro só, até 21 ms, quatro vezes por segundo. Agora são refeitos em oito partes, na ordem de prioridade, e o pior caso medido caiu para 2,9 ms. Em outra medição sobraram duas pausas seguidas de cerca de 62 ms fora dos trechos da tabela, junto de um envio de estado ao navegador que demorou 66 ms.
 - As pausas longas ao abrir (a maior de 1,7 s) acontecem nos primeiros 2,3 s, enquanto o bairro termina de carregar. A tela de espera agora só sai quando o vídeo passa 0,9 s sem trancos, com limite de 5 s (`src/jogo/abertura.ts`).
 - Para investigar uma pausa: `node scripts/local.mjs --rastro` grava `Saved/Traces/site.utrace`, e `Scripts/engasgo.py` lista o que custou caro nos quadros longos.
-- Atraso entre comando e imagem: mediana de 85 ms, p95 de 107 ms, medidos com a gravação de traço ligada (77 e 91 ms na versão anterior, sem gravação). Memória de vídeo em uso na máquina: 3,9 GB.
 - Os desenhos novos não pesaram: jogo sozinho em 1600×900, 13,9 ms na rua e 13,2 ms na aérea, contra 14,2 e 14,0 antes. O que limitava era o processador. Cada um dos 63 veículos examinava o caminho a cada quadro; agora examina 10 vezes por segundo, e o que está fora da tela também atualiza nesse ritmo. A lógica caiu de cerca de 13 para 9 ms por quadro (valor típico).
-- Testes: 55 de código, 44 no navegador, 38 passos nas lojas exploráveis e 11 casos difíceis. Pouca memória livre no computador (outro jogo ou o editor aberto) derruba os números.
 
 **Jogo sozinho** (`UnrealEditor -game`, sem janela, 1600×900, perfil Médio), mesmo percurso e câmeras; duas execuções da versão anterior e três desta (a terceira já com o trânsito corrigido):
 
@@ -178,9 +206,11 @@ Repetir: `Rodar-Jogo.ps1 -Roteiro -Largura 1600 -Altura 900`, depois `python Scr
 
 ## Testes de percurso
 
-- **Lojas, 38 de 38:** entrar e sair das 11, com revisita; busca que não move a pessoa; andar, correr e parar; vista aérea e volta ao mesmo lugar; nenhum erro no navegador.
+- **Código e página:** 57 testes de código e 44 no navegador.
+- **Lojas, 42 de 42:** entrar e sair das 13, com revisita; busca que não move a pessoa; andar, correr e parar; vista aérea e volta ao mesmo lugar; nenhum erro no navegador.
+- **Interações, 28 de 28:** examinar e devolver o mesmo objeto sem duplicar, aviso que some na devolução, sentar e levantar em cadeira, sofá e banco de rua.
 - **Casos difíceis, 11 de 11:** soltar o comando ao perder o foco ou abrir a busca com tecla apertada; diagonal na mesma velocidade da reta; montar, vista aérea montado, destravar, descer e andar; montado não entra na loja.
-- **Volta a pé:** com `-Volta`, a pessoa completou os 425 m da calçada interna sem parar. Os 63 carros simulados circularam, nenhum parado por metade do tempo ou mais. Em três esquinas apertadas a rota deles passa rente a um prédio.
+- **Volta a pé (medida na versão anterior, não repetida agora):** com `-Volta`, a pessoa completou os 425 m da calçada interna sem parar. Os 63 carros simulados circularam, nenhum parado por metade do tempo ou mais. Em três esquinas apertadas a rota deles passa rente a um prédio.
 - **Rotas simuladas:** `03_mapa.py` recarrega o mapa e falha se o traçado das rotas se perder; `Scripts/varre_calcada.py` lista obstáculos.
 - **Celular:** a disposição da tela é testada em 390×844 emulado. O toque não foi testado em aparelho.
 
@@ -206,11 +236,13 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 1. Conferir em campo ou por fotos próprias: limite do bairro, fachadas, entradas, comércios em atividade, alturas e árvores.
 2. Levar malha própria e lojas com interior aos setores que hoje têm fachada gerada por regra (ver `cobertura.md`).
 3. Interior e plataformas da estação.
-4. Aproximar as fachadas da aparência real, o que depende de fotos feitas no local. Melhorar cabelo e a borda entre piso e grama.
+4. Confirmar as fachadas de Cacau Show, Lavô, Ponto Chic e Guru Motos, e o ponto exato de Óticas Panin, Rei do Óleo, La Florence e Supermercado Tentação. O mural citado perto da Hildebrando de Lima, 230, não foi localizado. Fotos feitas no local resolvem todos. Melhorar cabelo e a borda entre piso e grama.
 5. Testar o toque em aparelho; medir os perfis Leve e Alto.
 6. Clima: temperatura e condição aparecem na tela, mas chuva e nuvens não alteram a cena.
 7. Gerar e medir o executável independente (bloqueado pelo Windows, ver acima).
 8. Transmissão pela internet: fase futura.
+9. Reduzir a memória reservada pelo jogo e investigar a queda da aba do navegador.
+10. Uma porta 29 cm abaixo da calçada, em ladeira, no setor A5.
 
 ## Regerar
 

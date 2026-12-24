@@ -5,7 +5,7 @@ import sys, os, math, json, random, time, glob, hashlib, pickle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import re, bpy, numpy as np
 from malha import Malha, exporta
-import lojas, desenhos
+import lojas, desenhos, referencias
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/unreal"); T = json.load(open(ROOT + "/trecho.json", encoding="utf-8")); T0 = time.time(); SAT = json.load(open(ROOT + "/satelite.json", encoding="utf-8")); FER = json.load(open(ROOT + "/ferrovia.json", encoding="utf-8")); CATALOGO = json.load(open(ROOT + "/../../public/data/catalogo.json", encoding="utf-8"))
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 HX, HY0, HY1 = 165, -150, 185                     # nucleo comercial: um objeto por lote
@@ -127,13 +127,13 @@ def retangulo(q):
         t = ((b[0] - a[0]) / l, (b[1] - a[1]) / l); U = [p[0] * t[0] + p[1] * t[1] for p in q]; V = [-p[0] * t[1] + p[1] * t[0] for p in q]; ar = (max(U) - min(U)) * (max(V) - min(V))
         if best is None or ar < best[0]: best = (ar, t, min(U), max(U), min(V), max(V))
     return best
-def faces_rua(q, lim=17):
+def faces_rua(q, lim=17, minimo=2.2):
     out = []
     for i, (a, b) in enumerate(zip(q, q[1:] + q[:1])):
         l = math.dist(a, b)
-        if l < 2.2: continue
+        if l < max(minimo, .01): continue
         m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); n = ((b[1] - a[1]) / l, -(b[0] - a[0]) / l); d, e = sdf([m, (m[0] + n[0], m[1] + n[1])])
-        if d < lim and d - e > .72: out.append((i, l, d, n))
+        if d < lim and (d - e > .72 or not minimo): out.append((i, l, d, n))
     return out
 # ---------------------------------------------------------------- parcelamento
 R = random.Random(1818); LOTES = []
@@ -256,7 +256,7 @@ if N_FIXO < len(SEG):                                                  # lotes t
             l["q"] = q; l["fundo"] = not faces_rua(q)
         _novo.append(l)
     print("lotes junto das pontas de via: recuados", _n, "retirados", len(LOTES) - len(_novo)); LOTES[:] = _novo
-arruma_lotes()
+arruma_lotes(); _sid = lambda l: (lambda c: f"{setor(*c)}-{round(c[0])}_{round(c[1])}")((sum(p[0] for p in l["q"]) / len(l["q"]), sum(p[1] for p in l["q"]) / len(l["q"]))); referencias.aplica(LOTES, _sid)
 for l in LOTES:
     i = l["id"]; q = l["q"]; l["c"] = (sum(p[0] for p in q) / len(q), sum(p[1] for p in q) / len(q)); l["a"] = area(q); l["r"] = random.Random(i * 7919 + 5); l["bb"] = (min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)); l["fr"] = faces_rua(q)
 GR = {}
@@ -268,24 +268,31 @@ def dono(p, ex=None):
         if l is not ex and l["bb"][0] <= p[0] <= l["bb"][2] and l["bb"][1] <= p[1] <= l["bb"][3] and dentro(p, l["q"]): return l
 for l in LOTES:                                                       # face virada para outra construcao nao e frente de rua
     l["fr"] = [f for f in l["fr"] if dono(tuple((np.array(l["q"][f[0]]) + l["q"][(f[0] + 1) % len(l["q"])]) / 2 + np.array(f[3]) * .45), l) is None]; l["_prin"] = max(l["fr"], key=lambda f: f[1])[0] if l["fr"] else None
+    if "ref" in l: referencias.frentes(l, faces_rua)
 print(f"{time.time()-T0:.0f}s lotes", len(LOTES), "detalhados", sum(l["hero"] for l in LOTES))
 # ---------------------------------------------------------------- catalogo -> lote mais proximo com testada
 LOC = [p for p in T["places"] if p["category"] in ("comercio", "servico")]; usados = {}; _tem = {p["id"] for p in LOC}; _nm = {p["name"].lower()[:16] for p in LOC}
 RUA_ = ("Banco", "Farm", "Loja", "Artigos", "Roupas", "Restaurante", "Lanch", "Bar", "Padaria", "Posto", "Mercad", "Autope", "Servi", "Venda", "Beleza", "Casa", "Academia", "Curso", "Escola", "Dentista", "Gráfica", "Super", "Alimentos", "Papel", "Móveis", "Eletr", "Açougue", "Assist", "Lavand", "Hotel", "Igreja", "Clínica", "Cafet", "Conven", "Presentes", "Sucos", "Atacado", "Esporte")
 FRENTE_REAL = {"Drogaria Comandante Sampaio": (-160., 364.)}          # endereco na avenida e relato de quem conhece o local; a coordenada da base cai no fundo do lote
 LOC += sorted((dict(id=p["id"], name=p["nome"], at=FRENTE_REAL.get(p["nome"], p["at"]), num=(re.findall(r",? (\d{2,5})\b", p.get("endereco") or "") or [None])[0], category="comercio", tipo=p["tipo"], cat=True) for p in CATALOGO_["locais"] if p["grupo"] != "Transporte" and p["id"] not in _tem and not _tem & set(p.get("outrosIds", [])) and p["nome"].lower()[:16] not in _nm and p["tipo"].startswith(RUA_) and (p["id"] in ANCORAS or not nucleo(*p["at"]))), key=lambda p: (p["id"] not in ANCORAS, p["id"]))
+for l in LOTES:                                                       # unidades do cadastro de referencia: endereco conferido vence a proximidade
+    for i in l.get("ref", {}).get("catalogo", ()):
+        c_ = next(p for p in CATALOGO_["locais"] if i in (p["id"], *p.get("outrosIds", []))); p = next((p for p in LOC if p["id"] in (c_["id"], *c_.get("outrosIds", []))), None)
+        if p is None: p = dict(id=c_["id"], name=c_["nome"], at=c_["at"], category="comercio", tipo=c_["tipo"], cat=True); LOC.append(p)
+        a, b = l["q"][l["_prin"]], l["q"][(l["_prin"] + 1) % len(l["q"])]; n = next(f[3] for f in l["fr"] if f[0] == l["_prin"]); usados[l["id"]] = p; l["local"] = p; p.update(num=(re.findall(r"\d{2,5}", l["ref"]["endereco"]) or [None])[-1], fachada=[(a[0] + b[0]) / 2 + n[0] * .3, (a[1] + b[1]) / 2 + n[1] * .3], associacao=f"unidade conferida, {l['ref']['id']}")
 for p in LOC:
+    if p.get("associacao", "").startswith("unidade conferida"): continue
     best = None
     for l in LOTES if not p.get("cat") else {id(l): l for a in (-1, 0, 1) for b in (-1, 0, 1) for l in GR.get((int(p["at"][0] // 20) + a, int(p["at"][1] // 20) + b), ())}.values():
-        if not (l["hero"] or p.get("cat")) or not l["fr"] or l["id"] in usados or l["a"] < 30: continue
+        if not (l["hero"] or p.get("cat")) or not l["fr"] or l["id"] in usados or "ref" in l or l["a"] < 30: continue
         i, ln, d, n = max(l["fr"], key=lambda f: f[1]); a, b = l["q"][i], l["q"][(i + 1) % len(l["q"])]; m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); k = math.dist(m, p["at"]) + (0 if l.get("marco") != p["name"] else -200) + (200 if l.get("marco") and l["marco"] != p["name"] else 0)
         if best is None or k < best[0]: best = (k, l, m, n)
     if best and best[0] < (32 if not p.get("cat") else 24): usados[best[1]["id"]] = p; best[1]["local"] = p; p["fachada"] = [best[2][0] + best[3][0] * .3, best[2][1] + best[3][1] * .3]; p["associacao"] = f"lote mais proximo, {max(0, best[0]):.0f} m; aproximada"
 _CT = {i: p for p in CATALOGO_["locais"] for i in (p["id"], *p.get("outrosIds", []))}
 for p in LOC: p["tipo"] = p.get("tipo") or _CT.get(p["id"], {}).get("tipo")      # o levantamento antigo nao trazia o ramo
 for l in LOTES:
-    if "local" in l and l["local"]["name"] in lojas.TIPOS:
-        l["explora"] = lojas.TIPOS[l["local"]["name"]]; k = sum(q.get("explora") == l["explora"] for q in LOTES); l["chave"] = l["explora"] + (str(k) if k > 1 else ""); l["sala"] = lojas.sala(l, dentro)
+    if "local" in l and (l.get("ref", {}).get("explora") or l["local"]["name"] in lojas.TIPOS):
+        l["explora"] = l.get("ref", {}).get("explora") or lojas.TIPOS[l["local"]["name"]]; k = sum(q.get("explora") == l["explora"] for q in LOTES); l["chave"] = l["explora"] + (str(k) if k > 1 else ""); l["sala"] = lojas.sala(l, dentro)
         if not l["sala"]: del l["sala"], l["explora"]
 # ---------------------------------------------------------------- construcao
 class Perto(list):
@@ -341,6 +348,9 @@ class Parede:
 COM_CARRO = {"veiculos", "motos", "oficina", "funilaria", "lavarapido", "eletrica", "estacionamento", "borracharia", "autovidros", "posto"}; VISTOS = {}; LETRAS = {}; PILOTO = lambda l: l["id"] < 90000 and (l["hero"] or no_bairro(l["c"], 45)) and not os.environ.get("SEM_DESENHO")      # desenho proprio em todo o bairro; so o que fica alem do contorno do IBGE segue generico
 def fachada(l, W, H, pisos, tipo, est, det):
     """Composicao da frente. Retorna altura do terreo."""
+    if "ref" in l:
+        if "sala" in l and l["_face"] == l["sala"]["face"]: lojas.frente(l, W, inst)
+        return referencias.fachada(l, W, H, pisos, est, inst, G, dentro, OBST)
     if PILOTO(l):                                                     # desenho proprio, um por tipo de comercio e por modelo de casa
         if l["_face"] == (l["sala"]["face"] if "sala" in l else l["_prin"]) or "sala" in l and W.l > 5:
             if "sala" in l and l["_face"] == l["sala"]["face"]:
@@ -432,7 +442,7 @@ def telhado(m, l, q, z, est, r, det):
 def predio(l, m, det):
     r, q = l["r"], l["q"]; loc = l.get("local"); av = SEG[int(sdf([l["c"]], True)[1][0])][5] if l["fr"] else None; marco = l.get("marco")
     pc = {"Avenida Hildebrando de Lima": .6, "Avenida Olavo Bilac": .5, "Rua Professor José de Azevedo Minhoto": .55, "Avenida dos Autonomistas": .75}.get(av, .14)
-    tipo = "mercado" if marco else "comercio" if loc or (l["fr"] and l["a"] > 32 and r.random() < pc) else "galpao" if l["a"] > 420 or (l["fundo"] and l["a"] > 260) else "predio" if l["a"] > 130 and r.random() < .13 else "casa"
+    tipo = "mercado" if marco else "comercio" if "ref" in l else "comercio" if loc or (l["fr"] and l["a"] > 32 and r.random() < pc) else "galpao" if l["a"] > 420 or (l["fundo"] and l["a"] > 260) else "predio" if l["a"] > 130 and r.random() < .13 else "casa"
     np_ = 1 if tipo in ("galpao", "mercado") else r.choice((4, 4, 5)) if tipo == "predio" else r.choices((1, 2, 3), (.34, .54, .12))[0]
     if l["a"] < 45: np_ = min(np_, 2) if l["fr"] else 1
     if l["fundo"] and tipo == "casa": np_ = min(np_, 2)
@@ -441,23 +451,24 @@ def predio(l, m, det):
         np_ = max(1, min(18, round((hs - (.9 if tipo == "comercio" else .3)) / 2.9)))
         if np_ > 3 and tipo == "casa": tipo = "predio"
         elif np_ < 3 and tipo == "predio": tipo = "casa"
-    pisos = [min(9.5, max(4.2, hs - .8)) if hs else r.uniform(5.2, 6.6)] if tipo == "galpao" else [min(7., max(4.4, hs - .8))] if hs and tipo == "mercado" else [r.uniform(5.2, 6.6)] if tipo == "galpao" else [5.0] if tipo == "mercado" else [3.7 if tipo == "comercio" else 2.95] + [2.85] * (np_ - 1); H = sum(pisos); forte = r.choice(FORTE); ferro = r.choice(FERRO)
+    pisos = [min(9.5, max(4.2, hs - .8)) if hs else r.uniform(5.2, 6.6)] if tipo == "galpao" else [min(7., max(4.4, hs - .8))] if hs and tipo == "mercado" else [r.uniform(5.2, 6.6)] if tipo == "galpao" else [5.0] if tipo == "mercado" else [3.7 if tipo == "comercio" else 2.95] + [2.85] * (np_ - 1); pisos = l["ref"].get("pisos", pisos) if "ref" in l else pisos; np_ = len(pisos); H = sum(pisos); forte = r.choice(FORTE); ferro = r.choice(FERRO)
     est = dict(cor=r.choice(CORES), base=r.choice(BASE), forte=forte, ferro=ferro, friso=r.choice(CORES[:4]), balcao=r.random() < (.8 if tipo == "predio" else .36), muretado=r.random() < .4, vidro=r.random() < .35, jan=r.choice(["SM_Janela_Alum_%s"] * 3 + ["SM_Janela_Preta_%s", "SM_Janela_Veneziana_%s", "SM_Janela_Veneziana_%s", "SM_Janela_Grade_%s"]), entrada=r.choice(["SM_Vitrine_Porta_300x280", "SM_Vitrine_Branca_300x280"]), rolo=r.choice([hx("9AA0A3"), hx("C9CCCB"), forte, hx("6E7F86")]), telha=tuple(k * r.uniform(.8, 1.12) for k in (1, 1, 1)))
     if tipo == "mercado": est.update(cor=hx("F0EDE6"), forte=hx("B5282A"))
     aj = AJ["lotes"].get(l.get("sid"), {}); est.update({k: hx(v) if isinstance(v, str) and len(v) == 6 else v for k, v in aj.items() if k in est})
-    if r.random() < .12 and tipo in ("comercio", "casa"): est["cor"] = r.choice(FORTE)
+    if "ref" in l: r.random(); referencias.estilo(l, est)
+    elif r.random() < .12 and tipo in ("comercio", "casa"): est["cor"] = r.choice(FORTE)
     k_ = (int(l["c"][0] // 60), int(l["c"][1] // 60)); sg = lambda: (tipo, np_, tuple(round(k, 2) for k in est["cor"]), est["jan"], est["balcao"], est["muretado"]); rs = random.Random(l["id"] + 77)
     for _ in range(12):                                              # na mesma quadra, nenhuma combinacao se repete
-        if sg() not in VISTOS.setdefault(k_, set()): break
+        if sg() not in VISTOS.setdefault(k_, set()) or "ref" in l: break
         est["cor"] = rs.choice(CORES); est["jan"] = rs.choice(["SM_Janela_Alum_%s", "SM_Janela_Preta_%s", "SM_Janela_Veneziana_%s", "SM_Janela_Grade_%s"])
     VISTOS[k_].add(sg())
-    if "sala" in l: est["forte"] = hx(lojas.COR[l["explora"]][0]); est["cor"] = hx("EFEBE1") if l["explora"] != "bar" else hx("C9A15A")
+    if "sala" in l and "ref" not in l: est["forte"] = hx(lojas.COR[l["explora"]][0]); est["cor"] = hx("EFEBE1") if l["explora"] != "bar" else hx("C9A15A")
     fr = {f[0]: f for f in l["fr"]}; zs = [G(*(np.array(q[i]) * (1 - k) + np.array(q[(i + 1) % len(q)]) * k + np.array(fr[i][3]) * .6)) for i in fr for k in (.08, .3, .5, .7, .92)] or [G(*l["c"])]; z0 = max(zs) + (.17 if l["fr"] else .1); zmin = min(G(*p) for p in q) - z0 - .6; 
     if "sala" in l:                                                  # piso da sala acima do terreno na faixa da entrada; o fundo e escavado no solo
         s_ = l["sala"]; a, b = np.array(q[s_["face"]]), np.array(q[(s_["face"] + 1) % len(q)]); t = (b - a) / np.hypot(*(b - a)); nf = np.array((t[1], -t[0])); z0 = max(G(*(a + t * u - nf * v)) for u in np.linspace(s_["u0"], s_["u1"], 9) for v in (-.6, 0, .9)) + .13; zmin = min(G(*p) for p in q) - z0 - .6; CHAO_BAIXO.append((a, t, nf, s_["u0"] + .1, s_["u1"] - .1, .9, s_["p"] + .2, z0 - .12))
     l["z0"] = z0; l["H"] = H; l["tipo"] = tipo; l["est"] = est; l["pisos"] = np_
     mat = r.choices(("Pintura", "Pastilha", "Azulejo"), (.86, .07, .07))[0] if tipo in ("comercio", "predio") else "Pintura"; mat = "Pintura" if PILOTO(l) else mat; lat = r.choices(("Pintura", "Reboco", "Tijolo"), (.55, .27, .18))[0] if tipo != "mercado" else "Pintura"
-    ceram = tipo == "casa" and l["a"] / max(1, retangulo(q)[0]) > .84 and r.random() < .72; plat = 0 if ceram else r.uniform(.5, 1.0) if tipo != "galpao" else 1.1
+    ceram = l["ref"].get("telha", False) if "ref" in l else tipo == "casa" and l["a"] / max(1, retangulo(q)[0]) > .84 and r.random() < .72; plat = 0 if ceram else r.uniform(.5, 1.0) if tipo != "galpao" else 1.1
     for i, (a, b) in enumerate(zip(q, q[1:] + q[:1])):
         if math.dist(a, b) < .12: continue
         W = Parede(m, a, b, z0); mid = W.P(W.l / 2, 0, .45); viz = dono(mid[:2], l) is not None
@@ -518,7 +529,7 @@ def predio(l, m, det):
         p = pt(r.uniform(-.4, .4), r.uniform(-.4, .4))
         if r.random() < .55 and dentro(p, rq): inst(r.choice(("SM_Parabolica", "SM_Parabolica", "SM_AntenaTV")), *p, zr, r.uniform(-.5, .9))
 VEIC = json.load(open(ROOT + "/veiculos.json")); ESTAC_ = []; RV = random.Random(2026)
-POPULAR = dict(Hatch=5, HatchAntigo=4, Compacto=4, Sedan=4, SedanAntigo=3, SUV=3, Crossover=3, Perua=2, Minivan=2, Picape=3, PicapeDupla=2, SUVGrande=2); RUA = dict(POPULAR, Furgao=2, Van=1)
+POPULAR = VEIC["frota"]; RUA = dict(POPULAR, Furgao=2, Van=1)
 def estaciona(x, yaw, dz, pesos, dentro_=None, cabe=0., rua=False, custo=None):
     """Escolhe modelo e cor diferentes dos vizinhos e so estaciona se couber: fora de construcao e fora da calcada."""
     x = np.array(x, float)[:2]; perto = [e for e in ESTAC_ if math.dist(e[0], x) < 13]; ops = {k: v for k, v in pesos.items() if k not in {e[1] for e in perto}} or pesos
@@ -590,6 +601,7 @@ TILES = {}; HEROIS = []
 for l in LOTES: l["sid"] = f"{setor(*l['c'])}-{round(l['c'][0])}_{round(l['c'][1])}"      # nome estavel do lote: setor e centro em metros
 _sem = set(AJ["lotes"]) - {l["sid"] for l in LOTES}; print("ajustes de lote", len(AJ["lotes"]), "sem lote correspondente", sorted(_sem))
 for l in LOTES:
+    if os.environ.get("SO_AREA") and not any(k[0] < l["c"][0] < k[2] and k[1] < l["c"][1] < k[3] for k in ([float(v) for v in a_.split(",")] for a_ in os.environ["SO_AREA"].split(";"))): continue
     if AJ["lotes"].get(l["sid"], {}).get("pular") or os.environ.get("SO_FRENTE") and not frente_est(*l["c"]): continue
     det = 2 if l["hero"] else 1 if no_bairro(l["c"], 45) else 0
     if det == 2: m = Malha(); HEROIS.append((l, m))
@@ -602,6 +614,7 @@ for l in LOTES:
                 w, h = [int(k) / 100 for k in e[0].rsplit("_", 1)[1].split("x")]; y = math.radians(e[4]); W = Parede(m, (e[1] - math.cos(y) * w / 2, e[2] - math.sin(y) * w / 2), (e[1] + math.cos(y) * w / 2, e[2] + math.sin(y) * w / 2), e[3]); W.q(0, w, 0, h, "Vidro", (1, 1, 1), 0., -.08)
         INST[n0:] = [e for e in INST[n0:] if "Janela" not in e[0] and "Balcao" not in e[0] and "Vitrine" not in e[0] and "Guarda" not in e[0] and "Basc" not in e[0]]
 print(f"{time.time()-T0:.0f}s edificios ok, instancias", len(INST))
+CTX = dict(Parede=Parede, Malha=Malha, G=G, D=D, dono=dono, estaciona=estaciona, S=S, leva=leva, grad=grad, sdf=sdf, inst=inst, RAMPAS=RAMPAS, OBST=OBST, POPULAR=POPULAR, livre=lambda p, r: not OBST.toca(p, r), perto=lambda p: frente_est(*p) or no_bairro(p, 60)); referencias.prepara(LOTES, CTX)
 if os.environ.get("SO_LOTES"): sys.exit(0)                           # conferencia rapida: para antes do solo e nao grava nada
 # ---------------------------------------------------------------- semaforos, travessias e placas
 CRUZ = []                                                          # cruzamentos principais
@@ -872,7 +885,7 @@ nv = 0
 for l in LOTES:                                                       # recuo comercial fundo vira estacionamento de frente
     if not ("local" in l and l["tipo"] in ("comercio", "mercado")): continue
     for i, ln, d, n in l["fr"]:
-        if not 7.2 < d < 17 or ln < 6: continue
+        if not 7.2 < d < 17 or ln < 6 or "patio" in l.get("ref", {}): continue
         a, b = l["q"][i], l["q"][(i + 1) % len(l["q"])]; W = Parede(None, a, b, 0); s_ = l.get("sala"); ud = lojas.vaos(s_)[lojas.porta(s_)] if s_ and s_["face"] == i else -99; fundo = min(6.2, d - S - .1); rv = random.Random(l["id"]); k = .4
         while k + 2.4 < ln:
             c = W.P(k + 1.2, 0, 1.5 + (fundo - 1.5) / 2); ok = abs(k + 1.2 - ud) > 2.4 and not dono(c[:2]) and D(*W.P(k + 1.2, 0, fundo)[:2]) > S - .2 and livre(c[:2], 1.0)
@@ -880,9 +893,9 @@ for l in LOTES:                                                       # recuo co
                 for e in (0, 2.4): fita(W.P(k + e, 0, 1.6)[:2], W.P(k + e, 0, fundo)[:2], .1, "Faixa", BRc, .165)
                 if rv.random() < .5 and fundo > 5.4: x = W.P(k + 1.2, 0, 3.75); nv += estaciona(x[:2], W.yaw + rv.choice((1, -1)) * math.pi / 2, .15, POPULAR)
             k += 2.4
-print("vagas ocupadas em recuo", nv)
+print("vagas ocupadas em recuo", nv); PATIOS = referencias.patios(LOTES, CTX); CANTEIRO = Malha(); referencias.canteiro(CANTEIRO, CTX, SEG); MOSAICO = Malha(); _dr = next(l for l in LOTES if l.get("ref", {}).get("id") == "P06"); _q = max(_dr["q"], key=lambda p: p[1]); referencias.mosaico(MOSAICO, CTX, (_q[0] + 14.5, _q[1] - 3.6), _q); referencias.mosaico(MOSAICO, CTX, _q, (-215.5, 371.8)); TREPA += referencias.FOLHAS; print("arbustos de canteiro e patio", len(referencias.FOLHAS), "trepadeiras", len(TREPA))
 for l in LOTES:                                                       # cavalete na porta de comercio identificado
-    if "local" in l and l["id"] % 3 != 1:
+    if "local" in l and l["id"] % 3 != 1 and "patio" not in l.get("ref", {}):
         i, ln, d, n = max(l["fr"], key=lambda f: f[1]); a, b = np.array(l["q"][i]), np.array(l["q"][(i + 1) % len(l["q"])]); x = a + (b - a) * .82 + np.array(n) * .7
         if D(*x) > .9 and livre(x, .5) and not dono(x): inst("SM_Cavalete", *x, G(*x) + .15, math.atan2(-n[0], n[1]) + math.pi + .15); OBST.append((*x, .5))
 for l in LOTES:                                                       # mesas de bar no recuo
@@ -1050,7 +1063,7 @@ for l, m in HEROIS:
     o = m.objeto(f"SM_Lote_{l['id']:04d}", cols["Lotes"], False); o["tipo"] = l["tipo"]; o["local"] = l.get("local", {}).get("name", ""); obs["Lotes"].append(o)
 for k, m in sorted(TILES.items()): obs["Entorno"].append(m.objeto(f"SM_Entorno_{k}", cols["Entorno"], False))
 for k, m in sorted(LETRAS.items()): m.f and obs["Vias"].append(m.objeto(f"SM_Letras_{k}", cols["Vias"], False))
-for n, m in [(f"SM_Solo_{k}", m) for k, m in SOLOS.items()] + [(f"SM_Sinalizacao_{k}", m) for k, m in MARCAS.items()] + [(f"SM_Fiacao_{k}", m) for k, m in CABOS.items()] + [(f"SM_MurosDivisa_{k}", m) for k, m in VAZIOS.items()] + [("SM_Ferrovia", VIA), ("SM_Estacao", EST), ("SM_EstacaoPatio", PT), ("SM_Solo_Horizonte", TERR)]:
+for n, m in [(f"SM_Solo_{k}", m) for k, m in SOLOS.items()] + [(f"SM_Sinalizacao_{k}", m) for k, m in MARCAS.items()] + [(f"SM_Fiacao_{k}", m) for k, m in CABOS.items()] + [(f"SM_MurosDivisa_{k}", m) for k, m in VAZIOS.items()] + [("SM_Ferrovia", VIA), ("SM_Estacao", EST), ("SM_EstacaoPatio", PT), ("SM_PatiosReferencia", PATIOS), ("SM_CanteiroAutonomistas", CANTEIRO), ("SM_CalcadaMosaico", MOSAICO), ("SM_Solo_Horizonte", TERR)]:
     if m.f: obs["Vias"].append(m.objeto(n, cols["Vias"], n in ("SM_Solo_Trecho", "SM_Solo_Frente", "SM_Solo_Horizonte")))
 for i, m in enumerate(GEN): obs["Horizonte"].append(m.objeto(f"SM_Casa_Horizonte_{i}", cols["Horizonte"], False))
 for i, m in enumerate(TOR): obs["Horizonte"].append(m.objeto(f"SM_Torre_Horizonte_{i}", cols["Horizonte"], False))

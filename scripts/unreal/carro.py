@@ -28,7 +28,48 @@ def roda(m, r, y0, s, rr, aro=0):
     for i in range(10):                                          # raios duplos
         a = (i // 2) * 2 * math.pi / 5 + (.17 if i % 2 else -.17) + .3; ca, sa = math.cos(a), math.sin(a); F = lambda u, v, y: (r + u * ca - v * sa, y0 + s * y, rr + u * sa + v * ca); q = [F(.035, -.012, -.02), F(ar * .94, -.014, -.016), F(ar * .94, .014, -.016), F(.035, .012, -.02)]; m.face(q[::-1] if s > 0 else q, "Galvanizado", (.85,) * 3)
         for u, v in ((q[0], q[1]), (q[2], q[3])): d = [u, v, (v[0], v[1] - s * .05, v[2]), (u[0], u[1] - s * .05, u[2])]; m.face(d, "Galvanizado", (.5,) * 3); m.face(d[::-1], "Galvanizado", (.5,) * 3)
-def carro(L, W, base, cintura, topo, larg, vidro, colunas, eixo, rr, tomba=.17, aro=0, extra="", rodas_=True):
+def frente_traseira(m, L, w, sec, fl, cara, cacamba):
+    """Grade, farois, neblina e lanternas acompanhando a curva do para-choque. Desenho generico, sem emblema."""
+    F, T = sec(0), sec(1); PR = ("Plastico", (.018, .018, .019)); a = w * fl(0); b = w * fl(1); CR = ("Aluminio", (.62,) * 3)
+    def chapa(y0, y1, z0, z1, mt, c, d, tras=False, inc=0., n=5):
+        X = lambda y, d=d: L / 2 - .11 * (y / w) ** 2 + d if tras else -L / 2 + .17 * (y / w) ** 2 - d; Y = [y0 + (y1 - y0) * i / n for i in range(n + 1)]; k = lambda y: inc * (abs(y) - min(abs(y0), abs(y1)))
+        for p, q in zip(Y, Y[1:]):
+            f = [(X(p), p, z0 + k(p)), (X(q), q, z0 + k(q)), (X(q), q, z1 + k(q)), (X(p), p, z1 + k(p))]; m.face(f if tras else f[::-1], mt, c)
+            for z in (z0, z1): g = [(X(p), p, z + k(p)), (X(q), q, z + k(q)), (X(q, d - .03), q, z + k(q)), (X(p, d - .03), p, z + k(p))]; m.face(g if (z == z1) == tras else g[::-1], mt, c)
+        for y in (y0, y1): g = [(X(y), y, z0 + k(y)), (X(y), y, z1 + k(y)), (X(y, d - .03), y, z1 + k(y)), (X(y, d - .03), y, z0 + k(y))]; m.face(g, mt, c); m.face(g[::-1], mt, c)
+    z4, z6, z2 = F[4][2], F[6][2], F[2][2]; h = z6 - z4; antiga = cara == "antiga"
+    if antiga:
+        [chapa(-.50 * a, .50 * a, z4 + h * (.16 + .2 * i), z4 + h * (.23 + .2 * i), "Plastico", (.07,) * 3, .010) for i in range(4)]; chapa(-.88 * a, .88 * a, z2 - .02, z2 + .055, *PR, .022)
+        for e in (-1, 1): u = sorted((e * .53 * a, e * .84 * a)); chapa(*u, z4 + h * .06, z4 + h * .94, *CR, .006, n=3); u = sorted((e * .55 * a, e * .82 * a)); chapa(*u, z4 + h * .13, z4 + h * .87, "Farol", (1, 1, 1), .012, n=3); u = sorted((e * .85 * a, e * .95 * a)); chapa(*u, z4 + h * .10, z4 + h * .90, "Plastico", (.75, .22, .02), .008, n=2)
+    else:
+        alta = cara == "alta"; chapa(-.50 * a, .50 * a, z4 + h * .46, z4 + h * .58, *(CR if alta else ("Aluminio", (.35,) * 3)), .012); [chapa(-.48 * a, .48 * a, z4 + h * q, z4 + h * (q + .06), "Plastico", (.05,) * 3, .007) for q in ((.12, .28, .72, .86) if alta else (.18, .78))]
+        for e in (-1, 1):
+            u = sorted((e * .53 * a, e * .93 * a)); chapa(*u, z4 + h * .10, z4 + h * .92, "Plastico", (.03,) * 3, .005, inc=.10); u = sorted((e * .56 * a, e * .91 * a)); chapa(*u, z4 + h * .24, z4 + h * .82, "Farol", (1, 1, 1), .011, inc=.10); u = sorted((e * .56 * a, e * .74 * a)); chapa(*u, z4 + h * .88, z4 + h * .96, *CR, .011, inc=.10, n=3)
+            u = sorted((e * .60 * a, e * .84 * a)); chapa(*u, z2 - .015, z2 + .075, "Plastico", (.03,) * 3, .006, n=3); u = sorted((e * .68 * a, e * .77 * a)); chapa(*u, z2 + .005, z2 + .055, "Farol", (1, 1, 1), .012, n=2)
+        [chapa(-.46 * a, .46 * a, z2 - .01 + .035 * i, z2 + .004 + .035 * i, "Plastico", (.06,) * 3, .008) for i in range(3)]
+    t4, t6 = T[4][2], T[6][2]; ht = t6 - t4                                 # lanternas viradas para tras, com re branca
+    for e in (-1, 1):
+        dentro = .82 if cacamba else .66; u = sorted((e * dentro * b, e * .965 * b)); chapa(*u, t4 - ht * .10, t6 + .01, "Lanterna", (1, 1, 1), .010, True, n=3); u = sorted((e * (dentro + .03) * b, e * (.93 if antiga else .86) * b)); chapa(*u, t4 + ht * .30, t4 + ht * .52, "Plastico", (.80, .80, .78), .015, True, n=2)
+        if antiga: u = sorted((e * (dentro + .03) * b, e * .93 * b)); chapa(*u, t4 + ht * .60, t4 + ht * .84, "Plastico", (.75, .24, .03), .015, True, n=2)
+    chapa(-.52 * b, .52 * b, T[3][2] + .03, T[3][2] + .045, *PR, .004, True); chapa(-.13, .13, t4 + ht * .55, t4 + ht * .72, *PR, .014, True, n=2)
+PELES = [(.45, .27, .17), (.62, .42, .30), (.20, .11, .07), (.33, .19, .12)]; CAMISAS = [(.10, .16, .30), (.55, .54, .50), (.30, .05, .05), (.06, .20, .14), (.09, .09, .10), (.50, .36, .10)]
+def cabine(m, L, w, sec, fc, c0, col, sem):
+    """Interior escuro e motorista generico, vistos pela janela abaixada do lado esquerdo (-Y)."""
+    X = lambda x: (x - .5) * L; zc = fc((col[0] + col[1]) / 2); ES = ("Plastico", (.030, .030, .033)); pele, cam = PELES[sem % 4], CAMISAS[sem % 6]; ca, cb = c0 + .015, col[1] + .05; xa, y0, y1 = X(ca + .05), -w * .90, w * .74; An = []
+    for i in range(9):                                                   # casca interna: a lataria encolhida, aberta so na janela do motorista
+        x = ca + (cb - ca) * i / 8; A = sec(x); sill, tv, tt, t0 = A[7], A[9], A[11], A[13]; Y = X(x); An.append([(Y, -sill[1] * .95, sill[2] - .015), (Y, -sill[1] * .95, zc - .5), (Y, sill[1] * .95, zc - .5), (Y, sill[1] * .95, sill[2]), (Y, tv[1] * .95, tv[2] - .02), (Y, tt[1] * .9, tt[2] - .04), (Y, 0, t0[2] - .045), (Y, -tt[1] * .9, tt[2] - .04), (Y, -tv[1] * .985, tv[2] - .008)])
+    TOM = [ES, ES, ES, ("Plastico", (.13, .16, .18)), ("Plastico", (.15, .15, .145)), *[("Plastico", (.17, .17, .165))] * 3]
+    for P0, P1 in zip(An, An[1:]):
+        for i, t in enumerate(TOM): f = [P0[i], P1[i], P1[i + 1], P0[i + 1]]; m.face(f, *t); m.face(f[::-1], *t)
+    [(m.face(f, *ES), m.face(f[::-1], *ES)) for f in (An[0], An[-1])]
+    xs = min(X(col[1]) - .30, X(cb) - .36); ys = -w * .42; ps = zc - .53; m.box(xa, y0 + .06, zc - .22, xs - .60, y1, zc - .03, *ES, .03)
+    for y in (ys, -ys * .8): m.box(xs - .30, y - .23, ps, xs + .18, y + .23, ps + .17, "Lona", (.06, .06, .065), .05); m.tube([(xs + .16, y, ps + .10), (xs + .30, y, ps + .72)], .22, "Lona", (.06, .06, .065), 12, True, .20); m.box(xs + .25, y - .12, ps + .74, xs + .36, y + .12, ps + .95, "Lona", (.06, .06, .065), .04)
+    tz = ps + .17; m.tube([(xs + .02, ys, tz), (xs + .07, ys, tz + .24), (xs + .10, ys, tz + .46)], .165, "Lona", cam, 14, True, .175); m.tube([(xs + .10, ys, tz + .44), (xs + .09, ys, tz + .60)], .055, "Plastico", pele, 10)
+    m.lathe([(0, -.125), (.052, -.112), (.077, -.05), (.084, .01), (.074, .07), (.044, .11), (0, .122)], "Plastico", pele, 16, (xs + .055, ys, tz + .67)); m.lathe([(.090, -.01), (.091, .035), (.078, .088), (.046, .124), (0, .134)], "Lona", ((.02, .015, .012), (.10, .06, .035), (.015,) * 3, (.20, .20, .20))[sem % 4], 16, (xs + .068, ys, tz + .672))
+    V = (xs - .42, ys, tz + .22)
+    for e in (-1, 1): m.tube([(xs + .07, ys + e * .19, tz + .38), (xs - .12, ys + e * .24, tz + .17), (V[0] + .02, ys + e * .15, V[2] + .06)], .048, "Lona", cam, 9, True, .036); m.lathe([(0, -.045), (.036, -.02), (.038, .02), (0, .045)], "Plastico", pele, 9, (V[0] + .01, ys + e * .15, V[2] + .07))
+    m.tube([(V[0] - .06 * math.cos(t), ys + .18 * math.sin(t), V[2] + .17 * math.cos(t)) for t in (k * math.pi / 9 for k in range(19))], .014, *ES, 7); m.box(V[0] - .03, ys - .16, V[2] - .02, V[0] + .01, ys + .16, V[2] + .03, *ES, .01)
+def carro(L, W, base, cintura, topo, larg, vidro, colunas, eixo, rr, tomba=.17, aro=0, extra="", rodas_=True, cara="moderna", motorista=0):
     """Curvas em (x 0..1, valor). vidro: (inicio e fim do para-brisa, inicio e fim do vidro traseiro ou None). colunas: divisoes laterais."""
     m = Malha(); m.info = dict(x=[round((e - .5) * L, 3) for e in eixo], y=round(W / 2 * .955, 3), r=rr, aro=aro); w = W / 2; P = "PinturaAuto"; PR = ("Plastico", (.018, .018, .019)); fb, fc, ft, fl = map(pchip, (base, cintura, topo, larg)); rodas = [(e - .5) * L for e in eixo]; ra = rr + .05; c0, c1, t0, t1 = vidro
     lat0, lat1 = c0 + (c1 - c0) * .30, colunas[-1][1]
@@ -62,7 +103,9 @@ def carro(L, W, base, cintura, topo, larg, vidro, colunas, eixo, rr, tomba=.17, 
         for i in range(N - 1):
             q = [A[i], B[i], B[i + 1], A[i + 1]]; q = [p for j, p in enumerate(q) if math.dist(p, q[j - 1]) > 1e-4]
             if len(q) < 3: continue
-            mt, c = mat(xa, xb, i); dn = [(x, -y, z) for x, y, z in q]; m.face(dn, mt, c, smooth=True); m.face(q[::-1], mt, c, smooth=True)
+            mt, c = mat(xa, xb, i); dn = [(x, -y, z) for x, y, z in q]; aberto = motorista and i == 8 and colunas[0][0] <= (xa + xb) / 2 <= colunas[0][1]      # vidro do motorista abaixado
+            if not aberto: m.face(dn, mt, c, smooth=True)
+            m.face(q[::-1], mt, c, smooth=True)
     for A, frente in ((S[0], True), (S[-1], False)):                     # para-choques curvos
         for i in range(1, N - 1):
             a, b = A[i], A[i + 1]; n = 8; arco = .17 if frente else -.11
@@ -93,6 +136,8 @@ def carro(L, W, base, cintura, topo, larg, vidro, colunas, eixo, rr, tomba=.17, 
     for y in (-.28, .22):
         A = [(c0 + (c1 - c0) * f) for f in (.04, .30)]; m.tube([((x - .5) * L, y + .30 * j, ft(x) + .014) for j, x in enumerate(A)], .007, *PR, 5)
     m.box((c1 + .06) * L - L / 2, -.012, ft(c1 + .06) - .005, (c1 + .06) * L - L / 2 + .09, .012, ft(c1 + .06) + .04, *PR, .008)
+    frente_traseira(m, L, w, sec, fl, cara, "cacamba" in extra)
+    if motorista: cabine(m, L, w, sec, fc, c0, colunas[0], motorista)
     if "rack" in extra: [m.tube([((x - .5) * L, y * w * .62, ft(x) + (.05 if 0 < q < 4 else .0)) for q, x in enumerate(np_(c1 + .05, (t0 or .97) - .03, 5))], .013, "Aluminio", (.35,) * 3, 6) for y in (-1, 1)]
     if "escada" in extra:
         for y in (-.32, .32): m.tube([((c1 + .06 - .5) * L, y, ft(c1 + .06) + .10), ((.95 - .5) * L, y, ft(.9) + .10)], .022, "Aluminio", (.8,) * 3, 6)
@@ -122,4 +167,11 @@ MODELOS = {
  "SM_Carro_Crossover": lambda **k: carro(4.25, 1.8, [(0, .33), (.05, .27), (.5, .25), (.94, .29), (1, .40)], [(0, .72), (.02, .79), (.08, .86), (.25, .98), (.5, 1.02), (.85, 1.10), (.97, 1.10), (1, 1.04)], [(0, .75), (.02, .86), (.07, .96), (.24, 1.07), (.27, 1.10), (.42, 1.53), (.53, 1.59), (.66, 1.57), (.78, 1.48), (.93, 1.18), (.975, 1.15), (1, 1.08)], [(0, .86), (.05, .95), (.16, .99), (.3, 1), (.75, 1), (.92, .965), (1, .90)], (.255, .42, .80, .925), [(.32, .53), (.548, .71), (.73, .795)], (.19, .80), 0.355, **{**{'aro': 1, 'extra': 'aerofolio'}, **k}),
  "SM_Carro_Van": lambda **k: carro(4.95, 1.92, [(0, .32), (.05, .26), (.5, .25), (.94, .27), (1, .35)], [(0, .80), (.02, .92), (.07, 1.05), (.17, 1.18), (.5, 1.22), (.97, 1.22), (1, 1.2)], [(0, .84), (.02, 1.0), (.06, 1.14), (.12, 1.26), (.15, 1.33), (.26, 1.93), (.36, 2.17), (.5, 2.24), (.94, 2.24), (.98, 2.20), (1, 2.10)], [(0, .88), (.05, .955), (.15, .995), (.3, 1), (.92, 1), (1, .98)], (.135, .27, None, None), [(.205, .37), (.39, .56), (.58, .75)], (.17, .80), 0.34, **{**{'tomba': 0.1, 'aro': 2}, **k}),
  "SM_Carro_SUVGrande": lambda **k: carro(4.72, 1.9, [(0, .38), (.05, .31), (.5, .29), (.94, .32), (1, .42)], [(0, .80), (.02, .88), (.08, .97), (.24, 1.08), (.5, 1.11), (.85, 1.14), (.97, 1.14), (1, 1.10)], [(0, .84), (.02, .97), (.06, 1.07), (.23, 1.17), (.26, 1.20), (.365, 1.66), (.46, 1.77), (.82, 1.765), (.92, 1.69), (.975, 1.22), (.987, 1.18), (1, 1.13)], [(0, .91), (.05, .965), (.16, .995), (.3, 1), (.75, 1), (.94, .985), (1, .95)], (.245, .365, .925, .97), [(.30, .49), (.507, .70), (.72, .885)], (.18, .80), 0.375, **{**{'aro': 1, 'extra': 'rack estepe'}, **k}),
+ "SM_Carro_HatchQuadrado": lambda **k: carro(3.69, 1.55, [(0, .28), (.04, .24), (.5, .22), (.95, .24), (1, .32)], [(0, .66), (.015, .74), (.05, .80), (.24, .88), (.5, .90), (.85, .91), (.975, .91), (1, .90)], [(0, .69), (.015, .80), (.05, .87), (.23, .95), (.26, .98), (.355, 1.36), (.42, 1.43), (.86, 1.42), (.90, 1.38), (.985, .97), (1, .92)], [(0, .94), (.04, .975), (.16, .995), (.3, 1), (.75, 1), (.94, .99), (1, .965)], (.25, .36, .905, .968), [(.30, .545), (.565, .79), (.81, .865)], (.175, .825), .275, **{**dict(tomba=.09, aro=2, extra="faixa", cara="antiga"), **k}),
+ "SM_Carro_HatchRedondo": lambda **k: carro(3.79, 1.62, [(0, .26), (.05, .20), (.5, .19), (.94, .21), (1, .30)], [(0, .59), (.02, .67), (.08, .75), (.25, .86), (.5, .89), (.85, .93), (.97, .93), (1, .90)], [(0, .62), (.02, .73), (.07, .82), (.25, .95), (.285, .985), (.41, 1.36), (.52, 1.42), (.72, 1.41), (.85, 1.34), (.945, 1.06), (.985, .97), (1, .92)], [(0, .80), (.05, .91), (.16, .985), (.3, 1), (.75, 1), (.92, .955), (1, .86)], (.27, .41, .865, .942), [(.325, .56), (.58, .77), (.795, .845)], (.19, .82), .285, **{**dict(aro=2), **k}),
+ "SM_Carro_HatchAlto": lambda **k: carro(4.02, 1.72, [(0, .28), (.05, .22), (.5, .20), (.94, .23), (1, .32)], [(0, .66), (.02, .73), (.08, .82), (.25, .94), (.5, .97), (.85, 1.01), (.97, 1.01), (1, .96)], [(0, .69), (.02, .80), (.07, .90), (.24, 1.03), (.275, 1.07), (.40, 1.47), (.52, 1.54), (.76, 1.53), (.885, 1.45), (.955, 1.12), (.985, 1.04), (1, .98)], [(0, .87), (.05, .95), (.16, .99), (.3, 1), (.75, 1), (.92, .97), (1, .91)], (.26, .40, .895, .952), [(.32, .54), (.56, .755), (.775, .86)], (.185, .82), .315, **{**dict(cara="alta"), **k}),
+ "SM_Carro_SedanCompacto": lambda **k: carro(4.16, 1.66, [(0, .26), (.05, .20), (.5, .19), (.94, .22), (1, .32)], [(0, .60), (.02, .67), (.08, .75), (.25, .86), (.5, .90), (.8, .95), (.97, .96), (1, .91)], [(0, .63), (.02, .73), (.07, .82), (.24, .95), (.275, .985), (.39, 1.37), (.49, 1.44), (.66, 1.43), (.73, 1.37), (.845, 1.10), (.88, 1.075), (.98, 1.06), (1, .95)], [(0, .83), (.05, .93), (.16, .99), (.3, 1), (.75, 1), (.92, .965), (1, .89)], (.26, .39, .73, .836), [(.31, .51), (.527, .69), (.71, .775)], (.185, .795), .295, **{**dict(aro=2), **k}),
 }
+CARA = dict(HatchAntigo="antiga", SedanAntigo="antiga", SUV="alta", SUVGrande="alta", PicapeDupla="alta", Crossover="alta", Van="alta")          # as demais usam a frente moderna
+MODELOS = {n: (lambda f=f, c=CARA.get(n.replace("SM_Carro_", "")), **k: f(**({"cara": c} if c else {}), **k)) for n, f in MODELOS.items()}
+FROTA = dict(HatchRedondo=5, Hatch=5, HatchQuadrado=4, HatchAntigo=4, SedanCompacto=4, HatchAlto=3, Compacto=3, Sedan=3, SedanAntigo=3, Picape=4, Crossover=2, SUV=2, Perua=1, Minivan=1, PicapeDupla=1, SUVGrande=1)      # peso de cada silhueta na rua

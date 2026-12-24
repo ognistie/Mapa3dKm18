@@ -23,7 +23,7 @@ Abra http://127.0.0.1:5173/. Ctrl+C encerra o servidor. `npm run build` gera `di
 
 ### Com os gráficos do Unreal
 
-Com o Unreal Engine 5.9 instalado, dois cliques em `Abrir-KM18.cmd` (ou `npm run local`) abrem o site com o jogo do Unreal dentro da página, em `http://127.0.0.1:5180`. O endereço só funciona enquanto essa janela estiver aberta. O jogo cobre o bairro inteiro, com 11 lojas em que dá para entrar e bicicletas para pedalar. Detalhes em [docs/unreal.md](docs/unreal.md).
+Com o Unreal Engine 5.9 instalado, dois cliques em `Abrir-KM18.cmd` (ou `npm run local`) abrem o site com o jogo do Unreal dentro da página, em `http://127.0.0.1:5180`. O endereço só funciona enquanto essa janela estiver aberta. O jogo cobre o bairro inteiro, com 13 lojas em que dá para entrar e bicicletas para pedalar. Detalhes em [docs/unreal.md](docs/unreal.md).
 
 ## Explorar o bairro
 

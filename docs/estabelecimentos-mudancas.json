@@ -1895,6 +1895,11 @@
  ],
  "renomeados": [
   {
+   "antes": "B2 Surf Shop Outlet",
+   "agora": "B2 Outlet",
+   "endereco": "Av. dos Autonomistas, 5073"
+  },
+  {
    "antes": "Belline Móveis para Escritório Novos e Usados",
    "agora": "Belline Móveis para Escritório",
    "endereco": "Rua Aristides Bellini 107"

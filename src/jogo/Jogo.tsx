@@ -72,6 +72,8 @@ export default function Jogo({ servidor }: { servidor: string }) {
     return () => document.body.removeEventListener("keydown", filtra);
   }, [fechaTudo]);
   useEffect(() => { if (pronto) foca(); }, [pronto, foca]);
+  const comObjeto = estado?.acao === "Devolver";                       // o aviso do objeto some quando ele volta para o lugar
+  useEffect(() => { if (comObjeto) return () => setAviso(null); }, [comObjeto]);
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(null), 9000); return () => clearTimeout(t); }, [aviso]);
 
   const local = useMemo(() => catalogo?.locais.find((l) => l.id === sel) ?? null, [catalogo, sel]);
