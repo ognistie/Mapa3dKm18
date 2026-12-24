@@ -320,10 +320,51 @@ def templo(o):
     for hp in o.pisos[1:]: [o.janela(q, z + .7, 1.0, 1.7, PT, 1, 3) for q in np.arange(.9, o.L - .8, 1.7) if abs(q - u) > x + .6]; z += hp
     o.numero()
 def igrejinha(o):
-    c = H("F0E3C2"); o.est["cor"] = c; b = H("7A3B24"); u = o.L / 2; o.vitrine(u, [("Movel_Quadro", 0, 2.4, 0, .8)], True, piso="Ladrilho", parede=(.78, .68, .5)); [o.arco(q, o.k + 1., .9, 1.2, BR, b, "Vidrado") for q in (u - 2.4, u + 2.4) if .7 < q < o.L - .7]; o.texto(o.nome, u, o.T - .15, o.L * .8, .42, .03, b, esp=.07); [o.C(x - .2, x + .2, o.k, o.H + .1, 0, .16, "Pedra" if 0 else "Tijolo") for x in (.2, o.L - .2)]
+    c = H("F0E3C2"); o.est["cor"] = c; b = H("7A3B24"); u = o.L / 2; o.vitrine(u, [("Movel_Quadro", 0, 2.4, 0, .8)], True, piso="Ladrilho", parede=(.78, .68, .5)); [o.arco(q, o.k + 1., .9, 1.2, BR, b, "Vidrado") for q in (u - 2.4, u + 2.4) if .7 < q < o.L - .7]; o.texto(o.nome, u, o.T - .15, o.L * .8, .42, .03, b, esp=.07); [o.C(x - .2, x + .2, o.k, o.H + .1, 0, .16, "Tijolo") for x in (.2, o.L - .2)]
     z = o.T + .5
     while z + 2.3 < o.H + .4: [o.arco(q, z + .2, .8, 1.2, BR, b) for q in (u - 2.4, u, u + 2.4) if .7 < q < o.L - .7]; z += 2.85
     o.frontao([(0, .4), (.34, 1.3), (.34, 2.6), (.5, 3.7), (.66, 2.6), (.66, 1.3), (1, .4)], c, filete=b); o.disco(u, o.H + 1.9, .38, .12, .2, "Galvanizado", OURO, 18, .30); [o.C(u - a, u + a, o.H + p, o.H + q, -.02, .05, "MetalPintado", PT) for a, p, q in ((.035, 3.65, 4.5), (.22, 4.1, 4.18))]; o.numero()
+# ---------------------------------------------------------------- segundo desenho dos ramos que aparecem lado a lado
+def medica_faixa(o):
+    c = H("2F7D6B"); o.est["cor"] = H("EEF3EE"); loja(o, [("Movel_Sofa", .4, 1.9, 0, .9), ("Movel_Quadro", -.6, 2.4, 0, .9)], piso="PisoMadeira", parede=(.86, .92, .88)); o.painel(0, o.L, o.k, o.T - .55, "Madeira", (.95, .82, .66), .05, junta=.3); marca(o, "bloco", None, c, "cruz", c); o.marquise(o.T - .6, .9, BR, .12, tirante=False); andares(o, ["moldura", "ripas"], c); o.vaso(.32, cor=BR); o.rampa(o.L * .5, 1.); o.numero()
+def medica_vidro(o):
+    c = H("3B4F8C"); o.est["cor"] = H("DDE3EE"); loja(o, [("Movel_Balcao", -.4, 2.2, 0, .9), ("Movel_Sofa", .8, 1.7, 0, .8)], parede=(.84, .86, .94)); quadros(o, 0, o.L, o.k, o.T - .6, .5, lambda i, j: (BR, H("C6D0E6"))[(i + j) % 2], "Vidrado", .03); marca(o, "caixa", c, BR, "cruz", BR, e=1.5); andares(o, ["vidro", "fita"], c); o.rampa(o.L * .5, 1.); o.numero()
+def pet_azul(o):
+    c = H("1F7A9C"); o.est["cor"] = H("E4F1F4"); loja(o, [[("Movel_Caminhas", -.6, 1.2, 0, 1.), ("Movel_Racao", .7, 2., 0, 1.)], [("Movel_Gondola", 0, 1.9, 0, 1.1)]], parede=(.72, .88, .92)); marca(o, "caixa", BR, c, "pata", c, e=1.45); o.toldo(.1, o.L - .1, o.T - .52, .9, c, BR); o.painel(0, o.L, o.k, o.k + .7, "Azulejo", c, .03); andares(o, ["redonda", "moldura"], c); o.numero()
+def salao_espelho(o):
+    c = H("C98B8B"); o.est["cor"] = H("3A2F38"); loja(o, [("Movel_Espelho", 0, 2.4, 0, 1.2), ("Movel_CadeiraSalao", 0, 1.4, PI, 1.), ("Movel_Lavatorio", .95, 1.9, 0, .9)], piso="PisoMadeira", parede=(.86, .72, .70)); marca(o, "bloco", None, H("F2D5CC"), "pente", H("F2D5CC")); o.toldo(.1, o.L - .1, o.T - .52, .7, c, None, .55, False); [o.C(x - .05, x + .05, o.k, o.H - .05, 0, .07, "LuzLetreiro", H("F2D5CC"), furos=True) for x in (.12, o.L - .12)]; andares(o, ["fita", "arcos"], c); o.numero(o.L - .5)
+def cabelo_claro(o):
+    c = H("3E7F78"); o.est["cor"] = H("F3EEE4"); loja(o, [("Movel_CadeiraSalao", -.6, 1.4, PI, 1.), ("Movel_Espelho", -.6, 2.4, 0, 1.), ("Movel_Lavatorio", .8, 1.8, 0, 1.)], parede=(.76, .88, .85)); quadros(o, 0, o.L, o.k, o.T - .6, .3 if not o.leve else .5, lambda i, j: c if (i + j) % 3 == 0 else BR, "Pastilha"); marca(o, "caixa", c, BR, "tesoura", BR, e=1.4); andares(o, ["arcos", "veneziana"], c); [o.vaso(u, cor=c) for u in (.32, o.L - .32)]; o.numero(o.L - .8)
+def hamburgueria_retro(o):
+    c = VERM; o.est["cor"] = H("F6EBD6"); loja(o, [[("Movel_MesaRest", 0, 1.1, 0, 1.)], [("Movel_BalcaoBar", 0, 1.8, 0, 1.), ("Movel_Banqueta", -.4, 1., 0, 1.), ("Movel_Banqueta", .4, 1., 0, 1.)]], piso="Ladrilho", parede=(.92, .80, .62)); quadros(o, 0, o.L, o.k, o.k + 1.2, .3 if not o.leve else .4, lambda i, j: PT if (i + j) % 2 else BR, "Ladrilho"); marca(o, "moldura", c, BR, "burger", H("F7D774"), e=1.5); o.toldo(.1, o.L - .1, o.T - .52, 1., c, BR); andares(o, ["moldura", "redonda"], c); o.numero()
+def boteco_azulejo(o):
+    c = H("1F5E4A"); o.est["cor"] = H("F2EFE2"); V = o.vagas(3.2) or [o.L / 2]
+    for i, u in enumerate(V): o.abre(u, min(3., o.L - .3), 2.8, piso="Ladrilho", parede=(.70, .82, .74)); o.itens(u, [("Movel_MesaRest", .3, 1., 0, 1.), ("Movel_Garrafas", 0, 2.4, 0, 1.05)] if i % 2 == 0 else [("Movel_BalcaoBar", 0, 1.5, 0, 1.), ("Movel_Geladeira", 1., 2.2, 0, 1.)])
+    quadros(o, 0, o.L, o.k, o.T - .55, .3 if not o.leve else .5, lambda i, j: (BR, c, BR, H("CFE0D2"))[(i + 2 * j) % 4]); marca(o, "caixa", c, H("F4E3BE"), "caneca", H("F4E3BE"), e=1.5); o.marquise(o.T + .4, .8, c, .1, tirante=False); andares(o, ["veneziana", "ferro"], c); o.numero()
+def quitanda_caixotes(o):
+    c = H("D9622B"); o.est["cor"] = H("E6EFD8"); V = o.vagas(3.2) or [o.L / 2]; [(o.abre(u, min(3., o.L - .3), 2.8, piso="Concreto", parede=(.92, .84, .66)), o.itens(u, [("Movel_Hortifruti", -.4, .9, 0, 1.), ("Movel_Hortifruti", .4, 2.1, 0, 1.)])) for u in V]; n = int(o.L / .3); [o.C(.3 * i + .01, .3 * i + .28, o.T - .5, o.T + .5, 0, .07, "Madeira", (1, .88 - .07 * (i % 3), .7 - .06 * (i % 3))) for i in range(n)]
+    o.texto(o.nome, o.L / 2, o.T, o.L * .84, .5, .08, BR, esp=.07); o.toldo(.1, o.L - .1, o.T - .55, 1.1, c, None); andares(o, ["moldura", "veneziana"], c); o.numero()
+def lubrificantes_box(o):
+    c = H("14532D"); y = H("F2C200"); o.est["cor"] = H("D9DEDA"); _box(o, lambda i, u: (o.itens(u, [("Movel_Prateleira", -.7, 2.3, 0, 1.), ("Movel_Ferramentas", .8, 2.3, 0, .9)]))); o.faixas(o.T + .42, o.T + .72, [y, BR, c]); marca(o, "caixa", c, BR, "oleo", y, e=1.5); andares(o, "fita", c); o.numero(o.L - .5)
+def oficina_faixa(o):
+    c = H("1F4E79"); y = H("F2B705"); o.est["cor"] = H("ECEBE6"); _box(o, lambda i, u: (_carro_box(o, u, i), o.itens(u, [("Movel_Ferramentas", .6, 2.3, 0, 1.)]) if o.funda <= 4.6 else None), (.66, .74, .82)); o.painel(0, o.L, o.k, o.k + 1.1, "Pintura", c, .03); n = int(o.L / .5); [o.prisma([(.5 * i, o.T + .42), (.5 * i + .25, o.T + .42), (.5 * i + .45, o.T + .7), (.5 * i + .2, o.T + .7)], 0, .06, "Letreiro", y) for i in range(n)]; marca(o, "caixa", BR, c, "carro", c, e=1.5); andares(o, "basculante", c); o.numero()
+def veiculos_torre(o):
+    c = H("23262B"); y = o.est["forte"]; o.est["cor"] = H("D8DCDE"); n = max(1, int((o.L - .5) / 5.4)) if o.L >= 6 else 1; w = min((o.L - .5) / n - .35, 6.2)
+    for i in range(n):
+        u = o.L * (i + .5) / n; o.abre(u, w, 2.9, o.funda, "Concreto", (.30, .31, .33))
+        if o.funda > 4.4: _carro_box(o, u, i)
+        elif w > 4.8 and o.funda >= 2.4: o.inst(("SM_Carro_SUVGrande", "SM_Carro_Sedan")[i % 2], *o.W.P(u, o.k + .03, -1.25), o.W.yaw + .02, 1, (BR, H("7A1518"))[i % 2])
+    marca(o, "caixa", c, BR, "carro", y, e=1.5); o.C(0, o.L, o.T + .42, o.T + .50, 0, .34, "LuzLetreiro", y); o.C(o.L - .75, o.L - .1, o.T + .5, o.H + 1.2, .02, .3, "Letreiro", y); andares(o, "brise", H("9DA3A7")); o.numero()
+def posto_arco(o):
+    c = H("0F6E56"); o.est["cor"] = H("E9ECEA"); n = max(1, int(o.L / 4.2)); w = o.L / n - .5
+    for i in range(n):
+        u = o.L * (i + .5) / n; o.abre(u, w, 3.1, o.funda, "Concreto", (.80, .88, .85), (.75,) * 3); z = o.k + .03; o.C(u - .5, u + .5, z, z + .16, -1.45, -.65, "Concreto", (.9, .9, .9))
+        for x in (-.26, .26): o.C(u + x - .2, u + x + .2, z + .16, z + 1.6, -1.2, -.85, "Vidrado", BR); o.C(u + x - .15, u + x + .15, z + 1.1, z + 1.4, -.85, -.84, "LuzPainel", (.6, .9, .7)); o.C(u + x - .2, u + x + .2, z + 1.6, z + 1.8, -1.2, -.85, "Letreiro", c)
+    P = [(o.L * i / 10, o.T + .45 + .5 * sen(PI * i / 10)) for i in range(11)]; o.prisma([(o.L, o.T - .5), (0, o.T - .5), *P], 0, .7, "Letreiro", BR); o.C(0, o.L, o.T - .5, o.T - .34, .7, .73, "LuzLetreiro", c); o.texto(o.nome, o.L / 2, o.T + .08, o.L * .8, .5, .7, c); andares(o, "vidro", c); o.numero()
+SEGUNDO = {medica: [medica_faixa, medica_vidro], pet: [pet_azul], salao: [salao_espelho], cabelo: [cabelo_claro], hamburgueria: [hamburgueria_retro], D_.boteco: [boteco_azulejo], quitanda: [quitanda_caixotes], lubrificantes: [lubrificantes_box], D_.oficina: [oficina_faixa], D_.veiculos: [veiculos_torre], D_.posto: [posto_arco]}
+def alterna(f, c, perto=20):
+    """loja vizinha com o mesmo desenho: usa o segundo desenho do ramo; quem esta sozinho fica com o primeiro"""
+    d = D_.distancias(c, perto); return next((g for g in (f, *SEGUNDO.get(f, ())) if d.get(g.__name__, 1e9) >= perto), f)
 # ---------------------------------------------------------------- frentes estreitas
 def estreita(ico, c):
     def f(o):
@@ -372,4 +413,4 @@ def acha(nome, tipo, pilotado=None):
     return TIPO.get(tipo)
 SIMB = {medica: "cruz", dentista: "dente", fisio: "coluna", olhos: "olho", psicologia: "mente", salao: "tesoura", cabelo: "pente", barbearia: "tesoura", esmalteria: "unha", pizzaria: "pizza", hamburgueria: "burger", japonesa: "sushi", restaurante: "xicara", lanchonete: "caneca", boteco: "caneca", oficina: "carro", borracharia: "pneu", eletrica: "raio", templo: "livro", imobiliaria: "casa", pet: "osso", veterinaria: "pata", chaveiro: "chave", tintas: "tinta", construcao: "tijolos", moda: "vestido", autopecas: "pneu", veiculos: "carro", acai: "acai", confeitaria: "bolo", padaria: "pao", estetica: "lotus", tatuagem: "ancora"}
 def frente_estreita(f, forte): return estreita(SIMB.get(f, "casa" if f in (escritorio, contabil) else "caixa"), forte if sum(forte) < 1.6 else H("1F4E79"))
-LOJAS = [f for f in dict.fromkeys([*TIPO.values(), *[f for _, f in REGRA], clinica, surfe])]
+LOJAS = [f for f in dict.fromkeys([*TIPO.values(), *[f for _, f in REGRA], clinica, surfe, *[g for G in SEGUNDO.values() for g in G]])]

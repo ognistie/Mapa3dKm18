@@ -42,8 +42,9 @@ export default function Jogo({ servidor }: { servidor: string }) {
   useEffect(() => { if (!pronto) return; const L = [800, 3000].map((ms, i) => setTimeout(() => setReenvio(i + 1), ms)); return () => { L.forEach(clearTimeout); setReenvio(0); }; }, [pronto]);
   useEffect(() => { if (pronto) { manda({ t: "sens", valor: pref.sensibilidade }); manda({ t: "calma", ligada: pref.calma }); } }, [pronto, manda, pref.sensibilidade, pref.calma, reenvio]);
   useEffect(() => { if (pronto) manda({ t: "roupa", texto: descreve(visual) }); }, [pronto, manda, visual, reenvio]);
-  const noEspelho = pronto && painel === "personagem";
-  useEffect(() => { if (!noEspelho) return; manda({ t: "espelho", ligado: true }); return () => { manda({ t: "espelho", ligado: false }); }; }, [noEspelho, manda]);
+  // O jogo continua aberto quando a página recarrega: o estado do espelho vai sempre, ligado ou não.
+  const noEspelho = painel === "personagem";
+  useEffect(() => { if (pronto) manda({ t: "espelho", ligado: noEspelho }); }, [pronto, noEspelho, manda, reenvio]);
   // Painel aberto não move o personagem: solta o que estava apertado.
   useEffect(() => { if (painel) { solta(); manda({ t: "solta" }); } }, [painel, manda]);
   const andou = (estado?.velocidade ?? 0) > 3;

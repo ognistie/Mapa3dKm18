@@ -19,7 +19,9 @@ def baixar():
     A, B = "(-23.5345,-46.8067,-23.5225,-46.7882)", "(-23.5280,-46.8010,-23.5225,-46.7905)"; F = "(-23.5330,-46.8060,-23.5180,-46.7830)"
     for arq, q in (("osm-pontos", f'way["building"]{B};way["highway"]{B};nwr["shop"]{A};nwr["amenity"]{A};'), ("osm-ferrovia", f'way["railway"]{F};nwr["public_transport"]{F};nwr["railway"="station"]{F};way["building"="train_station"]{F};')):
         p = urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": f"[out:json][timeout:50];({q});out body geom;"}).encode(), {"User-Agent": "km18-local-build"})
-        open(C(f".cache/{arq}.json"), "wb").write(urllib.request.urlopen(p, timeout=60).read())
+        novo = urllib.request.urlopen(p, timeout=60).read()
+        if not json.loads(novo).get("elements"): sys.exit(f"{arq}: resposta vazia do OpenStreetMap; o cache anterior foi mantido")
+        open(C(f".cache/{arq}.json"), "wb").write(novo)
 if "--baixar" in sys.argv: os.makedirs(C(".cache"), exist_ok=True); baixar()
 OV = json.load(open(C(".cache/overture-locais.json"), encoding="utf-8")); OSM = json.load(open(C(".cache/osm-pontos.json"), encoding="utf-8"))["elements"]; CONSULTA = datetime.date.fromtimestamp(os.path.getmtime(C(".cache/overture-locais.json"))).isoformat()
 # rotulo e grupo por categoria da base; o que nao esta aqui nao e comercio nem servico ao publico e fica fora
@@ -46,7 +48,8 @@ url = lambda u: u if u and re.match(r"https?://[^/]+\.[a-z]{2,}", u) and not re.
 ALIAS = {"Mini Extra": "Minimercado Extra", "Bank of Brazil": "Banco do Brasil"}
 MINUS = {"Ii": "II", "Iii": "III", "Km": "KM", "Dr": "Dr.", "E": "e", "Da": "da", "Do": "do", "De": "de", "Na": "na", "Dos": "dos"}
 def nome(s): s = " ".join(s.split()); s = ALIAS.get(s, s); return " ".join(MINUS.get(w.capitalize(), w.capitalize()) for w in s.split()) if s.isupper() and len(s) > 6 or re.search(r"[a-zà-ú][A-ZÀ-Ú]{2}|[A-ZÀ-Ú]Í", s) else s
-REF = json.load(open(C(".cache/catalogo-ref.json"), encoding="utf-8"))["locais"] if os.path.exists(C(".cache/catalogo-ref.json")) else []; ANTES = {i: m for m in REF for i in (m["id"], *m.get("outrosIds", []))}      # catalogo da consulta anterior
+# referencia: o catalogo guardado da consulta anterior ou, sem ele, o publicado no repositorio
+_ref = json.load(open(C(".cache/catalogo-ref.json") if os.path.exists(C(".cache/catalogo-ref.json")) else C("public/data/catalogo.json"), encoding="utf-8")); REF = _ref["locais"]; ANTES = {i: m for m in REF for i in (m["id"], *m.get("outrosIds", []))}      # catalogo da consulta anterior
 def aceita(p):
     """Categoria conhecida e confianca suficiente. Quem ja estava no catalogo so sai se a confianca cair de verdade ou o registro sumir da base."""
     v = ANTES.get("overture-" + p["id"]); return bool(p["nome"]) and p["st"] not in ("permanently_closed", "temporarily_closed") and (p["cat"] in GRUPO or bool(v)) and (p["confidence"] >= (.55 if v else .75) or p["nome"] in CONFIRMADO)
@@ -119,7 +122,7 @@ ruas = sorted((dict(nome=n, at=min((p for l in L_ for p in l), key=lambda p: mat
 L.sort(key=lambda m: ch(m["nome"])); assert len({m["id"] for m in L}) == len(L), "id repetido"
 json.dump(dict(esquema=2, consulta=CONSULTA, recorte=dict(origem=dict(lon=LON, lat=LAT), metros=RECORTE, limite=[list(xy(*c)) for c in json.load(open(C("src/region.json"), encoding="utf-8"))["geometry"]["coordinates"][0]]), aviso="Presença numa base não comprova funcionamento. Entradas físicas não foram verificadas em campo.", ruas=ruas, locais=L), open(C("public/data/catalogo.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
 # o que mudou desde a consulta anterior: entra na lista publica, nao vira afirmacao de abertura ou fechamento
-if REF:
+if _ref["consulta"] != CONSULTA:
     N = {i: m for m in L for i in (m["id"], *m.get("outrosIds", []))}; bruto = {"overture-" + p["id"]: p for p in OV}; f = lambda m, **k: dict(nome=m["nome"], endereco=m["endereco"], tipo=m["tipo"], **k)
     novos = [f(m, estado=m["estado"]) for m in L if not {m["id"], *m.get("outrosIds", [])} & ANTES.keys()]; fora_ = [f(m, motivo="saiu da base de origem" if m["id"] not in bruto and m["id"].startswith("overture") else "endereço incompatível com a posição" if m["nome"] in {t["nome"] for t in TROCADOS} else "confiança caiu ou categoria deixou de ser comércio") for m in REF if m["id"] not in N and not set(m.get("outrosIds", [])) & N.keys()]
     ren = [dict(antes=m["nome"], agora=N[m["id"]]["nome"], endereco=m["endereco"]) for m in REF if m["id"] in N and ch(N[m["id"]]["nome"]) != ch(m["nome"])]; mud = [dict(nome=m["nome"], antes=m["endereco"], agora=N[m["id"]]["endereco"]) for m in REF if m["id"] in N and re.findall(r"\d+", m["endereco"] or "")[:1] != re.findall(r"\d+", N[m["id"]]["endereco"] or "")[:1]]

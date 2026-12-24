@@ -72,10 +72,10 @@ O catálogo tem 773 locais e 134 ruas: 5 confirmados, 370 prováveis, 397 a veri
 
 ## Desenhos das fachadas
 
-Cada construção de rua do bairro recebe um desenho próprio, sorteado entre os que cabem na largura, na altura e no uso do lote: 3.798 lotes, contra 84 na quadra-piloto. Há 117 desenhos de comércio e serviço com nome, 14 de ponto sem nome, 35 casas e sobrados, 10 prédios e 9 galpões.
+Cada construção de rua do bairro recebe um desenho próprio, sorteado entre os que cabem na largura, na altura e no uso do lote: 3.798 lotes, contra 84 na quadra-piloto. Há 129 desenhos de comércio e serviço com nome, 14 de ponto sem nome, 35 casas e sobrados, 10 prédios e 9 galpões.
 
 - **Comércio pelo ramo:** cada tipo tem símbolo em relevo, cor, vitrine e móveis próprios, para ser reconhecido sem ler a placa. O ramo vem do cadastro (Overture e OpenStreetMap) e, quando falta, do nome.
-- **Sem repetir na quadra:** desenho, cor e acabamento formam uma assinatura por lote. Nenhuma se repete na mesma quadra; no bairro inteiro, repetem-se em quadras diferentes. Restam 18 pares de lojas vizinhas do mesmo ramo com o mesmo desenho em cores diferentes.
+- **Sem repetir na quadra:** desenho, cor e acabamento formam uma assinatura por lote. Nenhuma se repete na mesma quadra; no bairro inteiro, repetem-se em quadras diferentes. Lojas vizinhas do mesmo ramo (menos de 20 m) usam um segundo desenho; não resta par vizinho com o mesmo desenho.
 - **Ladeira:** cada porta abre na altura da calçada em frente dela e, quando sobra desnível, ganha degraus.
 - Os desenhos são ilustrativos: mostram o tipo de comércio, não a fachada real. Não há logotipos, e as cores das agências bancárias são aproximadas.
 
@@ -136,16 +136,18 @@ RTX 3050 6 GB Laptop, i5-13450HX, 15,7 GB de RAM, em 23/12/2026, com o bairro in
 
 | Cena | Quadros/s no navegador | p95 | Pior quadro |
 |---|---|---|---|
-| Rua, junto às lojas | 59,5 | 27,7 ms | 27,9 ms |
-| Autonomistas, correndo | 57,5 | 27,7 ms | 41,7 ms |
-| Aérea perto | 58,2 | 27,8 ms | 34,7 ms |
-| Aérea, bairro inteiro | 58,1 | 27,7 ms | 145,8 ms |
-| Aérea em movimento | 59,9 | 21,0 ms | 34,7 ms |
+| Rua, junto às lojas | 55,0 | 27,8 ms | 34,7 ms |
+| Autonomistas, correndo | 57,2 | 26,7 ms | 41,6 ms |
+| Aérea perto | 59,1 | 27,7 ms | 34,7 ms |
+| Aérea, bairro inteiro | 59,3 | 27,5 ms | 34,7 ms |
+| Aérea em movimento | 59,4 | 27,8 ms | 27,9 ms |
 
-- Na aérea do bairro inteiro há um quadro isolado perto de 140 ms, que se repetiu em duas medições; a causa não foi investigada. Logo depois de abrir o jogo também aparecem pausas curtas (a maior medida foi de 347 ms).
-- Atraso entre comando e imagem: mediana de 77 ms, p95 de 91 ms. Memória de vídeo em uso na máquina: 3,9 GB.
+- O quadro isolado de cerca de 140 ms na aérea do bairro inteiro não apareceu nesta medição nem nos traços gravados, então sua causa exata não foi capturada. O traço mostrou o que mais pesava ali: os 773 rótulos eram refeitos num quadro só, até 21 ms, quatro vezes por segundo. Agora são refeitos em oito partes, na ordem de prioridade, e o pior caso medido caiu para 2,9 ms. Em outra medição sobraram duas pausas seguidas de cerca de 62 ms fora dos trechos da tabela, junto de um envio de estado ao navegador que demorou 66 ms.
+- As pausas longas ao abrir (a maior de 1,7 s) acontecem nos primeiros 2,3 s, enquanto o bairro termina de carregar. A tela de espera agora só sai quando o vídeo passa 0,9 s sem trancos, com limite de 5 s (`src/jogo/abertura.ts`).
+- Para investigar uma pausa: `node scripts/local.mjs --rastro` grava `Saved/Traces/site.utrace`, e `Scripts/engasgo.py` lista o que custou caro nos quadros longos.
+- Atraso entre comando e imagem: mediana de 85 ms, p95 de 107 ms, medidos com a gravação de traço ligada (77 e 91 ms na versão anterior, sem gravação). Memória de vídeo em uso na máquina: 3,9 GB.
 - Os desenhos novos não pesaram: jogo sozinho em 1600×900, 13,9 ms na rua e 13,2 ms na aérea, contra 14,2 e 14,0 antes. O que limitava era o processador. Cada um dos 63 veículos examinava o caminho a cada quadro; agora examina 10 vezes por segundo, e o que está fora da tela também atualiza nesse ritmo. A lógica caiu de cerca de 13 para 9 ms por quadro (valor típico).
-- Testes: 54 de código, 44 no navegador, 38 passos nas lojas exploráveis e 11 casos difíceis. Pouca memória livre no computador (outro jogo ou o editor aberto) derruba os números.
+- Testes: 55 de código, 44 no navegador, 38 passos nas lojas exploráveis e 11 casos difíceis. Pouca memória livre no computador (outro jogo ou o editor aberto) derruba os números.
 
 **Jogo sozinho** (`UnrealEditor -game`, sem janela, 1600×900, perfil Médio), mesmo percurso e câmeras; duas execuções da versão anterior e três desta (a terceira já com o trânsito corrigido):
 
@@ -204,7 +206,7 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 1. Conferir em campo ou por fotos próprias: limite do bairro, fachadas, entradas, comércios em atividade, alturas e árvores.
 2. Levar malha própria e lojas com interior aos setores que hoje têm fachada gerada por regra (ver `cobertura.md`).
 3. Interior e plataformas da estação.
-4. Variar o desenho entre lojas vizinhas do mesmo ramo. Melhorar cabelo e a borda entre piso e grama.
+4. Aproximar as fachadas da aparência real, o que depende de fotos feitas no local. Melhorar cabelo e a borda entre piso e grama.
 5. Testar o toque em aparelho; medir os perfis Leve e Alto.
 6. Clima: temperatura e condição aparecem na tela, mas chuva e nuvens não alteram a cena.
 7. Gerar e medir o executável independente (bloqueado pelo Windows, ver acima).
@@ -212,7 +214,7 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 
 ## Regerar
 
-Catálogo: `python scripts/catalogo.py`. Blender 5.3, em ordem: `scripts/unreal/texturas.py`, `kit.py`, `trecho.py` (usa `lojas.py`, `moveis.py` e `desenhos.py`; a base vem de `osm.py` e `complemento.py`). As alturas e copas vêm de `art/unreal/satelite.json`; para refazê-lo, `npm i --no-save geotiff` e `node scripts/unreal/satelite.mjs`. Editor aberto com `Abrir-Editor.ps1 -Automacao`; de `unreal/KM18`:
+Catálogo: `python scripts/catalogo.py`; quem já está publicado só sai se a confiança na base cair abaixo de 0,55 (lugar novo precisa de 0,75). Blender 5.3, em ordem: `scripts/unreal/texturas.py`, `kit.py`, `trecho.py` (usa `lojas.py`, `moveis.py` e `desenhos.py`; a base vem de `osm.py` e `complemento.py`). As alturas e copas vêm de `art/unreal/satelite.json`; para refazê-lo, `npm i --no-save geotiff` e `node scripts/unreal/satelite.mjs`. Editor aberto com `Abrir-Editor.ps1 -Automacao`; de `unreal/KM18`:
 
 1. `python Scripts/send.py Scripts/01_materiais.py 400` e `bash Scripts/importa_tudo.sh <nomes dos GLB>`. Para importar só o que mudou: `assinatura_glb.py` antes e depois de gerar, e `mudou_glb.py`;
 2. `python Scripts/send.py Scripts/00_exporta_corpo.py 60`, depois `scripts/unreal/pessoas_todas.sh` e `Scripts/08_pessoas.py`;

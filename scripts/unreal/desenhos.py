@@ -148,7 +148,7 @@ class Obra:
             [s.tubo([(k, z + .1, y), (k, z + 1.03, y)], .007, "MetalPintado", cor, 4) for k in (a + .03, b - .03) for y in np.arange(.1, pr - .1, .25 if s.leve else .12)]
     def frontao(s, perfil, cor, esp=.22, mat="Pintura", filete=None):
         """coroamento recortado acima da laje; perfil em fracao da largura e metros acima da laje"""
-        P = [(u * s.L, s.H + z) for u, z in perfil]; Q = [(0, s.H - .05), (s.L, s.H - .05)] + P[::-1] if P[0][0] < P[-1][0] else P; s.prisma(Q, -.05, .12, mat, cor); s.m.poly([s.W.P(u, 0, .0)[:2] for u in (0, 1)] + [s.W.P(1, 0, -.01)[:2]], s.W.z + s.H, mat, cor) if False else None
+        P = [(u * s.L, s.H + z) for u, z in perfil]; Q = [(0, s.H - .05), (s.L, s.H - .05)] + P[::-1] if P[0][0] < P[-1][0] else P; s.prisma(Q, -.05, .12, mat, cor)
         W = s.W; R = [W.P(u, z, -.05) for u, z in Q]; V = [Vector((u, z, 0)) for u, z in Q]; [s.m.face([R[i] for i in (t if (Q[t[1]][0] - Q[t[0]][0]) * (Q[t[2]][1] - Q[t[0]][1]) - (Q[t[2]][0] - Q[t[0]][0]) * (Q[t[1]][1] - Q[t[0]][1]) < 0 else t[::-1])], mat, cor) for t in tessellate_polygon([V])]
         if filete: [s.tubo([(*a, .13), (*b, .13)], .045, "Pintura", filete, 6) for a, b in zip(P, P[1:])]
     def floreira(s, u, z, w=1.3, cor=hx("8A5A3C")):
@@ -411,13 +411,16 @@ FEITOS = {}                                                           # celula d
 ASSIN = {}                                                            # quadra de 60 m -> combinacoes ja usadas
 nome_ = lambda f: f if isinstance(f, str) else f.__name__
 def anota(c, n): FEITOS.setdefault((int(c[0] // 30), int(c[1] // 30)), []).append((c, n))
-def escolhe(L, r, c, perto, serve=lambda f: True):
-    """sorteia entre os que ainda nao apareceram por perto; se todos ja apareceram, o que ficou mais longe"""
+def distancias(c, perto):
+    """desenho -> distancia ate o uso mais proximo, olhando as celulas que cobrem o raio"""
     k = int(perto // 30) + 1; a, b = int(c[0] // 30), int(c[1] // 30); d = {}
     for i in range(a - k, a + k + 1):
         for j in range(b - k, b + k + 1):
             for q, n in FEITOS.get((i, j), ()): d[n] = min(d.get(n, 1e9), math.dist(q, c))
-    L = [f for f in L if serve(f)] or L; op = [f for f in L if d.get(nome_(f), 1e9) >= perto]
+    return d
+def escolhe(L, r, c, perto, serve=lambda f: True):
+    """sorteia entre os que ainda nao apareceram por perto; se todos ja apareceram, o que ficou mais longe"""
+    d = distancias(c, perto); L = [f for f in L if serve(f)] or L; op = [f for f in L if d.get(nome_(f), 1e9) >= perto]
     return r.choice(op) if op else max(L, key=lambda f: d.get(nome_(f), 1e9))
 def completa(o, tipo):
     """toda frente de comercio tem por onde entrar; os revestimentos entram por ultimo"""
@@ -436,7 +439,7 @@ def fachada(l, W, H, pisos, tipo, est, inst, G, dentro, obst):
     if W.l < 1.9: return False
     o.andar = escolhe(ANDARES, r, c, 26); loc = l.get("local"); est["forte"] = hx(CORNOME[loc["name"]]) if loc and loc["name"] in CORNOME else est["forte"]
     if loc and tipo in ("comercio", "mercado", "galpao"):
-        f = DL.acha(loc["name"], loc.get("tipo")) or SEMNOME[0]
+        f = DL.alterna(DL.acha(loc["name"], loc.get("tipo")) or SEMNOME[0], c)
         if W.l < 3.5: f = DL.frente_estreita(f, est["forte"])
     elif W.l < 2.9 and tipo != "casa": return False
     elif tipo in ("comercio", "mercado"): f = escolhe(SEMNOME + DL.SEMNOME_NOVOS, r, c, 60, lambda f: f is not galeria or W.l > 5.6)

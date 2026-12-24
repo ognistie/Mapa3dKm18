@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Config, Flags, NumericParameters, PixelStreaming, TextParameters } from "@epicgames-ps/lib-pixelstreamingfrontend-ue5.7";
 import { escreve, le, type Comando, type Estado } from "./ponte";
+import { esperaLiso } from "./abertura";
 import { anota, solta } from "./teclas";
 
 export type Conexao = "conectando" | "abrindo" | "pronto" | "caiu";
 export interface Medida { fps: number; mbps: number; perdidos: number; largura: number; altura: number }
 
-/** Dono da conexão com o Unreal. O jogo só conta como pronto quando manda o primeiro estado, não quando o vídeo abre. */
+/** Dono da conexão com o Unreal. O jogo só conta como pronto quando manda o primeiro estado e o vídeo já corre sem trancos. */
 export function useJogo(servidor: string, tela: RefObject<HTMLDivElement | null>, aoReceber: { sel(id: string | null): void; aviso(titulo: string, corpo: string): void }) {
   const [conexao, setConexao] = useState<Conexao>("conectando");
   const [estado, setEstado] = useState<Estado | null>(null);
@@ -17,7 +18,7 @@ export function useJogo(servidor: string, tela: RefObject<HTMLDivElement | null>
   ouvinte.current = aoReceber;
 
   useEffect(() => {
-    let vivo = true;
+    let vivo = true, cancela: (() => void) | null = null;
     const config = new Config({
       useUrlParams: false,
       initialSettings: {
@@ -36,7 +37,7 @@ export function useJogo(servidor: string, tela: RefObject<HTMLDivElement | null>
     const j = new PixelStreaming(config, { videoElementParent: tela.current! });
     jogo.current = j;
     j.addEventListener("videoInitialized", () => { if (vivo) setConexao((c) => (c === "pronto" ? c : "abrindo")); });
-    j.addEventListener("webRtcDisconnected", () => { if (vivo) { setConexao("caiu"); setEstado(null); } });
+    j.addEventListener("webRtcDisconnected", () => { cancela?.(); cancela = null; if (vivo) { setConexao("caiu"); setEstado(null); } });
     let antes = { bytes: 0, t: 0 };
     j.addEventListener("statsReceived", (e) => {
       const v = e.data.aggregatedStats.inboundVideoStats, t = performance.now();
@@ -47,11 +48,11 @@ export function useJogo(servidor: string, tela: RefObject<HTMLDivElement | null>
     j.addResponseEventListener("km18", (texto: string) => {
       const m = le(texto);
       if (!m || !vivo) return;
-      if (m.t === "estado") { setEstado(m.estado); setConexao("pronto"); }
+      if (m.t === "estado") { setEstado(m.estado); cancela ??= esperaLiso(tela.current?.querySelector("video") ?? null, () => { if (vivo) setConexao("pronto"); }); }
       else if (m.t === "sel") ouvinte.current.sel(m.id);
       else ouvinte.current.aviso(m.titulo, m.corpo);
     });
-    return () => { vivo = false; jogo.current = null; j.disconnect(); };
+    return () => { vivo = false; cancela?.(); jogo.current = null; j.disconnect(); };
   }, [servidor, tentativa, tela]);
 
   // Sinal de vida e limpeza das teclas ao perder o foco, para nada ficar apertado do lado do Unreal.

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { ficouLiso } from "../src/jogo/abertura";
 import { busca, ruaMaisProxima, type Catalogo } from "../src/jogo/catalogo";
 import { escreve, le } from "../src/jogo/ponte";
 import { lePreferencias } from "../src/jogo/preferencias";
@@ -31,6 +32,18 @@ describe("ponte entre o site e o Unreal", () => {
     expect(lePreferencias('{"sensibilidade":9,"calma":"sim"}')).toEqual({ sensibilidade: 1, calma: false, ajudaVista: false });
     expect(lePreferencias("{quebrado")).toMatchObject({ sensibilidade: 1 });
     expect(lePreferencias('{"sensibilidade":0.6,"calma":true}')).toMatchObject({ sensibilidade: 0.6, calma: true });
+  });
+});
+
+describe("abertura do jogo", () => {
+  const corre = (de: number, n: number, passo = 17) => Array.from({ length: n }, (_, i) => de + i * passo);
+  it("espera o vídeo passar quase um segundo sem trancos", () => {
+    expect(ficouLiso([])).toBeNull();
+    expect(ficouLiso(corre(0, 30))).toBeNull();
+    expect(ficouLiso(corre(0, 60))).toBe(901);
+    // um tranco de 350 ms recomeça a contagem
+    const q = [...corre(0, 40), ...corre(39 * 17 + 350, 60)];
+    expect(ficouLiso(q)).toBe(39 * 17 + 350 + 901);
   });
 });
 

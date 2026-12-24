@@ -1,6 +1,6 @@
 """Mostra o que custou caro nos quadros longos de um rastreamento do Unreal (-trace=cpu,frame).
 Uso: python Scripts/engasgo.py Saved/Traces/x.utrace [limite_ms=50] [quantos=10]. Duas passagens: os quadros e, depois, so as janelas dos piores."""
-import csv, os, subprocess, sys, collections
+import csv, math, os, subprocess, sys, collections
 sys.stdout.reconfigure(encoding="utf-8")
 t = os.path.abspath(sys.argv[1]).replace("\\", "/"); lim = float(sys.argv[2]) if len(sys.argv) > 2 else 50.; n = int(sys.argv[3]) if len(sys.argv) > 3 else 10; b = t[:-7]
 ue = "C:/Users/%s/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights.exe" % os.environ["USERNAME"]
@@ -9,7 +9,7 @@ def exporta(cmds):
 def le(k):
     E = []
     for r in csv.DictReader(open(f"{b}_{k}.csv", encoding="utf-8", errors="ignore")):
-        try: E.append((float(r["StartTime"]), float(r["Duration"]), int(r["Depth"]), r["TimerName"]))
+        try: math.isfinite(float(r["Duration"])) and E.append((float(r["StartTime"]), float(r["Duration"]), int(r["Depth"]), r["TimerName"]))
         except (ValueError, KeyError, TypeError): pass
     return sorted(E)
 cols = "-columns=ThreadName,TimerName,StartTime,Duration,Depth"

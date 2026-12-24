@@ -4,9 +4,10 @@ Mensagens enviadas: "e|x|y|yaw|aereo|hora|q|loja|acao|alvo|vel|estado" a cada 0,
 import unreal
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Scripts/bp.py", encoding="utf-8").read())
 F, B, I, S = "Float (double-precision)", "Boolean", "Integer", "String"; J_ = "/Game/KM18/Jogo/"; LOC, RUA, AER, AMB, INT, LOJ, BIC = [J_ + n for n in ("BP_Local", "BP_Pedestre", "BP_CameraAerea", "BP_Ambiente", "BP_Interacao", "BP_Loja", "BP_Bicicleta")]; CTL = J_ + "BP_Controle"
+FATIAS = 8                                                            # os rotulos sao refeitos em partes: tudo num quadro so custava ate 21 ms na vista aerea
 c = novo("BP_Controle", unreal.PlayerController)
-for x in (("Rua", cls("BP_Pedestre")), ("Aerea", cls("BP_CameraAerea")), ("Ambiente", cls("BP_Ambiente")), ("Alvo", cls("BP_Local")), ("Acao", cls("BP_Interacao")), ("Perto", cls("BP_Local")), ("Locais", "Array of Actor Object Reference"), ("Lojas", "Array of Actor Object Reference"), ("Ocupado", "Array of Integer"), ("Partes", "Array of String"), ("Seguro", "Vector Structure"), ("Bicis", "Array of Actor Object Reference"), ("Pontos", "Array of Actor Object Reference"), ("Vizinhos", "Array of Actor Object Reference"), ("Acervo", "Array of SkeletalMesh Object Reference"), ("BiciPerto", cls("BP_Bicicleta")), ("SeguroNovo", "Vector Structure"), ("RelogioS", F), ("Silencio", F), ("ComSite", B), ("Sens", F), ("Loja", S), ("Melhor", F), ("Relogio", F), ("RelogioR", F), ("Nivel", I), ("Arrasto", F), ("ModoAereo", B), ("Girando", B), ("ToqueAntes1", B), ("ToqueAntes2", B), *[(f"Toque{e}{k}{i}", F) for e in ("Ini", "Ult") for k in "XY" for i in (1, 2)]): var(c, *x)
-comp(c, unreal.PixelStreaming2Input, "Ponte"); funcao(c, "Seleciona", "Alterna", "IrAte", "Zoom", "Qualidade", "Toque", "Comando", "Envia", "Rotulos", "Procura", "Interage", "Clica", "Destrava"); compila(c, True); _B.call_method("GetDefaultObject", (c,)).set_editor_property("Sens", 1.)
+for x in (("Rua", cls("BP_Pedestre")), ("Aerea", cls("BP_CameraAerea")), ("Ambiente", cls("BP_Ambiente")), ("Alvo", cls("BP_Local")), ("Acao", cls("BP_Interacao")), ("Perto", cls("BP_Local")), ("Locais", "Array of Actor Object Reference"), ("Lojas", "Array of Actor Object Reference"), ("Ocupado", "Array of Integer"), ("Partes", "Array of String"), ("Seguro", "Vector Structure"), ("Bicis", "Array of Actor Object Reference"), ("Pontos", "Array of Actor Object Reference"), ("Vizinhos", "Array of Actor Object Reference"), ("VizinhosNovos", "Array of Actor Object Reference"), *[(f"Fatia{i}", "Array of Actor Object Reference") for i in range(FATIAS)], ("Vez", I), ("Acervo", "Array of SkeletalMesh Object Reference"), ("BiciPerto", cls("BP_Bicicleta")), ("SeguroNovo", "Vector Structure"), ("RelogioS", F), ("Silencio", F), ("ComSite", B), ("Sens", F), ("Loja", S), ("Melhor", F), ("Relogio", F), ("RelogioR", F), ("Nivel", I), ("Arrasto", F), ("ModoAereo", B), ("Girando", B), ("ToqueAntes1", B), ("ToqueAntes2", B), *[(f"Toque{e}{k}{i}", F) for e in ("Ini", "Ult") for k in "XY" for i in (1, 2)]): var(c, *x)
+comp(c, unreal.PixelStreaming2Input, "Ponte"); funcao(c, "Seleciona", "Alterna", "IrAte", "Zoom", "Qualidade", "Toque", "Comando", "Envia", "Rotulos", "Rotula", "Procura", "Interage", "Clica", "Destrava"); compila(c, True); _B.call_method("GetDefaultObject", (c,)).set_editor_property("Sens", 1.)
 def cat(*a):
     r = a[0]
     for x in a[1:]: r = f"(`KismetStringLibrary.Concat_StrStr` {r} {x})"
@@ -20,10 +21,11 @@ dsl(c, f"""(fn `Seleciona` (params (Local :type "{LOC} Object Reference")))
 (fn `Zoom` (params (Passo :type "{F}")))
 (fn `Toque` (params (Dedo :type Integer) (Ligado :type Boolean) (X :type "{F}") (Y :type "{F}")))
 (fn `Comando` (params (Texto :type String)))
-(fn `Qualidade` (params (Nv :type Integer)))"""); compila(c, True)
+(fn `Qualidade` (params (Nv :type Integer)))
+(fn `Rotula` (params (Parte :type "Array of Actor Object Reference")))"""); compila(c, True)
 dsl(c, f"""(fn `Seleciona`
   (if (`KismetSystemLibrary.IsValid` (`self.Alvo`)) (set `{LOC}.Selecionado` (`self.Alvo`) false))
-  (set `self.Alvo` Local) (set `self.RelogioR` 0.0)
+  (set `self.Alvo` Local) (set `self.Vez` 0)
   (if (`KismetSystemLibrary.IsValid` Local)
     (set `{LOC}.Selecionado` Local true)
     {MANDA('"sel|"', f'(`{LOC}.Id` Local)')}
@@ -44,7 +46,7 @@ dsl(c, f"""(fn `Seleciona`
       (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 -6.0 (.yaw (`self.GetControlRotation`))))))
   (bind Nova (`self.K2_GetPawn`))
   (`self.SetViewTargetWithBlend` Antigo 0.0)
-  (`self.SetViewTargetWithBlend` Nova 1.2 "VTBlend_EaseInOut" 2.5) (set `self.RelogioR` 0.0))
+  (`self.SetViewTargetWithBlend` Nova 1.2 "VTBlend_EaseInOut" 2.5) (set `self.Vez` 0))
 (fn `IrAte`
   (if (`KismetSystemLibrary.IsValid` (`self.Alvo`))
     (bind Onde (+ (`{LOC}.Chegada` (`self.Alvo`)) (`KismetMathLibrary.MakeVector` 0.0 0.0 100.0)))
@@ -78,7 +80,8 @@ dsl(c, f"""(fn `Seleciona`
         (set `{AER}.Destino` (`self.Aerea`) (+ (`{AER}.Destino` (`self.Aerea`)) (`KismetMathLibrary.Multiply_VectorFloat` Dir (* (`{AER}.BracoAlvo` (`self.Aerea`)) (* 0.9 (`GameplayStatics.GetWorldDeltaSeconds`))))))
         (else (`{RUA}.Move` (`self.Rua`) Dir)))
       (else
-        {GIRA('(* (/ (- X Ux) Larg) 120.0)', '(* (/ (- Uy Y) Larg) 80.0)')})))
+        (set `{RUA}.SemGiro` (`self.Rua`) 0.0)
+        {GIRA('(* (/ (- X Ux) Larg) (* 120.0 (`self.Sens`)))', '(* (/ (- Uy Y) Larg) (* 80.0 (`self.Sens`)))')})))
   (if (== Dedo 1)
     (if (not Antes) (set `self.ToqueIniX1` X) (set `self.ToqueIniY1` Y))
     (set `self.ToqueUltX1` X) (set `self.ToqueUltY1` Y) (set `self.ToqueAntes1` Ligado)
@@ -92,15 +95,18 @@ dsl(c, f"""(fn `Seleciona`
     (:`1` {CV('sg.ShadowQuality 2')} {CV('sg.GlobalIlluminationQuality 2')} {CV('sg.ReflectionQuality 2')} {CV('sg.PostProcessQuality 2')} {CV('r.ScreenPercentage 60')})
     (:`2` {CV('sg.ShadowQuality 3')} {CV('sg.GlobalIlluminationQuality 3')} {CV('sg.ReflectionQuality 3')} {CV('sg.PostProcessQuality 3')} {CV('r.ScreenPercentage 75')})))
 (fn `Rotulos`
-  (`KismetArrayLibrary.Array_Clear` (`self.Ocupado`))
+  (if (== (`self.Vez`) 0) (`KismetArrayLibrary.Array_Clear` (`self.Ocupado`)) (`KismetArrayLibrary.Array_Clear` (`self.VizinhosNovos`)))
+  (switch `int` (`self.Vez`) {' '.join(f'(:`{i}` (`self.Rotula` (`self.Fatia{i}`)))' for i in range(FATIAS))})
+  (set `self.Vez` (`KismetMathLibrary.Percent_IntInt` (+ (`self.Vez`) 1) {FATIAS}))
+  (if (== (`self.Vez`) 0) (set `self.Vizinhos` (`self.VizinhosNovos`))))
+(fn `Rotula`
   (bind Olho (`PlayerCameraManager.GetCameraLocation` (`self.PlayerCameraManager`)))
   (bind Lim (select `bool` (`self.ModoAereo`) :`true` (`KismetMathLibrary.FClamp` (* (`{AER}.BracoAlvo` (`self.Aerea`)) 1.9) 9000.0 60000.0) :`false` 2600.0))
-  (`KismetArrayLibrary.Array_Clear` (`self.Vizinhos`))
-  (for Ac (`self.Locais`)
+  (for Ac Parte
     (bind Lo (cast `{LOC}` Ac))
     (bind Dist (`KismetMathLibrary.Vector_Distance` Olho (`Actor.K2_GetActorLocation` Lo)))
     (bind Rt (`{LOC}.Rotulo` Lo))
-    (if (< Dist 2600.0) (`KismetArrayLibrary.Array_Add` (`self.Vizinhos`) Ac))
+    (if (< Dist 2600.0) (`KismetArrayLibrary.Array_Add` (`self.VizinhosNovos`) Ac))
     (bind Cand (and (== (`self.Loja`) "") (or (`{LOC}.Selecionado` Lo) (or (< Dist Lim) (and (`{LOC}.Destaque` Lo) (< Dist (* Lim 2.5)))))))
     (if (not Cand)
       (if (`SceneComponent.IsVisible` Rt) (`SceneComponent.SetVisibility` Rt false false))
@@ -186,7 +192,7 @@ dsl(c, f"""(fn `Seleciona`
       (if (== (`{RUA}.Estado` (`self.Rua`)) 2) (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Pedala.AS_Pedala" false) (else (`SkeletalMeshComponent.PlayAnimation` Ma "/Game/KM18/Pessoas/AS_Monta.AS_Monta" false)))
       (`SkeletalMeshComponent.SetPlayRate` Ma 0.0)))
   (if (== Nm "gira") (bind Rg (`self.GetControlRotation`)) (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 (.pitch Rg) (+ (.yaw Rg) (`KismetStringLibrary.Conv_StringToDouble` Aa)))))
-  (if (== Nm "espelho") (set `{RUA}.Espelho` (`self.Rua`) (== Aa "1")) (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 -13.0 (+ (.yaw (`Actor.K2_GetActorRotation` (`self.Rua`))) (select `bool` (== Aa "1") :`true` 160.0 :`false` 0.0)))))
+  (if (and (== Nm "espelho") (`KismetMathLibrary.NotEqual_BoolBool` (== Aa "1") (`{RUA}.Espelho` (`self.Rua`)))) (set `{RUA}.Espelho` (`self.Rua`) (== Aa "1")) (if (not (`self.ModoAereo`)) (`self.SetControlRotation` (`KismetMathLibrary.MakeRotator` 0.0 -13.0 (+ (.yaw (`Actor.K2_GetActorRotation` (`self.Rua`))) (select `bool` (== Aa "1") :`true` 160.0 :`false` 0.0))))))
   (if (== Nm "solta") (set `self.Girando` false) (set `{RUA}.Freia` (`self.Rua`) false) (set `{RUA}.Correndo` (`self.Rua`) false))
   (if (== Nm "volta") (`self.Destrava`))
   (if (== Nm "inter") (`self.Interage`)))
@@ -199,6 +205,11 @@ dsl(c, f"""(event `self.ReceiveBeginPlay`
   (set `self.Aerea` (cast `{AER}` (`GameplayStatics.GetActorOfClass` "{AER}.BP_CameraAerea_C") :!pure true))
   (set `self.Ambiente` (cast `{AMB}` (`GameplayStatics.GetActorOfClass` "{AMB}.BP_Ambiente_C") :!pure true))
   (bind Ls (`GameplayStatics.GetAllActorsOfClass` "{LOC}.BP_Local_C")) (set `self.Locais` Ls)
+  (bind Total (`KismetArrayLibrary.Array_Length` Ls))
+  (for Lx Ls
+    (switch `int` (`KismetMathLibrary.Divide_IntInt` (`KismetMathLibrary.Multiply_IntInt` (`self.Vez`) {FATIAS}) Total) {' '.join(f'(:`{i}` (`KismetArrayLibrary.Array_Add` (`self.Fatia{i}`) Lx))' for i in range(FATIAS))})
+    (set `self.Vez` (+ (`self.Vez`) 1)))
+  (set `self.Vez` 0)
   (bind Js (`GameplayStatics.GetAllActorsOfClass` "{LOJ}.BP_Loja_C")) (set `self.Lojas` Js)
   (bind Bs (`GameplayStatics.GetAllActorsOfClass` "{BIC}.BP_Bicicleta_C")) (set `self.Bicis` Bs)
   (`EnhancedInputSubsystemInterface.AddMappingContext` (subsystem `EnhancedInputLocalPlayerSubsystem`) "/Game/Input/IMC_Default.IMC_Default" 0 (struct))
@@ -227,7 +238,7 @@ dsl(c, f"""(event `self.ReceiveBeginPlay`
     {GIRA('(* Dx (* 2.2 (`self.Sens`)))', '(* Dy (* 2.2 (`self.Sens`)))')})
   (set `self.Relogio` (- (`self.Relogio`) DeltaSeconds)) (set `self.RelogioR` (- (`self.RelogioR`) DeltaSeconds))
   (if (< (`self.Relogio`) 0.0) (set `self.Relogio` 0.1) (`self.Procura`) (`self.Envia`))
-  (if (< (`self.RelogioR`) 0.0) (set `self.RelogioR` 0.25) (`self.Rotulos`)))
+  (if (< (`self.RelogioR`) 0.0) (set `self.RelogioR` 0.03) (`self.Rotulos`)))
 (event `EnhancedInput|/Game/Input/Actions/IA_Look` (:`Triggered` (bind (ActionValue_X ActionValue_Y) (`KismetMathLibrary.BreakVector2D` ActionValue)) (`self.AddYawInput` ActionValue_X) (`self.AddPitchInput` ActionValue_Y)))
 (event `Key|LeftMouseButton` (:`Pressed` (set `self.Girando` true) (set `self.Arrasto` 0.0)) (:`Released` (set `self.Girando` false) (if (< (`self.Arrasto`) 2.5) (`self.Clica`))))
 (event `Key|RightMouseButton` (:`Pressed` (set `self.Girando` true)) (:`Released` (set `self.Girando` false)))

@@ -135,7 +135,7 @@ K = lambda n: unreal.load_class(None, f"/Game/KM18/Jogo/{n}.{n}_C")
 if JOGO:
     am = ator(K("BP_Ambiente"), nome="Ambiente", pasta="KM18/Jogo"); am.set_editor_property("Sol", sol); am.set_editor_property("Lua", lua); am.set_editor_property("Neblina", FA); am.set_editor_property("Ceu", sk.get_owner()); am.set_editor_property("Hora", 15.6)
     ator(K("BP_CameraAerea"), V(35, -20, 4), nome="CameraAerea", pasta="KM18/Jogo")
-    CAT = json.load(open(RAIZ + "/../../public/data/catalogo.json", encoding="utf-8")); D = {q["id"]: q for q in CAT["locais"]}; LJ = {q["id"]: q for q in J["interiores"]}; prio = lambda q: (q["id"] not in LJ, D[q["id"]]["grupo"] != "Transporte", q["associacao"] == "coordenada da fonte", D[q["id"]]["estado"] == "uma-fonte")
+    CAT = json.load(open(RAIZ + "/../../public/data/catalogo.json", encoding="utf-8")); D = {q["id"]: q for q in CAT["locais"]}; LJ = {q["id"]: q for q in J["interiores"]}; prio = lambda q: (q["id"] not in LJ, D[q["id"]]["grupo"] != "Transporte", q["associacao"] == "coordenada da fonte", D[q["id"]]["estado"] == "a-verificar")
     for q in sorted(J["locais"], key=prio):                            # a ordem define quem ganha o espaco quando rotulos disputam a tela
         w = ator(K("BP_Local"), V(q["x"], q["y"], q["z"]), nome="Local_" + D[q["id"]]["nome"][:40], pasta="KM18/Locais"); w.set_editor_property("Id", q["id"]); w.set_editor_property("Nome", D[q["id"]]["nome"][:34]); w.set_editor_property("Destaque", q["id"] in LJ or D[q["id"]]["grupo"] == "Transporte"); w.set_editor_property("Chegada", V(q["cx"], q["cy"], q["cz"]))
     # lojas: cada interior e um subnivel carregado por proximidade (BP_Loja); a casca da sala faz parte do lote e fica sempre

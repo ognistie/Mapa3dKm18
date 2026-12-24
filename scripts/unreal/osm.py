@@ -3,7 +3,9 @@ import json, math, os, sys, urllib.parse, urllib.request, datetime
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."); C = f"{R}/.cache/km18/osm.json"; LON, LAT = -46.793872877353195, -23.530233920229968; KX = math.cos(math.radians(LAT)) * 111320
 if "--baixar" in sys.argv or not os.path.exists(C):
     B = "(-23.5350,-46.8075,-23.5220,-46.7875)"; q = "[out:json][timeout:80];(" + "".join(f'{t}{B};' for t in ('way["highway"]', 'way["building"]', 'node["highway"]', 'node["traffic_calming"]', 'way["railway"]', 'way["landuse"]', 'way["leisure"]', 'way["waterway"]', 'way["amenity"]', 'way["natural"]')) + ");out body geom;"
-    os.makedirs(os.path.dirname(C), exist_ok=True); open(C, "wb").write(urllib.request.urlopen(urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "km18-local-build"}), timeout=100).read())
+    os.makedirs(os.path.dirname(C), exist_ok=True); novo = urllib.request.urlopen(urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "km18-local-build"}), timeout=100).read()
+    if not json.loads(novo).get("elements"): sys.exit("resposta vazia do OpenStreetMap; o cache anterior foi mantido")
+    open(C, "wb").write(novo)
 J = json.load(open(C, encoding="utf-8"))["elements"]; xy = lambda g: [round((g["lon"] - LON) * KX, 2), round((g["lat"] - LAT) * 111320, 2)]
 vias, nos, areas = [], dict(faixas=[], lombadas=[], pare=[], semaforos=[], pontos=[]), []
 for e in J:
