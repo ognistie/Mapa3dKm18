@@ -19,6 +19,8 @@ export interface Local {
   outrosNomes?: string[];
   /** fachada conferida em imagem de rua: o que foi visto e o que foi criado para o jogo */
   referencia?: { unidade: string; visual: string; vista: string | null; observado: string[]; ilustrativo: string[]; conflitos: string[] };
+  /** dados oficiais do transporte; valor nulo aparece como indisponível, com o motivo */
+  transporte?: { item: string; valor: string | null; motivo?: string }[];
   fontes: Fonte[];
 }
 export interface Rua { nome: string; at: [number, number]; linhas: [number, number][][] }

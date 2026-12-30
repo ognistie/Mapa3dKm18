@@ -12,6 +12,8 @@ export type Comando =
   | { t: "sens"; valor: number }
   /** reduz inclinação, abertura de campo e borrão */
   | { t: "calma"; ligada: boolean }
+  /** som gerado no navegador, só na versão leve */
+  | { t: "som"; ligado: boolean }
   /** aparência do personagem; o texto vem de visual.ts */
   | { t: "roupa"; texto: string }
   /** câmera de frente para o personagem, para escolher a roupa */
@@ -21,11 +23,13 @@ export type Comando =
   | { t: "solta" }
   /** volta ao último ponto seguro da calçada */
   | { t: "volta" }
+  /** chuva em mm por hora, só na versão leve; negativo seca tudo */
+  | { t: "chuva"; mm: number; bueiros: boolean }
   /** sinal de vida; sem ele por 3,5 s o personagem para de obedecer */
   | { t: "vivo" };
 
-/** Estados de BP_Pedestre, na ordem numérica usada pelo Unreal. */
-export const MOVIMENTOS = ["a pe", "montando", "pedalando", "desmontando", "sentado", "levantando"] as const;
+/** Estados de BP_Pedestre, na ordem numérica usada pelo Unreal; o último só existe na versão leve. */
+export const MOVIMENTOS = ["a pe", "montando", "pedalando", "desmontando", "sentado", "levantando", "dirigindo"] as const;
 
 export interface Estado {
   /** metros a leste e ao norte do cruzamento Olavo Bilac × Minhoto */
@@ -46,6 +50,8 @@ export interface Estado {
   /** km/h */
   velocidade: number;
   movimento: (typeof MOVIMENTOS)[number];
+  /** simulação de chuva da versão leve: mm por hora, mm acumulados e a poça mais funda em volta (metros) */
+  chuva?: { mm: number; acumulado: number; fundo: number; em: [number, number]; aqui: number; bueiros: boolean };
 }
 export type Mensagem =
   | { t: "estado"; estado: Estado }
@@ -66,7 +72,9 @@ export function escreve(c: Comando): string {
     case "roupa": return `roupa|${c.texto}`;
     case "espelho": return `espelho|${c.ligado ? 1 : 0}`;
     case "gira": return `gira|${c.graus}`;
+    case "chuva": return `chuva|${c.mm}|${c.bueiros ? 1 : 0}`;
     case "calma": return `calma|${c.ligada ? 1 : 0}`;
+    case "som": return `som|${c.ligado ? 1 : 0}`;
   }
 }
 

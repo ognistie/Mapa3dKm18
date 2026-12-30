@@ -4,7 +4,8 @@ const paths = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => (e.parentPath + "/" + e.name).replaceAll("\\", "/").slice(5))
   .filter(
-    (p) => !["sw.js", "monitor.json"].includes(p) && !p.endsWith(".blend"),
+    // leve/ tem 75 MB e chega por quadra, conforme se anda: guardar tudo na primeira visita travaria a página.
+    (p) => !["sw.js", "monitor.json"].includes(p) && !p.endsWith(".blend") && !p.startsWith("leve/"),
   );
 const hash = createHash("sha256");
 for (const p of paths.sort()) hash.update(p).update(readFileSync("dist/" + p));

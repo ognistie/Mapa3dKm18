@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { fetchWeather, weatherDescription, weatherIsStale, weatherTime, type WeatherData } from "../weather-service";
 import { Busca } from "./Busca";
 import { ruaMaisProxima, type Achado, type Catalogo } from "./catalogo";
@@ -9,25 +9,29 @@ import { carrega, guarda, type Preferencias } from "./preferencias";
 import { Personagem } from "./Personagem";
 import { carregaVisual, descreve, guardaVisual, type Visual } from "./visual";
 import { solta } from "./teclas";
-import { useJogo } from "./useJogo";
+import type { Comando, Estado } from "./ponte";
+import type { Conexao, Medida } from "./useJogo";
+import { Chuva } from "./Chuva";
 import "./jogo.css";
 
 const NIVEIS = ["Leve", "Médio", "Alto"] as const;
 const TECLAS: [string, string][] = [["W A S D", "andar ou mover a câmera"], ["Shift", "correr ou pedalar mais rápido"], ["Espaço", "pular; na bicicleta, frear"], ["Arrastar", "olhar em volta"], ["Roda do mouse", "aproximar"], ["E", "interagir, subir ou descer da bicicleta"], ["V", "trocar entre rua e vista aérea"], ["R", "voltar à calçada, se ficar preso"], ["/", "buscar"], ["Esc", "fechar painéis"]];
 const relogio = (h: number) => { const m = Math.round(h * 60) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 
-// O Unreal roda neste computador (npm run local) e chega aqui como vídeo interativo. Toda a interface é esta camada.
-export default function Jogo({ servidor }: { servidor: string }) {
+export interface Ligacao { conexao: Conexao; estado: Estado | null; medida: Medida | null; manda(c: Comando): void; reconecta(): void; parte?: number; erro?: string }
+export interface Avisos { sel(id: string | null): void; aviso(titulo: string, corpo: string): void }
+/** Toda a interface é esta camada. O bairro vem de um de dois motores: o Unreal, como vídeo (JogoUnreal.tsx), ou o navegador mesmo (JogoLeve.tsx). */
+export function Jogo({ usa, leve = false, outra }: { usa(tela: RefObject<HTMLDivElement | null>, avisos: Avisos): Ligacao; leve?: boolean; outra?: { nome: string; href: string } }) {
   const tela = useRef<HTMLDivElement>(null);
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [erroCatalogo, setErroCatalogo] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ titulo: string; corpo: string } | null>(null);
-  const [painel, setPainel] = useState<"ajustes" | "ajuda" | "personagem" | null>(null);
+  const [painel, setPainel] = useState<"ajustes" | "ajuda" | "personagem" | "chuva" | null>(null);
   const [hora, setHora] = useState<number | null>(null);
   const [visual, setVisual] = useState<Visual>(carregaVisual);
   const [pref, setPref] = useState<Preferencias>(carrega);
-  const { conexao, estado, medida, manda, reconecta } = useJogo(servidor, tela, { sel: setSel, aviso: (titulo, corpo) => setAviso({ titulo, corpo }) });
+  const { conexao, estado, medida, manda, reconecta, parte, erro } = usa(tela, { sel: setSel, aviso: (titulo, corpo) => setAviso({ titulo, corpo }) });
   const pronto = conexao === "pronto" && estado !== null;
 
   const carregaCatalogo = useCallback(() => {
@@ -40,7 +44,7 @@ export default function Jogo({ servidor }: { servidor: string }) {
   // O canal de dados às vezes descarta o que é enviado no primeiro instante; por isso tudo vai de novo pouco depois.
   const [reenvio, setReenvio] = useState(0);
   useEffect(() => { if (!pronto) return; const L = [800, 3000].map((ms, i) => setTimeout(() => setReenvio(i + 1), ms)); return () => { L.forEach(clearTimeout); setReenvio(0); }; }, [pronto]);
-  useEffect(() => { if (pronto) { manda({ t: "sens", valor: pref.sensibilidade }); manda({ t: "calma", ligada: pref.calma }); } }, [pronto, manda, pref.sensibilidade, pref.calma, reenvio]);
+  useEffect(() => { if (pronto) { manda({ t: "sens", valor: pref.sensibilidade }); manda({ t: "calma", ligada: pref.calma }); if (leve) manda({ t: "som", ligado: pref.som }); } }, [pronto, manda, leve, pref.sensibilidade, pref.calma, pref.som, reenvio]);
   useEffect(() => { if (pronto) manda({ t: "roupa", texto: descreve(visual) }); }, [pronto, manda, visual, reenvio]);
   // O jogo continua aberto quando a página recarrega: o estado do espelho vai sempre, ligado ou não.
   const noEspelho = painel === "personagem";
@@ -81,15 +85,15 @@ export default function Jogo({ servidor }: { servidor: string }) {
   const perto = catalogo?.locais.find((l) => l.id === estado?.perto) ?? null;
   const rua = useMemo(() => (catalogo && estado ? ruaMaisProxima(catalogo.ruas, estado.x, estado.y) : null), [catalogo, estado?.x, estado?.y]);
   const onde = loja ? loja.nome : rua && rua.metros < 45 ? rua.nome : "Dentro da quadra";
-  const acao = !estado || estado.aereo || (estado.movimento === "pedalando" && estado.velocidade > 6) ? "" : estado.acao || (perto && perto.id !== sel ? `Ver ${perto.nome}` : "");
+  const acao = !estado || estado.aereo || ((estado.movimento === "pedalando" || estado.movimento === "dirigindo") && estado.velocidade > 6) ? "" : estado.acao || (perto && perto.id !== sel ? `Ver ${perto.nome}` : "");
   const h = hora ?? estado?.hora ?? 12;
   const mudaHora = (v: number) => { setHora(v); manda({ t: "hora", h: v }); };
   useEffect(() => { if (hora !== null && estado && Math.abs(estado.hora - hora) < 0.02) setHora(null); }, [estado, hora]);
 
   return (
-    <div className="jogo" onClickCapture={(e) => { if (e.detail > 0 && (e.target as HTMLElement).closest(".hud button:not([data-foco])")) requestAnimationFrame(() => { if (!document.activeElement?.matches("input")) foca(); }); }}>
+    <div className="jogo" data-leve={leve || undefined} onClickCapture={(e) => { if (e.detail > 0 && (e.target as HTMLElement).closest(".hud button:not([data-foco])")) requestAnimationFrame(() => { if (!document.activeElement?.matches("input")) foca(); }); }}>
       <div className="jogo-tela" ref={tela} tabIndex={0} role="application" aria-label="KM 18 em 3D. Use W, A, S e D para andar e arraste para olhar." />
-      {!pronto && <Espera conexao={conexao} aoReconectar={reconecta} />}
+      {!pronto && <Espera conexao={conexao} aoReconectar={reconecta} leve={leve} parte={parte} erro={erro} />}
       <div className="hud" data-pronto={pronto}>
         <div className="hud-topo">
           <h1 className="hud-marca">KM 18<span>Osasco</span></h1>
@@ -114,12 +118,13 @@ export default function Jogo({ servidor }: { servidor: string }) {
                 <button className="hud-icone" aria-label="Fechar dica" onClick={() => mudaPref({ ajudaVista: true })}><Icone n="fechar" tam={13} /></button>
               </div>
             )}
-            {!estado.aereo && estado.movimento === "pedalando" && (
-              <p className="hud-bici" aria-label={`Bicicleta a ${Math.round(estado.velocidade)} quilômetros por hora`}>
+            {!estado.aereo && (estado.movimento === "pedalando" || estado.movimento === "dirigindo") && (
+              <p className="hud-bici" aria-label={`${estado.movimento === "dirigindo" ? "Carro" : "Bicicleta"} a ${Math.round(estado.velocidade)} quilômetros por hora`}>
                 <strong>{Math.round(estado.velocidade)}</strong> km/h<span><kbd>Espaço</kbd> freia</span><span><kbd>Shift</kbd> acelera</span>
               </p>
             )}
             {painel === "personagem" && <Personagem visual={visual} aoMudar={(v) => { setVisual(v); guardaVisual(v); }} aoGirar={(graus) => manda({ t: "gira", graus })} aoFechar={() => { setPainel(null); foca(); }} />}
+            {painel === "chuva" && <Chuva estado={estado} manda={manda} aoVer={() => { if (estado.chuva) manda({ t: "ver", x: estado.chuva.em[0], y: estado.chuva.em[1] }); foca(); }} />}
             {painel === "ajuda" && (
               <section className="hud-painel" aria-label="Controles">
                 <h2>Controles</h2>
@@ -133,11 +138,13 @@ export default function Jogo({ servidor }: { servidor: string }) {
                 <div className="hud-opcoes" role="group" aria-label="Qualidade da imagem">
                   {NIVEIS.map((n, i) => <button key={n} aria-pressed={estado.nivel === i} onClick={() => manda({ t: "q", nivel: i as 0 | 1 | 2 })}>{n}</button>)}
                 </div>
-                <p>{medida ? `Vídeo: ${medida.fps} quadros por segundo, ${medida.largura} × ${medida.altura}, ${medida.mbps.toFixed(0)} Mb/s` : "Medindo o vídeo…"}</p>
+                <p>{!medida ? "Medindo…" : leve ? `${medida.fps} quadros por segundo, ${medida.largura} × ${medida.altura}, ${((medida.triangulos ?? 0) / 1e6).toFixed(1).replace(".", ",")} mi de triângulos. A nitidez se ajusta sozinha para manter o jogo fluido.` : `Vídeo: ${medida.fps} quadros por segundo, ${medida.largura} × ${medida.altura}, ${medida.mbps.toFixed(0)} Mb/s`}</p>
                 <h2 className="hud-sub">Câmera</h2>
                 <label className="hud-linha">Sensibilidade<input type="range" min="0.3" max="2.5" step="0.1" value={pref.sensibilidade} onChange={(e) => mudaPref({ sensibilidade: Number(e.target.value) })} /><output>{pref.sensibilidade.toFixed(1).replace(".", ",")}</output></label>
                 <label className="hud-linha"><input type="checkbox" checked={pref.calma} onChange={(e) => mudaPref({ calma: e.target.checked })} />Reduzir movimento da câmera</label>
+                {leve && <label className="hud-linha"><input type="checkbox" checked={pref.som} onChange={(e) => mudaPref({ som: e.target.checked })} />Som da rua, dos passos e da chuva</label>}
                 <button className="hud-texto" onClick={() => { manda({ t: "volta" }); setPainel(null); }}>Voltar à última calçada segura</button>
+                {outra && <a href={outra.href}>{outra.nome}</a>}
                 <a href="?mapa">Abrir o mapa de alagamentos</a>
               </section>
             )}
@@ -154,6 +161,7 @@ export default function Jogo({ servidor }: { servidor: string }) {
                   <input type="range" min="0" max="23.99" step="0.05" value={h} aria-label="Hora do dia no jogo" aria-valuetext={relogio(h)} onChange={(e) => mudaHora(Number(e.target.value))} onPointerUp={foca} />
                   <output>{relogio(h)}</output>
                 </label>
+                {leve && <button className="hud-icone" data-foco aria-label="Chuva" aria-expanded={painel === "chuva"} onClick={() => setPainel(painel === "chuva" ? null : "chuva")}><Icone n="chuva" /></button>}
                 <button className="hud-icone" data-foco aria-label="Personagem" aria-expanded={painel === "personagem"} onClick={() => { if (estado.aereo) manda({ t: "modo", aereo: false }); setPainel(painel === "personagem" ? null : "personagem"); }}><Icone n="pessoa" /></button>
                 <button className="hud-icone" data-foco aria-label="Ajustes" aria-expanded={painel === "ajustes"} onClick={() => setPainel(painel === "ajustes" ? null : "ajustes")}><Icone n="ajustes" /></button>
                 <button className="hud-icone" data-foco aria-label="Controles" aria-expanded={painel === "ajuda"} onClick={() => setPainel(painel === "ajuda" ? null : "ajuda")}><Icone n="ajuda" /></button>
@@ -166,22 +174,22 @@ export default function Jogo({ servidor }: { servidor: string }) {
   );
 }
 
-function Espera({ conexao, aoReconectar }: { conexao: string; aoReconectar(): void }) {
+function Espera({ conexao, aoReconectar, leve, parte, erro }: { conexao: string; aoReconectar(): void; leve: boolean; parte?: number; erro?: string }) {
   const [seg, setSeg] = useState(0);
   useEffect(() => { setSeg(0); const t = setInterval(() => setSeg((s) => s + 1), 1000); return () => clearInterval(t); }, [conexao]);
   return (
     <div className="jogo-espera" role="status">
       {conexao === "caiu" ? (
         <>
-          <p>A conexão com o jogo caiu.</p>
-          <small>Se a janela do terminal foi fechada, abra o jogo de novo por ela.</small>
-          <button onClick={aoReconectar}>Conectar de novo</button>
+          <p>{leve ? "O bairro não abriu." : "A conexão com o jogo caiu."}</p>
+          <small>{leve ? erro : "Se a janela do terminal foi fechada, abra o jogo de novo por ela."}</small>
+          <button onClick={aoReconectar}>{leve ? "Tentar de novo" : "Conectar de novo"}</button>
         </>
       ) : (
         <>
-          <i className="jogo-fio" />
+          <i className="jogo-fio" style={leve ? { transform: `scaleX(${Math.max(0.04, parte ?? 0)})`, animation: "none" } : undefined} />
           <p>{conexao === "conectando" ? "Abrindo o bairro" : "Preparando as ruas"}</p>
-          <small>{seg < 90 ? "Leva cerca de um minuto na primeira vez." : "Está demorando mais que o normal. Confira se a janela do terminal mostra algum erro."}</small>
+          {(!leve || seg > 6) && <small>{leve ? "Baixando as quadras em volta. O resto chega enquanto você anda." : seg < 90 ? "Leva cerca de um minuto na primeira vez." : "Está demorando mais que o normal. Confira se a janela do terminal mostra algum erro."}</small>}
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { data, ESTADO, type Local } from "./catalogo";
 import { Icone } from "./Icone";
 
@@ -55,8 +55,18 @@ export function Ficha({ local, dentro, aoFechar, aoIr }: { local: Local; dentro:
             </dd>
           </>
         )}
-        <dt>Horário</dt>
-        <dd>{local.horario ? <>{local.horario.texto}<small>Fonte: {local.horario.fonte}</small></> : local.grupo === "Transporte" ? "Indisponível" : "Não verificado"}</dd>
+        {local.transporte?.map((t) => (
+          <Fragment key={t.item}>
+            <dt>{t.item}</dt>
+            <dd>{t.valor ?? <>Indisponível<small>{t.motivo}</small></>}</dd>
+          </Fragment>
+        ))}
+        {!local.transporte && (
+          <>
+            <dt>Horário</dt>
+            <dd>{local.horario ? <>{local.horario.texto}<small>Fonte: {local.horario.fonte}</small></> : "Não verificado"}</dd>
+          </>
+        )}
       </dl>
       {local.nota && <p className="hud-nota">{local.nota}</p>}
       {local.interior && <p className="hud-nota">Interior ilustrativo. A distribuição e os produtos foram criados para o jogo e não representam a loja real.</p>}

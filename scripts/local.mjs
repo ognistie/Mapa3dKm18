@@ -23,7 +23,7 @@ const editor = [process.env.KM18_UNREAL, join(homedir(), 'Epic Games', 'UE_5.9')
 const empacotado = existsSync(pacote), jogo = empacotado ? pacote : editor;
 
 if (!jogo) {
-  console.error('Unreal Engine 5.9 não encontrado. Informe a pasta em KM18_UNREAL (veja docs/unreal.md).');
+  console.error('Unreal Engine 5.9 não encontrado. Informe a pasta em KM18_UNREAL (veja docs/unreal.md).\nSem o Unreal, o mesmo bairro abre direto no navegador com: npm run leve');
   process.exit(2);
 }
 for (const porta of [SITE, TRANSMISSOR, VISITANTE])
@@ -66,4 +66,4 @@ processo.on('error', (e) => { console.error('O jogo não abriu:', e.message); sa
 processo.on('exit', (c) => { if (!saindo) { console.error(`O jogo fechou (código ${c}).`); sair(1); } });
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => sair());
 
-console.log(`\nKM 18 no navegador: http://${HOST}:${SITE}\nO bairro leva cerca de um minuto para aparecer na primeira vez. Ctrl+C fecha tudo.`);
+console.log(`\nKM 18 no navegador: http://${HOST}:${SITE}\nO bairro leva cerca de um minuto para aparecer na primeira vez. Ctrl+C fecha tudo.\nVersão leve, sem Unreal: http://${HOST}:${SITE}/?leve`);

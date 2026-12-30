@@ -27,12 +27,12 @@ describe("ponte entre o site e o Unreal", () => {
     expect(le("e|0|0|0|0|936|1|loja-1|Levantar||0|4")).toMatchObject({ estado: { movimento: "sentado", acao: "Levantar" } });
     expect(le("e|0|0|0|0|936|1||||210")).toMatchObject({ estado: { movimento: "a pe" } });
     expect(escreve({ t: "sens", valor: 1.25 })).toBe("sens|1.25");
-    expect(escreve({ t: "calma", ligada: true })).toBe("calma|1");
+    expect(escreve({ t: "calma", ligada: true })).toBe("calma|1"); expect(escreve({ t: "som", ligado: false })).toBe("som|0");
   });
   it("descarta preferências inválidas", () => {
-    expect(lePreferencias('{"sensibilidade":9,"calma":"sim"}')).toEqual({ sensibilidade: 1, calma: false, ajudaVista: false });
+    expect(lePreferencias('{"sensibilidade":9,"calma":"sim"}')).toEqual({ sensibilidade: 1, calma: false, ajudaVista: false, som: true });
     expect(lePreferencias("{quebrado")).toMatchObject({ sensibilidade: 1 });
-    expect(lePreferencias('{"sensibilidade":0.6,"calma":true}')).toMatchObject({ sensibilidade: 0.6, calma: true });
+    expect(lePreferencias('{"sensibilidade":0.6,"calma":true}')).toMatchObject({ sensibilidade: 0.6, calma: true, som: true });
   });
 });
 
@@ -98,6 +98,16 @@ describe("catálogo do recorte", () => {
     expect(nomes("estacao")[0]).toBe("Estação Comandante Sampaio");
     expect(nomes("", "Transporte")).toHaveLength(2);
     expect(nomes("xyzxyz")).toEqual([]);
+  });
+  it("diz o que falta no transporte em vez de inventar horário", () => {
+    const t = c.locais.filter((l) => l.grupo === "Transporte");
+    for (const l of t) {
+      expect(l.horario).toBeNull();
+      const vazios = l.transporte!.filter((i) => i.valor === null);
+      expect(vazios.length).toBeGreaterThan(0);
+      expect(vazios.every((i) => i.motivo)).toBe(true);
+      expect(l.transporte!.some((i) => /\d{1,2}[h:]\d{2}/.test(i.valor ?? ""))).toBe(false);
+    }
   });
   it("reconhece a rua em que o jogador está", () => {
     expect(ruaMaisProxima(c.ruas, -60, 27)?.nome).toBe("Avenida Olavo Bilac");

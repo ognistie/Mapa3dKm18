@@ -5,7 +5,7 @@ import { esperaLiso } from "./abertura";
 import { anota, solta } from "./teclas";
 
 export type Conexao = "conectando" | "abrindo" | "pronto" | "caiu";
-export interface Medida { fps: number; mbps: number; perdidos: number; largura: number; altura: number }
+export interface Medida { fps: number; mbps: number; perdidos: number; largura: number; altura: number; triangulos?: number; desenhos?: number }
 
 /** Dono da conexão com o Unreal. O jogo só conta como pronto quando manda o primeiro estado e o vídeo já corre sem trancos. */
 export function useJogo(servidor: string, tela: RefObject<HTMLDivElement | null>, aoReceber: { sel(id: string | null): void; aviso(titulo: string, corpo: string): void }) {
