@@ -27,7 +27,7 @@ if REF: import referencias; C = {**g["CTX"], "perto": lambda p: any(a[0] < p[0] 
 for e in [*g["INST"], *([*e, 1., 1., 1.][:9] for d_ in (g["INTERIORES"] if any(v.startswith("dentro:") for v in vistas) else ()) for e in d_["moveis"])]:
     if e[0] not in K: falta.add(e[0]); continue
     o = bpy.data.objects.new("i", K[e[0]]); o.location = e[1:4]; o.rotation_euler = (0, 0, math.radians(e[4])); o.scale = (e[5],) * 3; o.color = (*e[6:9], 1); bpy.context.scene.collection.objects.link(o)
-[m_.objeto("Letras_" + n_) for n_, m_ in g["LETRAS"].items() if m_.f]; print("SEM MODULO", falta)
+[m_.objeto("Letras_" + n_) for n_, m_ in g["LETRAS"].items() if m_.f or m_.z]; print("SEM MODULO", falta)
 ch.objeto("chao"); V = []
 def da_ref(v):
     i, *k = v.split("/"); l = next(l for l in g["LOTES"] if l.get("ref", {}).get("id") == i); a, b = l["q"][l["_prin"]], l["q"][(l["_prin"] + 1) % len(l["q"])]; W = g["Parede"](None, a, b, l["z0"]); lado, dist, alt = (float(x) for x in (k + ["", "", ""])[:3] or ()) if len(k) == 3 else (.35, max(11., W.l * .8 + 3), 2.4); return ((*W.P(W.l * .5 + dist * lado, alt, dist), *W.P(W.l * .5, l["H"] * .42, 0), 26), l["sid"])

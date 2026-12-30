@@ -1,11 +1,11 @@
 """Monta o bairro Km 18 inteiro por setores (A1 a H6). Detalhe maximo no nucleo comercial e na frente da estacao; o resto do bairro recebe ruas, fachadas e mobiliario completos em malhas por setor.
 blender -b --factory-startup --python scripts/unreal/trecho.py
 Fontes: art/unreal/trecho.json (pegadas, eixos e relevo) e satelite.json (alturas, copas, maos, lombadas e faixas). Divisao de lotes, fachadas, cores e recuos sao aproximacao visual."""
-import sys, os, math, json, random, time, glob, hashlib, pickle
+import sys, os, math, json, random, time, glob, hashlib, pickle, gc
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import re, bpy, numpy as np
 from malha import Malha, exporta
-import lojas, desenhos, referencias
+import lojas, desenhos, referencias, planta
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/unreal"); T = json.load(open(ROOT + "/trecho.json", encoding="utf-8")); T0 = time.time(); SAT = json.load(open(ROOT + "/satelite.json", encoding="utf-8")); FER = json.load(open(ROOT + "/ferrovia.json", encoding="utf-8")); CATALOGO = json.load(open(ROOT + "/../../public/data/catalogo.json", encoding="utf-8"))
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 HX, HY0, HY1 = 165, -150, 185                     # nucleo comercial: um objeto por lote
@@ -256,7 +256,9 @@ if N_FIXO < len(SEG):                                                  # lotes t
             l["q"] = q; l["fundo"] = not faces_rua(q)
         _novo.append(l)
     print("lotes junto das pontas de via: recuados", _n, "retirados", len(LOTES) - len(_novo)); LOTES[:] = _novo
-arruma_lotes(); _sid = lambda l: (lambda c: f"{setor(*c)}-{round(c[0])}_{round(c[1])}")((sum(p[0] for p in l["q"]) / len(l["q"]), sum(p[1] for p in l["q"]) / len(l["q"]))); referencias.aplica(LOTES, _sid)
+arruma_lotes()
+if not os.environ.get("SEM_PLANTA"): planta.aplica(LOTES, referencias.UNID, ANCORAS, CATALOGO_, dict(dentro=dentro, area=area, setor=setor, nucleo=nucleo, frente_est=frente_est, faces_rua=faces_rua)); arruma_lotes()
+_sid = lambda l: (lambda c: f"{setor(*c)}-{round(c[0])}_{round(c[1])}")((sum(p[0] for p in l["q"]) / len(l["q"]), sum(p[1] for p in l["q"]) / len(l["q"]))); referencias.aplica(LOTES, _sid)
 for l in LOTES:
     i = l["id"]; q = l["q"]; l["c"] = (sum(p[0] for p in q) / len(q), sum(p[1] for p in q) / len(q)); l["a"] = area(q); l["r"] = random.Random(i * 7919 + 5); l["bb"] = (min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q)); l["fr"] = faces_rua(q)
 GR = {}
@@ -293,7 +295,7 @@ for p in LOC: p["tipo"] = p.get("tipo") or _CT.get(p["id"], {}).get("tipo")     
 for l in LOTES:
     if "local" in l and (l.get("ref", {}).get("explora") or l["local"]["name"] in lojas.TIPOS):
         l["explora"] = l.get("ref", {}).get("explora") or lojas.TIPOS[l["local"]["name"]]; k = sum(q.get("explora") == l["explora"] for q in LOTES); l["chave"] = l["explora"] + (str(k) if k > 1 else ""); l["sala"] = lojas.sala(l, dentro)
-        if not l["sala"]: del l["sala"], l["explora"]
+        if not l["sala"]: print("REFERENCIAS loja sem espaco para o interior", l["local"]["name"], l["c"]); del l["sala"], l["explora"]
 # ---------------------------------------------------------------- construcao
 class Perto(list):
     """Lista de (x, y, raio) com consulta por celula de 8 m."""
@@ -451,7 +453,7 @@ def predio(l, m, det):
         np_ = max(1, min(18, round((hs - (.9 if tipo == "comercio" else .3)) / 2.9)))
         if np_ > 3 and tipo == "casa": tipo = "predio"
         elif np_ < 3 and tipo == "predio": tipo = "casa"
-    pisos = [min(9.5, max(4.2, hs - .8)) if hs else r.uniform(5.2, 6.6)] if tipo == "galpao" else [min(7., max(4.4, hs - .8))] if hs and tipo == "mercado" else [r.uniform(5.2, 6.6)] if tipo == "galpao" else [5.0] if tipo == "mercado" else [3.7 if tipo == "comercio" else 2.95] + [2.85] * (np_ - 1); pisos = l["ref"].get("pisos", pisos) if "ref" in l else pisos; np_ = len(pisos); H = sum(pisos); forte = r.choice(FORTE); ferro = r.choice(FERRO)
+    pisos = [min(9.5, max(4.2, hs - .8)) if hs else r.uniform(5.2, 6.6)] if tipo == "galpao" else [min(7., max(4.4, hs - .8))] if hs and tipo == "mercado" else [r.uniform(5.2, 6.6)] if tipo == "galpao" else [5.0] if tipo == "mercado" else [3.7 if tipo == "comercio" else 2.95] + [2.85] * (np_ - 1); pisos = l["ref"].get("pisos", pisos) if "ref" in l else pisos; np_ = len(pisos); l["andar"] = pisos[0]; H = sum(pisos); forte = r.choice(FORTE); ferro = r.choice(FERRO)
     est = dict(cor=r.choice(CORES), base=r.choice(BASE), forte=forte, ferro=ferro, friso=r.choice(CORES[:4]), balcao=r.random() < (.8 if tipo == "predio" else .36), muretado=r.random() < .4, vidro=r.random() < .35, jan=r.choice(["SM_Janela_Alum_%s"] * 3 + ["SM_Janela_Preta_%s", "SM_Janela_Veneziana_%s", "SM_Janela_Veneziana_%s", "SM_Janela_Grade_%s"]), entrada=r.choice(["SM_Vitrine_Porta_300x280", "SM_Vitrine_Branca_300x280"]), rolo=r.choice([hx("9AA0A3"), hx("C9CCCB"), forte, hx("6E7F86")]), telha=tuple(k * r.uniform(.8, 1.12) for k in (1, 1, 1)))
     if tipo == "mercado": est.update(cor=hx("F0EDE6"), forte=hx("B5282A"))
     aj = AJ["lotes"].get(l.get("sid"), {}); est.update({k: hx(v) if isinstance(v, str) and len(v) == 6 else v for k, v in aj.items() if k in est})
@@ -608,12 +610,13 @@ for l in LOTES:
     else: m = TILES.setdefault(setor(*l["c"]), Malha())
     n0 = len(INST); predio(l, m, det)
     if det: frente(l, m)
+    if det == 2 or len(m.v) > 30000: m.compacta()
     if det == 0:                                                    # ao longe, vidro direto no vao em vez de modulo
         for e in INST[n0:]:
             if "Janela" in e[0] or "Balcao" in e[0] or "Vitrine" in e[0]:
                 w, h = [int(k) / 100 for k in e[0].rsplit("_", 1)[1].split("x")]; y = math.radians(e[4]); W = Parede(m, (e[1] - math.cos(y) * w / 2, e[2] - math.sin(y) * w / 2), (e[1] + math.cos(y) * w / 2, e[2] + math.sin(y) * w / 2), e[3]); W.q(0, w, 0, h, "Vidro", (1, 1, 1), 0., -.08)
         INST[n0:] = [e for e in INST[n0:] if "Janela" not in e[0] and "Balcao" not in e[0] and "Vitrine" not in e[0] and "Guarda" not in e[0] and "Basc" not in e[0]]
-print(f"{time.time()-T0:.0f}s edificios ok, instancias", len(INST))
+[m.compacta() for m in (*TILES.values(), *LETRAS.values())]; print(f"{time.time()-T0:.0f}s edificios ok, instancias", len(INST))
 CTX = dict(Parede=Parede, Malha=Malha, G=G, D=D, dono=dono, estaciona=estaciona, S=S, leva=leva, grad=grad, sdf=sdf, inst=inst, RAMPAS=RAMPAS, OBST=OBST, POPULAR=POPULAR, livre=lambda p, r: not OBST.toca(p, r), perto=lambda p: frente_est(*p) or no_bairro(p, 60)); referencias.prepara(LOTES, CTX)
 if os.environ.get("SO_LOTES"): sys.exit(0)                           # conferencia rapida: para antes do solo e nao grava nada
 # ---------------------------------------------------------------- semaforos, travessias e placas
@@ -761,8 +764,8 @@ def solo_guardado(*a):
     fonte = open(__file__, encoding="utf-8").read(); chave = hashlib.sha1(repr((a, SEG, Hh.tolist(), [q for q in RAMPAS if a[1] - 4 < q[0] < a[3] + 4 and a[2] - 4 < q[1] < a[4] + 4], CHAO_BAIXO, len(GRAMA_POL), fonte[fonte.index("def grade("):fonte.index("def area(")], fonte[fonte.index("def rampa("):fonte.index("def solo_guardado(")])).encode()).hexdigest()[:16]; arq = os.path.join(ROOT, "../../.cache", f"solo-{a[0]}.pkl")
     if os.path.exists(arq):
         k, r = pickle.load(open(arq, "rb"))
-        if k == chave: print("solo", a[0], "reaproveitado"); return r
-    r = solo(*a); os.makedirs(os.path.dirname(arq), exist_ok=True); pickle.dump((chave, r), open(arq, "wb"), 4); return r
+        if k == chave: print("solo", a[0], "reaproveitado"); r[0].compacta(); return r
+    r = solo(*a); os.makedirs(os.path.dirname(arq), exist_ok=True); pickle.dump((chave, r), open(arq, "wb"), 4); r[0].compacta(); return r
 SOLOS = {}; CONT = []; _R = [(-HX, HY0, HX, HY1), FRENTE]
 SOLOS["Trecho"], c_ = solo_guardado("trecho", *_R[0], 1.0); CONT += c_; SOLOS["Frente"], c_ = solo_guardado("frente", *FRENTE, 1.0); CONT += c_
 for i in range(8):
@@ -1058,20 +1061,24 @@ for gx in range(int(AX0) - 1105, int(AX1) + 1105, 13):
         else: k = _rt.uniform(.62, .95); TERR.face(c, "Concreto", (k, k * .96, k * .9)) if _rt.random() < .82 else TERR.face(c, "Grama", (.9, .9, .9))
 # ---------------------------------------------------------------- saida
 cols = {n: bpy.data.collections.new(n) for n in ("Lotes", "Entorno", "Vias", "Horizonte")}; [bpy.context.scene.collection.children.link(c) for c in cols.values()]; obs = {k: [] for k in cols}; tri = 0
-for l, m in HEROIS:
-    if not m.f: continue
-    o = m.objeto(f"SM_Lote_{l['id']:04d}", cols["Lotes"], False); o["tipo"] = l["tipo"]; o["local"] = l.get("local", {}).get("name", ""); obs["Lotes"].append(o)
-for k, m in sorted(TILES.items()): obs["Entorno"].append(m.objeto(f"SM_Entorno_{k}", cols["Entorno"], False))
-for k, m in sorted(LETRAS.items()): m.f and obs["Vias"].append(m.objeto(f"SM_Letras_{k}", cols["Vias"], False))
-for n, m in [(f"SM_Solo_{k}", m) for k, m in SOLOS.items()] + [(f"SM_Sinalizacao_{k}", m) for k, m in MARCAS.items()] + [(f"SM_Fiacao_{k}", m) for k, m in CABOS.items()] + [(f"SM_MurosDivisa_{k}", m) for k, m in VAZIOS.items()] + [("SM_Ferrovia", VIA), ("SM_Estacao", EST), ("SM_EstacaoPatio", PT), ("SM_PatiosReferencia", PATIOS), ("SM_CanteiroAutonomistas", CANTEIRO), ("SM_CalcadaMosaico", MOSAICO), ("SM_Solo_Horizonte", TERR)]:
-    if m.f: obs["Vias"].append(m.objeto(n, cols["Vias"], n in ("SM_Solo_Trecho", "SM_Solo_Frente", "SM_Solo_Horizonte")))
-for i, m in enumerate(GEN): obs["Horizonte"].append(m.objeto(f"SM_Casa_Horizonte_{i}", cols["Horizonte"], False))
-for i, m in enumerate(TOR): obs["Horizonte"].append(m.objeto(f"SM_Torre_Horizonte_{i}", cols["Horizonte"], False))
-for v in glob.glob(ROOT + "/glb/*.glb"): "kit" in v or os.remove(v)
-LJ = {f"SM_Lote_{l['id']:04d}" for l, _ in HEROIS if l.get("explora")}; exporta([o for o in obs["Lotes"] if o.name in LJ], f"{ROOT}/glb/lotes_lojas.glb"); obs["Lotes"] = [o for o in obs["Lotes"] if o.name not in LJ]
-for k, o in obs.items():                                              # partes de ate 60 malhas para importar com pouca memoria
-    n = {"Lotes": 60, "Entorno": 6, "Vias": 24}.get(k, 12); [exporta(o[i:i + n], f"{ROOT}/glb/{k.lower()}_{i // n:02d}.glb") for i in range(0, len(o), n)]
-TRIS = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for v in obs.values() for o in v)
+TUDO = bool(os.environ.get("BAIRRO")); TRIS = 0; [os.remove(v) for v in glob.glob(ROOT + "/glb/*.glb") if "kit" not in v]      # BAIRRO=1 guarda tambem o .blend com tudo, para previas; gasta bem mais memoria
+def mem():
+    """memoria reservada por este processo, em MB"""
+    import ctypes; b = (ctypes.c_size_t * 10)(); ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.c_void_p(-1), ctypes.byref(b), 80); return b[7] // 2 ** 20
+def saida(k, L, fica):
+    """Vira objeto, exporta em partes pequenas e descarta o que nao vai para o .blend: o bairro inteiro nunca esta na memoria de uma vez. L: (nome, malha, junta vertices, propriedades)"""
+    global TRIS
+    n = {"Lotes": 60, "Entorno": 2, "Vias": 8}.get(k, 6); L = [q for q in L if q[1].f or q[1].z]; lj = [q for q in L if q[0] in LJ]; L = [q for q in L if q[0] not in LJ]
+    for arq, parte in [*([("lotes_lojas", lj)] if lj else []), *((f"{k.lower()}_{i // n:02d}", L[i:i + n]) for i in range(0, len(L), n))]:
+        O = []
+        for nome, m, junta, prop in parte: o = m.fim(nome, cols[k], junta); O.append(o); [o.__setitem__(a, b) for a, b in prop.items()]; TRIS += len(o.data.loops) - 2 * len(o.data.polygons)
+        exporta(O, f"{ROOT}/glb/{arq}.glb"); print(f"{time.time()-T0:.0f}s exportado", arq, mem(), "MB"); obs[k] += [o for o in O if TUDO or fica(o.name)]; [bpy.data.meshes.remove(o.data) for o in O if not (TUDO or fica(o.name))]; del O; gc.collect()
+SET = {a + b for a in "ABCDEFGH" for b in "123456"}; LJ = {f"SM_Lote_{l['id']:04d}" for l, _ in HEROIS if l.get("explora")}
+print(f"{time.time()-T0:.0f}s malhas prontas", mem(), "MB"); [m.compacta() for d in (SOLOS, MARCAS, CABOS, VAZIOS) for m in d.values()]; [m.compacta() for m in (*GEN, *TOR, VIA, EST, PT, PATIOS, CANTEIRO, MOSAICO, TERR)]; bpy.context.preferences.edit.use_global_undo = False; gc.collect(); print("compactadas", mem(), "MB")
+saida("Lotes", [(f"SM_Lote_{l['id']:04d}", m, False, dict(tipo=l["tipo"], local=l.get("local", {}).get("name", ""))) for l, m in HEROIS], lambda n: True)
+saida("Entorno", [(f"SM_Entorno_{k}", m, False, {}) for k, m in sorted(TILES.items())], lambda n: False)
+saida("Vias", [(f"SM_Letras_{k}", m, False, {}) for k, m in sorted(LETRAS.items())] + [(n, m, n in ("SM_Solo_Trecho", "SM_Solo_Frente", "SM_Solo_Horizonte"), {}) for n, m in [(f"SM_Solo_{k}", m) for k, m in SOLOS.items()] + [(f"SM_Sinalizacao_{k}", m) for k, m in MARCAS.items()] + [(f"SM_Fiacao_{k}", m) for k, m in CABOS.items()] + [(f"SM_MurosDivisa_{k}", m) for k, m in VAZIOS.items()] + [("SM_Ferrovia", VIA), ("SM_Estacao", EST), ("SM_EstacaoPatio", PT), ("SM_PatiosReferencia", PATIOS), ("SM_CanteiroAutonomistas", CANTEIRO), ("SM_CalcadaMosaico", MOSAICO), ("SM_Solo_Horizonte", TERR)]], lambda n: n.split("_")[-1] not in SET)
+saida("Horizonte", [(f"SM_Casa_Horizonte_{i}", m, False, {}) for i, m in enumerate(GEN)] + [(f"SM_Torre_Horizonte_{i}", m, False, {}) for i, m in enumerate(TOR)], lambda n: False)
 for i, o in enumerate(obs["Horizonte"]): o.location = (i * 30, -900, 0)
 TRILHO = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for t in FER["trilhos"] for a, b in zip(t, t[1:]) for n in [max(1, int(math.dist(a, b) // 10))] for i in range(n + 1)]; TRILHO = [p for p in TRILHO if AX0 - 640 < p[0] < AX1 + 640]
 CASAS = []; BOSQUE = [[tuple(p) for p in a["anel"]] for a in OSM["areas"] if a.get("anel") and a["tipo"] in ("wood", "military", "greenfield")]      # horizonte alem do retangulo; dentro dele so entram telhados detectados
@@ -1174,9 +1181,8 @@ _n = len(INST); INST = [e for e in INST if not mal_parado(e)]; print("veiculos m
 INST = [e for e in INST if not any(math.dist(e[1:3], (x, y)) < r_ and filtro in e[0] for x, y, r_, filtro in AJ["remover"])] + [[*e] for e in AJ["incluir"]]
 json.dump(dict(unidade="m, X leste, Y norte", instancias=INST, arvores=[[round(a[0], 2), round(a[1], 2), round(G(*a[:2]) + (.13 if a[2] == "rua" else .1), 2), a[2], a[3]] for a in ARV], casas=CASAS, locais=marcos, interiores=INTERIORES, bicicletas=BICIS, trepadeiras=TREPA, vasos=VASOS, postes=[[round(float(x[0]), 2), round(float(x[1]), 2), round(G(*x), 2), round(math.degrees(y), 1)] for ps in POSTES.values() for x, y in ps], setores=[dict(id=k, x0=AX0 + "ABCDEFGH".index(k[0]) * 262.5, y0=AY0 + (int(k[1]) - 1) * 247.5, lotes=sum(setor(*l["c"]) == k for l in LOTES), detalhados=sum(setor(*l["c"]) == k and l["hero"] for l in LOTES), no_bairro=sum(setor(*l["c"]) == k and no_bairro(l["c"]) for l in LOTES), locais=sum(setor(*l["c"]) == k and "local" in l for l in LOTES)) for k in (a + b for a in "ABCDEFGH" for b in "123456")], area=[AX0, AY0, AX1, AY1], relevo=dict(x0=T["relief"]["x0"], y0=T["relief"]["y0"], passo=10, z=np.round(Hh, 2).tolist()), cerca=CERCA, rotas=ROTAS, calcadas=PASSEIOS, lotes=[dict(id=l["id"], sid=l["sid"], tipo=l["tipo"], pisos=l["pisos"], area=round(l["a"]), altura_satelite=round(l["hs"], 1) if l.get("hs") else None, local=l.get("local", {}).get("name")) for l, _ in HEROIS]), open(ROOT + "/layout.json", "w", encoding="utf-8"), ensure_ascii=False)
 json.dump([[round(b["x"], 1), round(b["y"], 1)] for b in BICIS if b["id"].endswith("-1")], open(ROOT + "/../../public/data/bicicletas.json", "w", encoding="utf-8"))      # pontos no mapa do site
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(ROOT + "/../../.cache/km18/KM18_Bairro.blend"), compress=True, copy=True)
-for k in ("Entorno", "Horizonte"): [bpy.data.meshes.remove(o.data) for o in obs[k]]; obs[k] = []
-[bpy.data.meshes.remove(o.data) for o in obs["Vias"] if o.name.split("_")[-1] in {a + b for a in "ABCDEFGH" for b in "123456"}]; obs["Vias"] = []
+if TUDO: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(ROOT + "/../../.cache/km18/KM18_Bairro.blend"), compress=True, copy=True)
+if TUDO: [bpy.data.meshes.remove(o.data) for k in obs for o in obs[k] if k in ("Entorno", "Horizonte") or k == "Vias" and o.name.split("_")[-1] in SET]
 import shutil
 _b, _h = ROOT + "/KM18_Trecho.blend", ROOT + "/../../.cache/km18/trecho.sha1"; _sha = lambda: hashlib.sha1(open(_b, "rb").read()).hexdigest()
 if os.path.exists(_b) and (not os.path.exists(_h) or open(_h).read() != _sha()): _d = ROOT + f"/../../.cache/km18/manual/KM18_Trecho-{time.strftime('%Y%m%d-%H%M%S')}.blend"; os.makedirs(os.path.dirname(_d), exist_ok=True); shutil.copy2(_b, _d); print("blend editado fora do gerador; copia em", os.path.abspath(_d))

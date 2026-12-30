@@ -124,6 +124,16 @@ def _(m, r):
     m.tube([(-.75, -.6, .2), (-.75, -.6, 1.55)], .011, P, PT, 8); m.tube([(-.75, -.6, 1.52), (-.75, -.78, 1.58)], .014, P, PT, 8); m.lathe([(0, 0), (.022, .01), (.026, .04), (0, .06)], "Galvanizado", n=10, at=(-.75, -.79, 1.56))
 @movel("SM_Movel_Pendente")                                          # origem no forro
 def _(m, r): m.tube([(0, 0, 0), (0, 0, -.7)], .005, "Plastico", PT, 5); m.lathe([(.16, -.90), (.15, -.84), (.06, -.72), (.02, -.70)], "MetalPintado", PT, 20); m.lathe([(.055, -.90), (.06, -.86), (.03, -.80)][::1], "LuzQuente", n=12)
+@movel("SM_Movel_Calha")                                             # luminaria tubular de sobrepor, origem no teto
+def _(m, r): m.box(-.62, -.075, -.055, .62, .075, 0, "MetalPintado", BR, .006); [m.tube([(-.585, y, -.072), (.585, y, -.072)], .014, "LuzFria", n=8) for y in (-.038, .038)]; [m.box(s * .60 - .015, -.06, -.09, s * .60 + .015, .06, -.05, "Plastico", BR) for s in (-1, 1)]
+@movel("SM_Movel_Trilho")                                            # trilho preto com quatro refletores virados para as paredes
+def _(m, r):
+    m.box(-1.0, -.018, -.45, 1.0, .018, -.42, "MetalPintado", PT); [m.tube([(x, 0, 0), (x, 0, -.42)], .004, "Plastico", PT, 5) for x in (-.8, .8)]
+    for i, x in enumerate((-.75, -.25, .25, .75)): d = 1 if i % 2 else -1; m.tube([(x, 0, -.45), (x, 0, -.50)], .010, "MetalPintado", PT, 6); m.tube([(x, -d * .05, -.50), (x, d * .09, -.62)], .042, "MetalPintado", PT, 14); m.tube([(x, d * .088, -.6185), (x, d * .0915, -.6215)], .034, "LuzQuente", n=14)
+@movel("SM_Movel_Plafon")                                            # disco de sobrepor
+def _(m, r): m.lathe([(.17, 0), (.18, -.035), (.165, -.045)], "MetalPintado", BR, 26); m.lathe([(.165, -.043), (.09, -.052), (0, -.054)], "LuzFria", n=26)
+@movel("SM_Movel_Campanula")                                         # refletor industrial, pendurado na trelica
+def _(m, r): m.tube([(0, 0, 0), (0, 0, -.62)], .006, "Plastico", PT, 5); m.cyl(0, 0, -.80, -.62, .07, "MetalPintado", (.16, .20, .24), 16); m.lathe([(.23, -1.02), (.215, -.96), (.13, -.84), (.07, -.79)], "Aluminio", (.75, .76, .78), 26); m.lathe([(.215, -.975), (0, -.975)], "LuzFria", n=24)
 @movel("SM_Movel_PainelLed")
 def _(m, r): m.box(-.31, -.31, -.02, .31, .31, 0, "Aluminio", BR); m.face([(-.28, .28, -.022), (.28, .28, -.022), (.28, -.28, -.022), (-.28, -.28, -.022)], "LuzFria")
 @movel("SM_Movel_CadeiraSalao")
