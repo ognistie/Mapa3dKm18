@@ -1,6 +1,10 @@
 # KM 18 no Unreal Engine
 
-Estado em 24/12/2026. É um jogo de navegador que roda neste computador: o Unreal desenha o mundo e a página mostra o vídeo, com a interface por cima. Nada é publicado na internet.
+Estado em 30/12/2026. É um jogo de navegador que roda neste computador: o Unreal desenha o mundo e a página mostra o vídeo, com a interface por cima. Nada é publicado na internet.
+
+Para computadores sem placa dedicada existe a [versão leve](versao-leve.md), com o mesmo bairro desenhado pelo próprio navegador.
+
+> **Importado em 30/12:** lotes, lojas, texturas escaneadas, luminárias e ajustes de 26 a 30/12 já estão no Unreal. Medições novas em [Conteúdo de 30/12](#conteúdo-de-3012); as demais tabelas são das datas indicadas.
 
 ## Quem faz o quê
 
@@ -75,6 +79,23 @@ Fachadas antes e depois, com a mesma câmera e a mesma luz. São capturas do edi
 
 São 13: Legião Rock'n Beer, Drogaria São Paulo, Minimercado Extra, Oxxo, Swift e Salão Ponto Chic, no núcleo; Drogaria Comandante Sampaio, B2 Outlet, Diferencial Salas, Joli, Comércio de Ferragens KM18, The Pet e Nova Senzala Restaurante, na Autonomistas e nas ruas vizinhas. Cada interior é um nível separado, carregado na primeira aproximação e depois só escondido ou mostrado: descarregar e voltar deixava a loja vazia.
 
+Cada ramo tem teto, luz e piso próprios, definidos em `TETO` e `PISO` de `scripts/unreal/lojas.py`:
+
+| Ramo | Teto | Luz |
+|---|---|---|
+| Bar | laje escura | pendentes |
+| Farmácia | forro modular | painéis de LED |
+| Conveniência | forro modular frio | calhas tubulares |
+| Mercado | telha aparente com treliças, pé-direito alto | calhas suspensas |
+| Congelados | gesso liso | plafons |
+| Roupas | laje preta com dutos | trilhos com refletores |
+| Móveis | madeira ripada | plafons e pendentes |
+| Construção | telha aparente com treliças | refletores industriais |
+| Ferragens | laje com vigas | calhas tubulares |
+| Pet | PVC em réguas | plafons |
+| Salão | gesso com sanca iluminada | plafons |
+| Restaurante | madeira escura ripada | pendentes |
+
 **Os 13 interiores são ilustrativos.** Só o ramo da loja vem de fonte; distribuição, móveis e produtos foram criados para o jogo. O que dá para fazer dentro: abrir geladeiras, sentar (Nova Senzala, Diferencial e Ponto Chic, além dos 106 bancos de rua), examinar um objeto sem marca e devolvê-lo, e ver os dados da loja no balcão. O objeto é sempre o mesmo, então não se duplica, e volta sozinho quando a pessoa se afasta. Não há compra, pagamento nem contato com a loja.
 
 O catálogo tem 773 locais e 134 ruas: 5 confirmados, 370 prováveis, 397 a verificar e 1 com fontes divergentes. As mudanças estão em `docs/estabelecimentos-mudancas.json`. Isso confirma o cadastro, não que a loja esteja aberta hoje. Só 6 têm horário publicado nas fontes; os demais aparecem como não verificados. Nenhuma entrada foi conferida em campo.
@@ -88,6 +109,12 @@ O cadastro `art/unreal/referencias.json` guarda 36 unidades, uma a uma: nome, en
 - **4 não foram colocadas no mapa** por falta de coordenada segura: Óticas Panin, Rei do Óleo, Panificadora La Florence e Supermercado Tentação.
 - **Correção:** a antiga "B2 Surf Shop Outlet" é loja de roupas. Aparece como B2 Outlet, e a busca pelo nome antigo ainda a encontra.
 - Nenhuma imagem prova que a loja está aberta hoje. As datas vão de novembro de 2021 a julho de 2025, e a ficha no jogo mostra a de cada uma, junto com o que foi visto e o que foi inventado.
+
+## Divisão dos lotes pela planta
+
+`scripts/planta_lotes.py` lê os traços da planta fornecida e acha as regiões fechadas entre muros e construções. O resultado, em `art/unreal/planta-lotes.json`, substitui a divisão que antes era sorteada. Onde a planta não tem contorno utilizável, fica o lote antigo, de satélite. Unidades já conferidas em imagem de rua não mudam.
+
+A folha foi alinhada por trechos aos contornos de satélite (deslocamento médio de 2,2 m, maior de 5,7 m). Data e autoria dela não foram confirmadas, então as medidas são estimativas, sem valor cadastral. A situação de cada unidade está em [inventario.md](inventario.md) e `inventario.csv`.
 
 ## Desenhos gerados por regra
 
@@ -118,7 +145,7 @@ Quatro corpos, rosto que pisca e guarda-roupa de cima, baixo, calçado, cabelo e
 
 ## Varredura de falhas
 
-`falhas.py` percorre todos os lotes do bairro. No começo contava 1.458 falhas; agora resta 1 (detalhe em `docs/falhas.json`): uma porta 29 cm abaixo da calçada, em ladeira. Veículos expostos em revendas e oficinas não contam como falha, e portas altas com degraus também não. Quatro veículos que ficariam em cima da calçada ou dentro de prédio são retirados na geração.
+`falhas.py` percorre todos os lotes do bairro. No começo contava 1.458 falhas; agora não resta nenhuma (detalhe em `docs/falhas.json`). Veículos expostos em revendas e oficinas não contam como falha, e portas altas com degraus também não. Quatro veículos que ficariam em cima da calçada ou dentro de prédio são retirados na geração.
 
 A primeira versão da varredura olhava só os cantos dos lotes e não via 164 construções que atravessavam o asfalto. Elas foram cortadas na guia ou retiradas, e a varredura passou a conferir o contorno inteiro. Por isso o número inicial estava subestimado.
 
@@ -144,9 +171,10 @@ O limite é o contorno do IBGE simplificado em `src/region.json`. Não foi encon
 - **Árvores:** Meta/WRI High Resolution Canopy Height v1 (CC BY 4.0). Máximos locais de copa com 3 m ou mais, com a altura estimada. Arbustos de quintal e a vegetação além de 690 m são ilustrativos.
 - **Vias:** mãos, lombadas e faixas de pedestres do OpenStreetMap, consulta de 22/12/2026. O ponto da Olavo Bilac não tem abrigo no cadastro e aparece só com a placa.
 - **Google Maps:** consultado apenas como referência visual (malha amarela do cruzamento Minhoto × Bilac, pouca arborização da Minhoto). Nenhuma imagem, textura ou malha do Google Maps ou do Google Earth foi copiada.
-- **Aproximados, não levantados em campo:** divisão dos lotes, fachadas, cores, espécies das árvores, mobiliário e entradas dos comércios.
+- **Texturas escaneadas:** Poly Haven, CC0: asfalto e reboco (Rob Tuytel), tijolinho (Rob Tuytel), piso de concreto (Dimitrios Savva e Rico Cilliers), parede de concreto (Dario Barresi e Charlotte Baglioni) e telha (Amal Kumar). `scripts/unreal/texturas_escaneadas.py` ajusta a cor e grava em 2K; as demais texturas são geradas pelo projeto.
+- **Aproximados, não levantados em campo:** medidas dos lotes, fachadas, cores, espécies das árvores, mobiliário e entradas dos comércios.
 - Veículos e pedestres são simulação, e a tela informa isso.
-- Horários de transporte: indisponíveis, nenhum foi inventado. 
+- **Transporte:** a ficha da estação traz operadora, linha, acesso e banheiro, da página oficial da ViaMobilidade (26/12/2026). Horário de funcionamento, próximo trem e linhas da parada de ônibus aparecem como indisponíveis, com o motivo; nenhum foi inventado. 
 - Clima: Open-Meteo, com hora do dado na tela.
 
 ## Medições
@@ -204,9 +232,29 @@ O traço de execução apontou uma pausa de 81 ms na limpeza de memória, agora 
 
 Repetir: `Rodar-Jogo.ps1 -Roteiro -Largura 1600 -Altura 900`, depois `python Scripts/metricas.py`. Para achar engasgos: `python Scripts/engasgo.py` sobre um traço em `Saved/Traces`.
 
+## Conteúdo de 30/12
+
+Página 1760×832, RTX 3050, nenhum outro programa pesado. Quadros por segundo e p95 em três repetições; só a primeira com o jogo recém-aberto.
+
+| Percurso | Repetição 1 | 2 | 3 |
+|---|---|---|---|
+| Rua, junto às lojas | 58,3 / 27,7 ms | 57,6 / 21,3 ms | 53,9 / 27,7 ms |
+| Autonomistas, correndo | 55,8 / 27,8 ms | 56,3 / 27,6 ms | 55,5 / 27,8 ms |
+| Aérea, perto | 58,6 / 27,7 ms | 59,2 / 27,7 ms | 58,6 / 27,8 ms |
+| Aérea, bairro inteiro | 59,0 / 21,0 ms | 59,0 / 27,7 ms | 57,2 / 27,8 ms |
+| Aérea em movimento | 59,0 / 27,7 ms | 58,8 / 27,7 ms | 56,7 / 27,8 ms |
+
+![Joli, Drogaria Comandante Sampaio, Legião e Cacau Show no Unreal, 30/12](imagens/unreal-lojas-3012.jpg)
+
+- Nenhuma pausa acima de 50 ms dentro das cenas; fora delas, uma de 83 ms na primeira repetição.
+- Abrir do zero: 53,8 s, contra 31 a 41 s antes. Abrir a página com o jogo já no ar: 3,9 a 4,8 s.
+- Memória reservada: 13,0 a 13,5 GB. **O alvo de reduzir 25% não foi atingido; ela subiu.** Vídeo: 3,9 GB.
+- Alvos de p95 até 20 ms e abertura até 25 s não atingidos no Unreal. A versão leve cumpre os três na RTX ([medições](versao-leve.md#medições)).
+
 ## Testes de percurso
 
-- **Código e página:** 57 testes de código e 44 no navegador.
+- **Código e página, 30/12:** 74 testes de código e 50 no navegador, 6 deles da versão leve.
+- **Lojas com o conteúdo de 30/12, 13 de 13:** entrar e sair a pé, uma vez cada, sem erro no navegador. Revisita, interações e casos difíceis abaixo são de 24/12 e não foram repetidos.
 - **Lojas, 42 de 42:** entrar e sair das 13, com revisita; busca que não move a pessoa; andar, correr e parar; vista aérea e volta ao mesmo lugar; nenhum erro no navegador.
 - **Interações, 28 de 28:** examinar e devolver o mesmo objeto sem duplicar, aviso que some na devolução, sentar e levantar em cadeira, sofá e banco de rua.
 - **Casos difíceis, 11 de 11:** soltar o comando ao perder o foco ou abrir a busca com tecla apertada; diagonal na mesma velocidade da reta; montar, vista aérea montado, destravar, descer e andar; montado não entra na loja.
@@ -238,20 +286,20 @@ Para uso público seria preciso uma máquina com GPU por visitante, servidor de 
 3. Interior e plataformas da estação.
 4. Confirmar as fachadas de Cacau Show, Lavô, Ponto Chic e Guru Motos, e o ponto exato de Óticas Panin, Rei do Óleo, La Florence e Supermercado Tentação. O mural citado perto da Hildebrando de Lima, 230, não foi localizado. Fotos feitas no local resolvem todos. Melhorar cabelo e a borda entre piso e grama.
 5. Testar o toque em aparelho; medir os perfis Leve e Alto.
-6. Clima: temperatura e condição aparecem na tela, mas chuva e nuvens não alteram a cena.
+6. Clima: temperatura e condição aparecem na tela, mas no Unreal chuva e nuvens não alteram a cena. Na versão leve há chuva com água no relevo.
 7. Gerar e medir o executável independente (bloqueado pelo Windows, ver acima).
 8. Transmissão pela internet: fase futura.
-9. Reduzir a memória reservada pelo jogo e investigar a queda da aba do navegador.
-10. Uma porta 29 cm abaixo da calçada, em ladeira, no setor A5.
+9. Reduzir a memória reservada pelo jogo e investigar a queda da aba do navegador. A versão leve contorna o problema, usando cerca de 0,9 GB.
+10. Reduzir a memória do Unreal com o conteúdo novo: subiu de cerca de 12 para 13,0 a 13,5 GB.
 
 ## Regerar
 
 Catálogo: `python scripts/catalogo.py`; quem já está publicado só sai se a confiança na base cair abaixo de 0,55 (lugar novo precisa de 0,75). Blender 5.3, em ordem: `scripts/unreal/texturas.py`, `kit.py`, `trecho.py` (usa `lojas.py`, `moveis.py` e `desenhos.py`; a base vem de `osm.py` e `complemento.py`). As alturas e copas vêm de `art/unreal/satelite.json`; para refazê-lo, `npm i --no-save geotiff` e `node scripts/unreal/satelite.mjs`. Editor aberto com `Abrir-Editor.ps1 -Automacao`; de `unreal/KM18`:
 
-1. `python Scripts/send.py Scripts/01_materiais.py 400` e `bash Scripts/importa_tudo.sh <nomes dos GLB>`. Para importar só o que mudou: `assinatura_glb.py` antes e depois de gerar, e `mudou_glb.py`;
+1. `python Scripts/send.py Scripts/01_materiais.py 400` e `bash Scripts/importa_tudo.sh <nomes dos GLB>`. Para importar só o que mudou: `assinatura_glb.py` antes e depois de gerar, e `mudou_glb.py`. Se `kit.py` mudou, inclua `kit` na lista: sem as peças novas o `03_mapa.py` para no meio, e rodar `07_roteiro.py` em seguida grava o mapa incompleto;
 2. `python Scripts/send.py Scripts/00_exporta_corpo.py 60`, depois `scripts/unreal/pessoas_todas.sh` e `Scripts/08_pessoas.py`;
 3. `python Scripts/send.py Scripts/09_ciclista.py 200` (animações de pedalar);
-4. `bash Scripts/monta.sh`.
+4. `bash Scripts/monta.sh`. Remontar o mapa inteiro com imagem passou de 19 GB de memória. Abra o editor com `-Extra:"-nullrhi"` para montar sem desenhar: fica em cerca de 13,6 GB e termina em pouco mais de 2 minutos.
 
 Antes de um commit, com o editor fechado: `python unreal/KM18/Scripts/limpa_caminhos.py` e `scripts/unreal/limpa_blend.py` no Blender. Eles tiram o nome do usuário do Windows dos arquivos.
 

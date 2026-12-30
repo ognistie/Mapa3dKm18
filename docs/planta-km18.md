@@ -13,3 +13,5 @@ O PDF contém escala local. O ajuste de rotação, escala e translação usa dez
 O arquivo plan-lines.geojson guarda os traços recortados ao bairro. O arquivo plan.geojson contém apenas faces da camada CONTORNO_EDIFICACOES entre 24 e 2.000 m², sem furos e com espaço interno para um círculo de 1,5 m de raio. A margem de 35 cm evita contato com vias, calçadas, praças e construções previamente modeladas. Essa margem não compensa o erro de alinhamento.
 
 Na geração inicial, a verificação geométrica encontrou zero interseções dos 93 novos polígonos com os volumes anteriores, asfalto e calçadas. A altura de 6 m, cores, uso e fachadas continuam ilustrativos. Muros da camada de comparação não geram obstáculos. Não inferir alagamentos a partir das hachuras do PDF.
+
+No jogo do Unreal, a mesma folha define a divisão dos lotes: veja [unreal.md](unreal.md#divisão-dos-lotes-pela-planta).

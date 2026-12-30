@@ -21,6 +21,10 @@ npm run dev
 
 Abra http://127.0.0.1:5173/. Ctrl+C encerra o servidor. `npm run build` gera `dist/`; `npm run preview` serve esse build localmente.
 
+### Versão leve: o jogo em qualquer computador
+
+Dois cliques em `Abrir-KM18-Leve.cmd` (ou `npm run leve`) abrem o mesmo bairro desenhado direto pelo navegador, sem Unreal e sem placa de vídeo dedicada, em `http://127.0.0.1:5181/?leve`. Dá para andar, entrar nas 13 lojas, pedalar, dirigir e simular chuva no relevo. Medições e limites em [docs/versao-leve.md](docs/versao-leve.md).
+
 ### Com os gráficos do Unreal
 
 Com o Unreal Engine 5.9 instalado, dois cliques em `Abrir-KM18.cmd` (ou `npm run local`) abrem o site com o jogo do Unreal dentro da página, em `http://127.0.0.1:5180`. O endereço só funciona enquanto essa janela estiver aberta. O jogo cobre o bairro inteiro, com 13 lojas em que dá para entrar e bicicletas para pedalar. Detalhes em [docs/unreal.md](docs/unreal.md).

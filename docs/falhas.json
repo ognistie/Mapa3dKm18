@@ -902,22 +902,154 @@
   }
  },
  "depois": {
-  "total": 1,
+  "total": 0,
+  "por_tipo": {},
+  "por_setor": {},
+  "exemplos": {}
+ },
+ "planta": {
+  "total": 69,
   "por_tipo": {
-   "porta enterrada": 1
+   "veiculo dentro de construcao": 67,
+   "vaos sobrepostos": 2
   },
   "por_setor": {
-   "A5": 1
+   "A3": 4,
+   "A5": 1,
+   "B3": 1,
+   "B4": 2,
+   "B5": 2,
+   "C2": 3,
+   "C3": 1,
+   "C4": 1,
+   "C5": 4,
+   "D1": 1,
+   "D2": 6,
+   "D3": 7,
+   "D4": 9,
+   "E2": 1,
+   "E3": 1,
+   "E4": 9,
+   "F2": 4,
+   "F3": 2,
+   "F4": 1,
+   "G2": 3,
+   "G3": 4,
+   "G4": 2
   },
   "exemplos": {
-   "porta enterrada": [
+   "vaos sobrepostos": [
     {
-     "tipo": "porta enterrada",
-     "x": -1213.7,
-     "y": 450.1,
-     "setor": "A5",
-     "lote": "A4--1208_449",
-     "degrau": -0.29
+     "tipo": "vaos sobrepostos",
+     "x": 52.9,
+     "y": 297.8,
+     "setor": "F4",
+     "lote": "F4-46_298"
+    },
+    {
+     "tipo": "vaos sobrepostos",
+     "x": 241.5,
+     "y": 231.8,
+     "setor": "G4",
+     "lote": "G4-237_230"
+    }
+   ],
+   "veiculo dentro de construcao": [
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 129.5,
+     "y": -61.7,
+     "setor": "F2",
+     "lote": null,
+     "peca": "SM_Carro_Crossover"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -295.7,
+     "y": 381.1,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Crossover"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -303.0,
+     "y": 381.9,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_PicapeDupla"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 160.4,
+     "y": 177.5,
+     "setor": "F3",
+     "lote": null,
+     "peca": "SM_Carro_Picape"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 226.7,
+     "y": -235.4,
+     "setor": "G2",
+     "lote": null,
+     "peca": "SM_Carro_HatchAlto"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -240.7,
+     "y": 22.3,
+     "setor": "E3",
+     "lote": null,
+     "peca": "SM_Carro_Compacto"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -479.6,
+     "y": -241.7,
+     "setor": "D2",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -474.6,
+     "y": -241.2,
+     "setor": "D2",
+     "lote": null,
+     "peca": "SM_Carro_Picape"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 208.9,
+     "y": -85.6,
+     "setor": "G2",
+     "lote": null,
+     "peca": "SM_Carro_Hatch"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -193.2,
+     "y": 281.8,
+     "setor": "E4",
+     "lote": null,
+     "peca": "SM_Carro_Sedan"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": 63.2,
+     "y": -70.0,
+     "setor": "F2",
+     "lote": null,
+     "peca": "SM_Carro_Compacto"
+    },
+    {
+     "tipo": "veiculo dentro de construcao",
+     "x": -609.9,
+     "y": 209.4,
+     "setor": "D4",
+     "lote": null,
+     "peca": "SM_Carro_Picape"
     }
    ]
   }

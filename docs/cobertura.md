@@ -9,54 +9,54 @@ Gerado por `scripts/recorte.py` a partir de `art/unreal/layout.json`. Colunas A 
 | Setor | Lotes | No bairro | Malha própria | Com nome de comércio | Fachada por referência | Nível |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | A1 | 194 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
-| A2 | 61 | 37 | 0 | 3 | 0 | setor completo |
-| A3 | 111 | 70 | 0 | 4 | 0 | setor completo |
-| A4 | 123 | 122 | 0 | 1 | 0 | setor completo |
-| A5 | 108 | 103 | 0 | 4 | 0 | setor completo |
-| A6 | 72 | 48 | 0 | 12 | 0 | setor completo |
+| A2 | 70 | 46 | 0 | 3 | 0 | setor completo |
+| A3 | 129 | 88 | 0 | 4 | 0 | setor completo |
+| A4 | 131 | 130 | 0 | 1 | 0 | setor completo |
+| A5 | 123 | 118 | 0 | 6 | 0 | setor completo |
+| A6 | 59 | 35 | 0 | 10 | 0 | borda do bairro |
 | B1 | 238 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
-| B2 | 257 | 157 | 0 | 15 | 0 | setor completo |
-| B3 | 248 | 248 | 0 | 2 | 0 | setor completo |
-| B4 | 276 | 276 | 0 | 3 | 0 | setor completo |
-| B5 | 182 | 182 | 0 | 16 | 0 | setor completo |
-| B6 | 18 | 18 | 0 | 3 | 0 | setor completo |
+| B2 | 304 | 204 | 0 | 15 | 0 | setor completo |
+| B3 | 307 | 307 | 0 | 2 | 0 | setor completo |
+| B4 | 303 | 303 | 0 | 3 | 0 | setor completo |
+| B5 | 188 | 188 | 0 | 15 | 0 | setor completo |
+| B6 | 10 | 10 | 0 | 2 | 0 | setor completo |
 | C1 | 246 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
-| C2 | 192 | 123 | 0 | 21 | 0 | setor completo |
-| C3 | 228 | 228 | 0 | 10 | 0 | setor completo |
-| C4 | 266 | 266 | 0 | 13 | 0 | setor completo |
-| C5 | 122 | 112 | 0 | 24 | 0 | setor completo |
+| C2 | 180 | 111 | 0 | 19 | 0 | setor completo |
+| C3 | 280 | 280 | 0 | 11 | 0 | setor completo |
+| C4 | 267 | 267 | 0 | 12 | 0 | setor completo |
+| C5 | 116 | 106 | 0 | 25 | 0 | setor completo |
 | C6 | 1 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
-| D1 | 238 | 64 | 0 | 4 | 0 | borda do bairro |
-| D2 | 218 | 189 | 0 | 42 | 0 | setor completo |
-| D3 | 205 | 205 | 0 | 18 | 0 | setor completo |
-| D4 | 227 | 207 | 18 | 41 | 0 | setor completo |
-| D5 | 49 | 26 | 0 | 9 | 0 | borda do bairro |
+| D1 | 247 | 73 | 0 | 4 | 0 | borda do bairro |
+| D2 | 226 | 197 | 0 | 41 | 0 | setor completo |
+| D3 | 208 | 208 | 0 | 18 | 0 | setor completo |
+| D4 | 215 | 195 | 18 | 41 | 0 | setor completo |
+| D5 | 46 | 23 | 0 | 9 | 0 | borda do bairro |
 | D6 | 1 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
-| E1 | 264 | 20 | 0 | 4 | 0 | borda do bairro |
-| E2 | 241 | 241 | 37 | 40 | 4 | núcleo |
-| E3 | 224 | 224 | 46 | 21 | 0 | núcleo |
-| E4 | 196 | 168 | 72 | 42 | 6 | núcleo |
+| E1 | 269 | 25 | 0 | 4 | 0 | borda do bairro |
+| E2 | 275 | 275 | 37 | 41 | 4 | núcleo |
+| E3 | 261 | 261 | 59 | 20 | 0 | núcleo |
+| E4 | 186 | 158 | 51 | 44 | 6 | núcleo |
 | E5 | 139 | 0 | 4 | 1 | 0 | contexto, fora do bairro |
 | E6 | 38 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
 | F1 | 231 | 0 | 0 | 14 | 0 | contexto, fora do bairro |
-| F2 | 217 | 212 | 83 | 47 | 5 | núcleo |
-| F3 | 219 | 219 | 179 | 12 | 5 | núcleo |
-| F4 | 204 | 186 | 44 | 46 | 9 | núcleo |
+| F2 | 243 | 238 | 93 | 47 | 5 | núcleo |
+| F3 | 252 | 252 | 211 | 11 | 5 | núcleo |
+| F4 | 189 | 171 | 36 | 44 | 9 | núcleo |
 | F5 | 123 | 0 | 2 | 0 | 0 | contexto, fora do bairro |
 | F6 | 50 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
 | G1 | 226 | 0 | 0 | 7 | 0 | contexto, fora do bairro |
-| G2 | 208 | 170 | 0 | 30 | 0 | setor completo |
-| G3 | 149 | 113 | 2 | 16 | 0 | setor completo |
-| G4 | 173 | 33 | 0 | 3 | 0 | borda do bairro |
+| G2 | 224 | 186 | 0 | 27 | 0 | setor completo |
+| G3 | 120 | 84 | 0 | 16 | 0 | setor completo |
+| G4 | 171 | 31 | 0 | 3 | 0 | borda do bairro |
 | G5 | 53 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
 | G6 | 17 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
-| H1 | 98 | 4 | 0 | 3 | 0 | borda do bairro |
-| H2 | 212 | 27 | 0 | 5 | 0 | borda do bairro |
+| H1 | 99 | 5 | 0 | 3 | 0 | borda do bairro |
+| H2 | 218 | 33 | 0 | 5 | 0 | borda do bairro |
 | H3 | 204 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
 | H4 | 153 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
 | H5 | 133 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
 | H6 | 21 | 0 | 0 | 0 | 0 | contexto, fora do bairro |
-| **Total** | 7674 | 4298 | 487 | 536 | 29 | |
+| **Total** | 7984 | 4608 | 511 | 528 | 29 | |
 
 ## Unidades conferidas uma a uma
 
